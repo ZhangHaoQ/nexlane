@@ -1,0 +1,349 @@
+# =============================================================================
+# New API 多实例 K8s 部署清单
+#
+# 拓扑：1 个 master + N 个 slave，共享云数据库和云 Redis（均不在集群内部署）
+#
+# 为什么区分 master/slave：
+#   代码中的后台任务（认证会话清理、订阅重置、渠道定时测试、系统任务等）
+#   由 common.IsMasterNode 门控，只应在单个节点执行。
+#   从节点通过 NODE_TYPE=slave 跳过这些任务。master 固定 1 副本。
+#
+# 使用：
+#   1. 修改 Secret 中的 4 个值（SQL_DSN / REDIS_CONN_STRING / SESSION_SECRET / CRYPTO_SECRET）
+#   2. kubectl apply -f new-api.yaml
+#
+# 注意（对照官方集群部署文档）：
+#   - SESSION_SECRET 全集群必须一致，否则会话跨实例失效。
+#   - CRYPTO_SECRET 用于派生 Redis 缓存键（token/文件缓存的 HMAC），
+#     共享同一 Redis 的所有节点必须一致；变更后旧缓存键全部失效。
+#   - 升级顺序：先更新 master 并确认数据库迁移完成、运行稳定，再滚动更新 slave。
+#   - 流量分配：官方建议从节点承担更多流量（其 nginx 示例 master:slave=3:5）。
+#     本清单单 Service 下 1 master + 2 slave，master 自然承担约 1/3 流量，接近该比例；
+#     如需严格读写分离，可拆分为两个 Service 由上层负载均衡按权重/方法分发。
+#   - 请求/响应体日志（relay-payload.log）写入各 Pod 本地 emptyDir（/app/logs），
+#     滚动删除各自独立；Pod 重建后丢失。多实例下如需集中查看，
+#     建议用 DaemonSet（Fluent Bit / Vector / Promtail）采集到 Loki / ELK。
+#   - 管理后台的日志查看器（最近 100 条 / Live）读的是单实例内存，
+#     负载均衡下只能看到某个实例的片面数据。
+# =============================================================================
+
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: new-api
+  labels:
+    app.kubernetes.io/name: new-api
+
+---
+# =============================================================================
+# 密钥：云数据库 / Redis / 会话与加密密钥（必填，改成你的真实值）
+# =============================================================================
+apiVersion: v1
+kind: Secret
+metadata:
+  name: new-api-secret
+  namespace: new-api
+type: Opaque
+stringData:
+  # PostgreSQL 格式：postgresql://用户名:密码@地址:5432/库名
+  # MySQL 格式：     用户名:密码@tcp(地址:3306)/库名
+  SQL_DSN: "postgresql://root:CHANGE_ME@your-pg-host.example.com:5432/new-api"
+  # Redis 格式：redis://:密码@地址:6379/0   （无密码则 redis://地址:6379）
+  REDIS_CONN_STRING: "redis://:CHANGE_ME@your-redis-host.example.com:6379/0"
+  # 随机长字符串，所有实例必须一致；生成：openssl rand -hex 32
+  SESSION_SECRET: "CHANGE_ME_session_secret"
+  # 随机长字符串，共享同一 Redis 的节点必须一致（用于派生 Redis 缓存键）
+  # 生成：openssl rand -hex 32
+  CRYPTO_SECRET: "CHANGE_ME_crypto_secret"
+
+---
+# =============================================================================
+# Master 部署（固定 1 副本）：承载全局唯一的后台任务
+# =============================================================================
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: new-api-master
+  namespace: new-api
+  labels:
+    app.kubernetes.io/name: new-api
+    app.kubernetes.io/component: master
+spec:
+  replicas: 1
+  # master 升级时先停旧再起新，避免两个 master 同时跑后台任务
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: new-api
+      role: master
+  template:
+    metadata:
+      labels:
+        app: new-api
+        role: master
+    spec:
+      containers:
+        - name: new-api
+          image: calciumion/new-api:latest
+          imagePullPolicy: IfNotPresent
+          args: ["--log-dir", "/app/logs", "--port", "3000"]
+          ports:
+            - name: http
+              containerPort: 3000
+          env:
+            - name: TZ
+              value: Asia/Shanghai
+            # 不设 NODE_TYPE 即为主节点
+            - name: NODE_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            - name: SQL_DSN
+              valueFrom:
+                secretKeyRef:
+                  name: new-api-secret
+                  key: SQL_DSN
+            - name: REDIS_CONN_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: new-api-secret
+                  key: REDIS_CONN_STRING
+            - name: SESSION_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: new-api-secret
+                  key: SESSION_SECRET
+            - name: CRYPTO_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: new-api-secret
+                  key: CRYPTO_SECRET
+            - name: SYNC_FREQUENCY
+              value: "60"
+            - name: ERROR_LOG_ENABLED
+              value: "true"
+            - name: BATCH_UPDATE_ENABLED
+              value: "true"
+            # ===== 可选配置（按需放开）=====
+            # 出现空补全时调大流式超时（秒）：
+            # - name: STREAMING_TIMEOUT
+            #   value: "300"
+            # 前端地址（邮件通知链接等使用），从节点需与主节点一致：
+            # - name: FRONTEND_BASE_URL
+            #   value: "https://new-api.example.com"
+            # Redis 连接池大小：
+            # - name: REDIS_POOL_SIZE
+            #   value: "10"
+            # 批量更新间隔（秒）：
+            # - name: BATCH_UPDATE_INTERVAL
+            #   value: "5"
+            # 独立日志数据库（官方建议大规模集群与业务库分离）：
+            # 使用时请先在 Secret 中增加 LOG_SQL_DSN 键：
+            # - name: LOG_SQL_DSN
+            #   valueFrom:
+            #     secretKeyRef:
+            #       name: new-api-secret
+            #       key: LOG_SQL_DSN
+          readinessProbe:
+            httpGet:
+              path: /api/status
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /api/status
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: "2"
+              memory: 2Gi
+          volumeMounts:
+            - name: logs
+              mountPath: /app/logs
+            - name: data
+              mountPath: /data
+      volumes:
+        # 请求/响应体日志目录；Pod 重建后清空。需要持久留存请改为 PVC 或日志采集
+        - name: logs
+          emptyDir: {}
+        - name: data
+          emptyDir: {}
+
+---
+# =============================================================================
+# Slave 部署（按需扩缩）：纯流量承载节点
+# =============================================================================
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: new-api-slave
+  namespace: new-api
+  labels:
+    app.kubernetes.io/name: new-api
+    app.kubernetes.io/component: slave
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: new-api
+      role: slave
+  template:
+    metadata:
+      labels:
+        app: new-api
+        role: slave
+    spec:
+      # 尽量打散到不同宿主机
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                labelSelector:
+                  matchLabels:
+                    app: new-api
+                topologyKey: kubernetes.io/hostname
+      containers:
+        - name: new-api
+          image: calciumion/new-api:latest
+          imagePullPolicy: IfNotPresent
+          args: ["--log-dir", "/app/logs", "--port", "3000"]
+          ports:
+            - name: http
+              containerPort: 3000
+          env:
+            - name: TZ
+              value: Asia/Shanghai
+            - name: NODE_TYPE
+              value: slave
+            - name: NODE_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            - name: SQL_DSN
+              valueFrom:
+                secretKeyRef:
+                  name: new-api-secret
+                  key: SQL_DSN
+            - name: REDIS_CONN_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: new-api-secret
+                  key: REDIS_CONN_STRING
+            - name: SESSION_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: new-api-secret
+                  key: SESSION_SECRET
+            - name: CRYPTO_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: new-api-secret
+                  key: CRYPTO_SECRET
+            - name: SYNC_FREQUENCY
+              value: "60"
+            - name: ERROR_LOG_ENABLED
+              value: "true"
+            - name: BATCH_UPDATE_ENABLED
+              value: "true"
+            # ===== 可选配置（与 master 相同，按需放开）=====
+            # - name: STREAMING_TIMEOUT
+            #   value: "300"
+            # 前端地址（邮件通知链接等使用），必须与主节点一致：
+            # - name: FRONTEND_BASE_URL
+            #   value: "https://new-api.example.com"
+            # - name: REDIS_POOL_SIZE
+            #   value: "10"
+            # - name: BATCH_UPDATE_INTERVAL
+            #   value: "5"
+            # 独立日志数据库（使用时先在 Secret 中增加 LOG_SQL_DSN 键）：
+            # - name: LOG_SQL_DSN
+            #   valueFrom:
+            #     secretKeyRef:
+            #       name: new-api-secret
+            #       key: LOG_SQL_DSN
+          readinessProbe:
+            httpGet:
+              path: /api/status
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /api/status
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: "2"
+              memory: 2Gi
+          volumeMounts:
+            - name: logs
+              mountPath: /app/logs
+            - name: data
+              mountPath: /data
+      volumes:
+        - name: logs
+          emptyDir: {}
+        - name: data
+          emptyDir: {}
+
+---
+# =============================================================================
+# Service：同时选中 master 和 slave，统一承载流量
+# =============================================================================
+apiVersion: v1
+kind: Service
+metadata:
+  name: new-api
+  namespace: new-api
+  labels:
+    app.kubernetes.io/name: new-api
+spec:
+  type: ClusterIP
+  selector:
+    app: new-api
+  ports:
+    - name: http
+      port: 3000
+      targetPort: http
+
+---
+# =============================================================================
+# Ingress（可选）：按需修改 host 与 ingressClassName；不用可整段删除
+# =============================================================================
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: new-api
+  namespace: new-api
+  labels:
+    app.kubernetes.io/name: new-api
+  # 流式响应需要关闭代理缓冲，以下注解适配 ingress-nginx
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-buffering: "off"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "600"
+spec:
+  # ingressClassName: nginx
+  rules:
+    - host: new-api.example.com # CHANGE_ME
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: new-api
+                port:
+                  name: http

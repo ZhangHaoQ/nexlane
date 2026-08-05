@@ -324,6 +324,9 @@ func InitResources() error {
 	}
 	model.InitOptionMap()
 
+	// 启动请求/响应体日志写入协程（须在 InitOptionMap 之后，使首次加载即读到 DB 配置）
+	logger.StartPayloadLogger()
+
 	// 清理旧的磁盘缓存文件
 	common.CleanupOldCacheFiles()
 

@@ -21,6 +21,7 @@ import { EmailSettingsSection } from '../integrations/email-settings-section'
 import { MonitoringSettingsSection } from '../integrations/monitoring-settings-section'
 import { WorkerSettingsSection } from '../integrations/worker-settings-section'
 import { LogSettingsSection } from '../maintenance/log-settings-section'
+import { PayloadLogSection } from '../maintenance/payload-log-section'
 import { PerformanceSection } from '../maintenance/performance-section'
 import { UpdateCheckerSection } from '../maintenance/update-checker-section'
 import type { OperationsSettings } from '../types'
@@ -98,6 +99,31 @@ const OPERATIONS_SECTIONS = [
     build: (settings: OperationsSettings) => (
       <LogSettingsSection
         defaultEnabled={Boolean(settings.LogConsumeEnabled)}
+      />
+    ),
+  },
+  {
+    id: 'payload-log',
+    titleKey: 'Payload Logging',
+    build: (settings: OperationsSettings) => (
+      <PayloadLogSection
+        defaultValues={{
+          'payload_log_setting.enabled':
+            settings['payload_log_setting.enabled'] ?? false,
+          'payload_log_setting.dir': settings['payload_log_setting.dir'] ?? '',
+          'payload_log_setting.max_body_kb':
+            settings['payload_log_setting.max_body_kb'] ?? 256,
+          'payload_log_setting.max_file_size_mb':
+            settings['payload_log_setting.max_file_size_mb'] ?? 100,
+          'payload_log_setting.max_backups':
+            settings['payload_log_setting.max_backups'] ?? 10,
+          'payload_log_setting.max_age_days':
+            settings['payload_log_setting.max_age_days'] ?? 7,
+          'payload_log_setting.compress':
+            settings['payload_log_setting.compress'] ?? false,
+          'payload_log_setting.queue_size':
+            settings['payload_log_setting.queue_size'] ?? 4096,
+        }}
       />
     ),
   },

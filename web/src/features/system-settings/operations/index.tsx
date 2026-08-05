@@ -56,6 +56,14 @@ const defaultOperationsSettings: OperationsSettings = {
   'perf_metrics_setting.flush_interval': 5,
   'perf_metrics_setting.bucket_time': 'hour',
   'perf_metrics_setting.retention_days': 0,
+  'payload_log_setting.enabled': false,
+  'payload_log_setting.dir': '',
+  'payload_log_setting.max_body_kb': 256,
+  'payload_log_setting.max_file_size_mb': 100,
+  'payload_log_setting.max_backups': 10,
+  'payload_log_setting.max_age_days': 7,
+  'payload_log_setting.compress': false,
+  'payload_log_setting.queue_size': 4096,
 }
 
 export function OperationsSettings() {

@@ -15,6 +15,9 @@ func SetRelayRouter(router *gin.Engine) {
 	router.Use(middleware.DecompressRequestMiddleware())
 	router.Use(middleware.BodyStorageCleanup()) // 清理请求体存储
 	router.Use(middleware.StatsMiddleware())
+	// 记录 relay 请求/响应体日志；须在 BodyStorageCleanup 之后注册，
+	// 使其 post-Next 代码先于请求体存储清理执行（gin 中间件逆序展开）
+	router.Use(middleware.PayloadLog())
 	// https://platform.openai.com/docs/api-reference/introduction
 	modelsRouter := router.Group("/v1/models")
 	modelsRouter.Use(middleware.RouteTag("relay"))

@@ -39,6 +39,32 @@ export type UpdateOptionResponse = {
   message: string
 }
 
+export type PayloadLogEntry = {
+  time: string
+  request_id?: string
+  method: string
+  path: string
+  route?: string
+  status: number
+  latency_ms: number
+  user_id?: number
+  token_id?: number
+  channel_id?: number
+  model?: string
+  stream?: boolean
+  request_body?: string
+  request_body_truncated?: boolean
+  response_body?: string
+  response_body_truncated?: boolean
+  error?: string
+}
+
+export type PayloadLogsRecentResponse = {
+  success: boolean
+  message: string
+  data: PayloadLogEntry[]
+}
+
 export type ConfirmPaymentComplianceResponse = {
   success: boolean
   message: string
@@ -358,6 +384,14 @@ export type OperationsSettings = {
   'performance_setting.monitor_cpu_threshold': number
   'performance_setting.monitor_memory_threshold': number
   'performance_setting.monitor_disk_threshold': number
+  'payload_log_setting.enabled': boolean
+  'payload_log_setting.dir': string
+  'payload_log_setting.max_body_kb': number
+  'payload_log_setting.max_file_size_mb': number
+  'payload_log_setting.max_backups': number
+  'payload_log_setting.max_age_days': number
+  'payload_log_setting.compress': boolean
+  'payload_log_setting.queue_size': number
   'perf_metrics_setting.enabled': boolean
   'perf_metrics_setting.flush_interval': number
   'perf_metrics_setting.bucket_time': 'hour' | 'minute' | '5min'

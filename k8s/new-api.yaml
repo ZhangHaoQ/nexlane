@@ -52,14 +52,14 @@ type: Opaque
 stringData:
   # PostgreSQL 格式：postgresql://用户名:密码@地址:5432/库名
   # MySQL 格式：     用户名:密码@tcp(地址:3306)/库名
-  SQL_DSN: "postgresql://root:CHANGE_ME@your-pg-host.example.com:5432/new-api"
+  SQL_DSN: "postgresql://newapiprod:16dlpq8XYrWIfM7g7w@pgm-2evc0inoqvk0x289.pg.rds-aliyun-america.rds.aliyuncs.com:5432/newapi-prod"
   # Redis 格式：redis://:密码@地址:6379/0   （无密码则 redis://地址:6379）
   REDIS_CONN_STRING: "redis://:CHANGE_ME@your-redis-host.example.com:6379/0"
   # 随机长字符串，所有实例必须一致；生成：openssl rand -hex 32
-  SESSION_SECRET: "CHANGE_ME_session_secret"
+  SESSION_SECRET: "34617652bc7ba15e954426eb2c77b57592804e053437bea809fe48f0bedf6a64"
   # 随机长字符串，共享同一 Redis 的节点必须一致（用于派生 Redis 缓存键）
   # 生成：openssl rand -hex 32
-  CRYPTO_SECRET: "CHANGE_ME_crypto_secret"
+  CRYPTO_SECRET: "3c3b05033c10f16434f539a048e64e43cfab2795ac2e41c6a05bc837f5384f5b"
 
 ---
 # =============================================================================
@@ -91,7 +91,7 @@ spec:
       containers:
         - name: new-api
           # CHANGE_ME：改为你自行构建推送的镜像地址（官方镜像不含本次新增功能）
-          image: calciumion/new-api:latest
+          image: ${IMAGE}
           imagePullPolicy: IfNotPresent
           args: ["--log-dir", "/app/logs", "--port", "3000"]
           ports:
@@ -219,7 +219,7 @@ spec:
       containers:
         - name: new-api
           # CHANGE_ME：改为你自行构建推送的镜像地址（官方镜像不含本次新增功能）
-          image: calciumion/new-api:latest
+          image: ${IMAGE}
           imagePullPolicy: IfNotPresent
           args: ["--log-dir", "/app/logs", "--port", "3000"]
           ports:
@@ -342,9 +342,9 @@ metadata:
     nginx.ingress.kubernetes.io/proxy-buffering: "off"
     nginx.ingress.kubernetes.io/proxy-read-timeout: "600"
 spec:
-  # ingressClassName: nginx
+  ingressClassName: nginx
   rules:
-    - host: new-api.example.com # CHANGE_ME
+    - host: lakelm.com
       http:
         paths:
           - path: /

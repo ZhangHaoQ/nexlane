@@ -9,8 +9,13 @@
 #   从节点通过 NODE_TYPE=slave 跳过这些任务。master 固定 1 副本。
 #
 # 使用：
-#   1. 修改 Secret 中的 4 个值（SQL_DSN / REDIS_CONN_STRING / SESSION_SECRET / CRYPTO_SECRET）
-#   2. kubectl apply -f new-api.yaml
+#   1. 构建并推送包含本次改动的镜像到你们的镜像仓库（默认的 calciumion/new-api:latest
+#      是官方上游镜像，不含 payload 日志等本次新增功能）：
+#        docker build -t <你的镜像仓库>/newapi:<版本号> .
+#        docker push <你的镜像仓库>/newapi:<版本号>
+#      然后把下面两个 Deployment 的 image 字段改为该镜像地址。
+#   2. 修改 Secret 中的 4 个值（SQL_DSN / REDIS_CONN_STRING / SESSION_SECRET / CRYPTO_SECRET）
+#   3. kubectl apply -f new-api.yaml
 #
 # 注意（对照官方集群部署文档）：
 #   - SESSION_SECRET 全集群必须一致，否则会话跨实例失效。
@@ -85,6 +90,7 @@ spec:
     spec:
       containers:
         - name: new-api
+          # CHANGE_ME：改为你自行构建推送的镜像地址（官方镜像不含本次新增功能）
           image: calciumion/new-api:latest
           imagePullPolicy: IfNotPresent
           args: ["--log-dir", "/app/logs", "--port", "3000"]
@@ -212,6 +218,7 @@ spec:
                 topologyKey: kubernetes.io/hostname
       containers:
         - name: new-api
+          # CHANGE_ME：改为你自行构建推送的镜像地址（官方镜像不含本次新增功能）
           image: calciumion/new-api:latest
           imagePullPolicy: IfNotPresent
           args: ["--log-dir", "/app/logs", "--port", "3000"]

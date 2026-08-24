@@ -19,7 +19,12 @@ For commercial licensing, please contact support@quantumnous.com
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 
-import { DEFAULT_SYSTEM_NAME, DEFAULT_LOGO } from '@/lib/constants'
+import {
+  DEFAULT_LOGO,
+  DEFAULT_SYSTEM_NAME,
+  resolveLogo,
+  resolveSystemName,
+} from '@/lib/constants'
 
 export type CurrencyDisplayType = 'USD' | 'CNY' | 'TOKENS' | 'CUSTOM'
 
@@ -99,6 +104,29 @@ export const useSystemConfigStore = create<SystemConfigState>()(
         config: state.config,
         loadedLogoUrl: state.loadedLogoUrl,
       }),
+      merge: (persistedState, currentState) => {
+        const persisted = persistedState as Partial<SystemConfigState>
+        const persistedConfig = persisted.config
+        const systemName = resolveSystemName(persistedConfig?.systemName)
+        const logo = resolveLogo(persistedConfig?.logo)
+        const loadedLogoUrl = resolveLogo(persisted.loadedLogoUrl)
+
+        return {
+          ...currentState,
+          ...persisted,
+          config: {
+            ...currentState.config,
+            ...persistedConfig,
+            systemName,
+            logo,
+            currency: {
+              ...currentState.config.currency,
+              ...persistedConfig?.currency,
+            },
+          },
+          loadedLogoUrl,
+        }
+      },
     }
   )
 )

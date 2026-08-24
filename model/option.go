@@ -280,6 +280,18 @@ func updateOptionMap(key string, value string) (err error) {
 		common.OptionMapRWMutex.Unlock()
 		return nil
 	}
+	if key == "SystemName" {
+		name := strings.TrimSpace(value)
+		if name == "" || name == "New API" {
+			value = "LakeLM"
+		}
+	}
+	if key == "Logo" {
+		logo := strings.TrimSpace(value)
+		if logo == "" || logo == "/logo.png" {
+			value = "/lakelm-logo.png"
+		}
+	}
 	common.OptionMapRWMutex.Lock()
 	defer common.OptionMapRWMutex.Unlock()
 	common.OptionMap[key] = value

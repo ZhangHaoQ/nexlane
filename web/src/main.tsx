@@ -30,6 +30,7 @@ import { toast } from 'sonner'
 
 import { getStatus } from '@/lib/api'
 import { installBuildMetadata } from '@/lib/build-metadata'
+import { resolveLogo, resolveSystemName } from '@/lib/constants'
 import { applyFaviconToDom } from '@/lib/dom-utils'
 import '@/lib/dayjs'
 import { initializeFrontendCache } from '@/lib/frontend-cache'
@@ -119,18 +120,22 @@ if (!rootElement) {
     if (typeof window === 'undefined' || typeof document === 'undefined') return
     const apply = (name: string) => {
       document.title = name
-      const metaTitle = document.querySelector(
-        'meta[name="title"]'
-      ) as HTMLMetaElement | null
-      if (metaTitle) metaTitle.setAttribute('content', name)
+      document
+        .querySelectorAll<HTMLMetaElement>(
+          'meta[name="title"], meta[property="og:title"], meta[name="twitter:title"]'
+        )
+        .forEach((meta) => meta.setAttribute('content', name))
     }
     // Cache-first
     try {
       const saved = localStorage.getItem('status')
       if (saved) {
         const s = JSON.parse(saved)
-        if (s?.system_name) apply(s.system_name)
-        if (s?.logo) applyFaviconToDom(s.logo)
+        s.system_name = resolveSystemName(s?.system_name)
+        s.logo = resolveLogo(s?.logo)
+        localStorage.setItem('status', JSON.stringify(s))
+        apply(s.system_name)
+        applyFaviconToDom(s.logo)
       }
     } catch {
       /* empty */
@@ -138,15 +143,21 @@ if (!rootElement) {
     // Background refresh
     getStatus()
       .then((s) => {
-        if (s?.system_name) {
-          apply(s.system_name as string)
-          try {
-            localStorage.setItem('status', JSON.stringify(s))
-          } catch {
-            /* empty */
-          }
+        if (!s) return
+        const systemName = resolveSystemName(
+          s.system_name as string | undefined
+        )
+        const logo = resolveLogo(s.logo as string | undefined)
+        apply(systemName)
+        try {
+          localStorage.setItem(
+            'status',
+            JSON.stringify({ ...s, system_name: systemName, logo })
+          )
+        } catch {
+          /* empty */
         }
-        if (s?.logo) applyFaviconToDom(s.logo as string)
+        applyFaviconToDom(logo)
       })
       .catch(() => {
         /* empty */

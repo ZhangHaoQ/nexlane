@@ -21,8 +21,24 @@ For commercial licensing, please contact support@quantumnous.com
  */
 
 // System Configuration Defaults
-export const DEFAULT_SYSTEM_NAME = 'New API'
-export const DEFAULT_LOGO = '/logo.png'
+export const DEFAULT_SYSTEM_NAME = 'LakeLM'
+export const DEFAULT_LOGO = '/lakelm-logo.png'
+
+// Migrate browser caches created before the LakeLM branding layer was added.
+export const LEGACY_DEFAULT_SYSTEM_NAME = 'New API'
+export const LEGACY_DEFAULT_LOGO = '/logo.png'
+
+export function resolveSystemName(value?: string): string {
+  const name = value?.trim()
+  if (!name || name === LEGACY_DEFAULT_SYSTEM_NAME) return DEFAULT_SYSTEM_NAME
+  return name
+}
+
+export function resolveLogo(value?: string): string {
+  const logo = value?.trim()
+  if (!logo || logo === LEGACY_DEFAULT_LOGO) return DEFAULT_LOGO
+  return logo
+}
 
 // LocalStorage Keys
 export const STORAGE_KEYS = {

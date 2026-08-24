@@ -31,6 +31,7 @@ import (
 	"github.com/QuantumNous/new-api/service"
 	"github.com/QuantumNous/new-api/setting/model_setting"
 	"github.com/QuantumNous/new-api/setting/reasoning"
+	"github.com/QuantumNous/new-api/setting/system_setting"
 	"github.com/samber/lo"
 
 	"github.com/gin-gonic/gin"
@@ -232,10 +233,18 @@ func (a *Adaptor) SetupRequestHeader(c *gin.Context, header *http.Header, info *
 	}
 	if info.ChannelType == constant.ChannelTypeOpenRouter {
 		if header.Get("HTTP-Referer") == "" {
-			header.Set("HTTP-Referer", "https://www.newapi.ai")
+			referer := strings.TrimSpace(system_setting.ServerAddress)
+			if referer == "" || referer == "http://localhost:3000" {
+				referer = "https://lakelm.com"
+			}
+			header.Set("HTTP-Referer", referer)
 		}
 		if header.Get("X-OpenRouter-Title") == "" {
-			header.Set("X-OpenRouter-Title", "New API")
+			title := strings.TrimSpace(common.SystemName)
+			if title == "" {
+				title = "LakeLM"
+			}
+			header.Set("X-OpenRouter-Title", title)
 		}
 	}
 	return nil

@@ -18,6 +18,14 @@ type PasskeySettings struct {
 	AttachmentPreference string `json:"attachment_preference"`
 }
 
+func (s *PasskeySettings) GetEffectiveRPDisplayName() string {
+	displayName := strings.TrimSpace(s.RPDisplayName)
+	if displayName == "" || displayName == "New API" {
+		return common.SystemName
+	}
+	return displayName
+}
+
 var defaultPasskeySettings = PasskeySettings{
 	Enabled:              false,
 	RPDisplayName:        common.SystemName,

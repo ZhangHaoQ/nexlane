@@ -113,7 +113,7 @@ func GetStatus(c *gin.Context) {
 		"oidc_authorization_endpoint": system_setting.GetOIDCSettings().AuthorizationEndpoint,
 		"oidc_display_name":           system_setting.GetOIDCSettings().GetEffectiveDisplayName(),
 		"passkey_login":               passkeySetting.Enabled,
-		"passkey_display_name":        passkeySetting.RPDisplayName,
+		"passkey_display_name":        passkeySetting.GetEffectiveRPDisplayName(),
 		"passkey_rp_id":               passkeySetting.RPID,
 		"passkey_origins":             passkeySetting.Origins,
 		"passkey_allow_insecure":      passkeySetting.AllowInsecureOrigin,

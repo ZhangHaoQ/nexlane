@@ -27,7 +27,19 @@ function Input({ className, type, ...props }: React.ComponentProps<'input'>) {
       type={type}
       data-slot='input'
       className={cn(
-        'border-input file:text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 disabled:bg-input/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:bg-input/30 dark:disabled:bg-input/80 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 h-8 w-full min-w-0 rounded-lg border bg-transparent px-2.5 py-1 text-base transition-colors outline-none file:inline-flex file:h-6 file:border-0 file:bg-transparent file:text-sm file:font-medium focus-visible:ring-3 focus-visible:ring-inset disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:ring-3 aria-invalid:ring-inset md:text-sm',
+        'border-border file:text-foreground placeholder:text-muted-foreground/50',
+        'focus-visible:border-primary/60 focus-visible:ring-1 focus-visible:ring-primary/20',
+        'disabled:bg-muted/50 disabled:text-muted-foreground',
+        'aria-invalid:border-destructive aria-invalid:ring-destructive/20',
+        'dark:bg-transparent dark:disabled:bg-muted/30',
+        'dark:aria-invalid:border-destructive/60 dark:aria-invalid:ring-destructive/30',
+        'h-8 w-full min-w-0 rounded-sm border bg-transparent px-3 py-1 text-[13px]',
+        'transition-all duration-75 outline-none',
+        'file:inline-flex file:h-6 file:border-0 file:bg-transparent file:text-[13px] file:font-medium',
+        'focus-visible:ring-inset',
+        'disabled:pointer-events-none disabled:cursor-not-allowed',
+        'aria-invalid:ring-1 aria-invalid:ring-inset',
+        'md:text-[13px]',
         className
       )}
       {...props}

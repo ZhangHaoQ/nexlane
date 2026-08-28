@@ -4338,6 +4338,8 @@
     "Stripe Dashboard": "Stripe 控制面板",
     "Stripe Gateway": "Stripe 网关",
     "Stripe product price ID": "Stripe 产品价格 ID",
+    "Payment method configuration ID": "支付方式配置 ID",
+    "Stripe payment method configuration for top-ups; leave blank to use Default": "Stripe 充值支付方式配置；留空则使用 Default",
     "Stripe/Creem requires creating products on the third-party platform and entering the ID": "Stripe/Creem 需在第三方平台创建商品并填入 ID",
     "Structured output": "结构化输出",
     "Submit": "提交",

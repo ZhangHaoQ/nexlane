@@ -76,6 +76,7 @@ const defaultBillingSettings: BillingSettings = {
   StripeApiSecret: '',
   StripeWebhookSecret: '',
   StripePriceId: '',
+  StripePaymentMethodConfigurationId: '',
   StripeUnitPrice: 8.0,
   StripeMinTopUp: 1,
   StripePromotionCodesEnabled: false,

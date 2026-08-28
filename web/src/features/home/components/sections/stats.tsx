@@ -54,13 +54,11 @@ function Counter(props: CounterProps) {
   useEffect(() => {
     const el = ref.current
     if (!el) return
-
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
     if (mq.matches) {
       el.textContent = `${prefix}${formatValue(end)}${suffix}`
       return
     }
-
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting && !startedRef.current) {
@@ -71,7 +69,6 @@ function Counter(props: CounterProps) {
       },
       { threshold: 0.5 }
     )
-
     observer.observe(el)
     return () => observer.disconnect()
   }, [animate, end, prefix, suffix, formatValue])
@@ -83,10 +80,6 @@ function Counter(props: CounterProps) {
   )
 }
 
-interface StatsProps {
-  className?: string
-}
-
 interface StatItem {
   end: number
   suffix: string
@@ -94,7 +87,7 @@ interface StatItem {
   decimals?: number
 }
 
-export function Stats(_props: StatsProps) {
+export function Stats() {
   const { t } = useTranslation()
 
   const stats: StatItem[] = [
@@ -105,7 +98,7 @@ export function Stats(_props: StatsProps) {
   ]
 
   return (
-    <div className='border-border/40 bg-muted/10 relative z-10 border-y'>
+    <div className='border-border/40 relative z-10 border-y'>
       <div className='mx-auto max-w-6xl px-6 py-10 md:py-12'>
         <div className='grid grid-cols-2 gap-8 md:grid-cols-4 md:gap-12'>
           {stats.map((s) => (
@@ -113,10 +106,10 @@ export function Stats(_props: StatsProps) {
               key={s.label}
               className='flex flex-col items-center text-center'
             >
-              <span className='text-2xl font-bold tracking-tight md:text-3xl'>
+              <span className='text-2xl font-bold tracking-tight md:text-[1.75rem]'>
                 <Counter end={s.end} suffix={s.suffix} decimals={s.decimals} />
               </span>
-              <span className='text-muted-foreground mt-1.5 text-xs'>
+              <span className='text-muted-foreground/60 mt-1.5 text-[11px] font-medium tracking-wide uppercase'>
                 {s.label}
               </span>
             </div>

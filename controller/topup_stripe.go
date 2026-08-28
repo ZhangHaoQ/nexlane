@@ -366,6 +366,9 @@ func genStripeLink(referenceId string, customerId string, email string, amount i
 		Mode:                stripe.String(string(stripe.CheckoutSessionModePayment)),
 		AllowPromotionCodes: stripe.Bool(setting.StripePromotionCodesEnabled),
 	}
+	if setting.StripePaymentMethodConfigurationId != "" {
+		params.PaymentMethodConfiguration = stripe.String(setting.StripePaymentMethodConfigurationId)
+	}
 
 	if "" == customerId {
 		if "" != email {

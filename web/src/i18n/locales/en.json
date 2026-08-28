@@ -4338,6 +4338,8 @@
     "Stripe Dashboard": "Stripe Dashboard",
     "Stripe Gateway": "Stripe Gateway",
     "Stripe product price ID": "Stripe product price ID",
+    "Payment method configuration ID": "Payment method configuration ID",
+    "Stripe payment method configuration for top-ups; leave blank to use Default": "Stripe payment method configuration for top-ups; leave blank to use Default",
     "Stripe/Creem requires creating products on the third-party platform and entering the ID": "Stripe/Creem requires creating products on the third-party platform and entering the ID",
     "Structured output": "Structured output",
     "Submit": "Submit",

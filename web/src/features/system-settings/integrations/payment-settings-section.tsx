@@ -144,6 +144,7 @@ const paymentSchema = z.object({
   StripeApiSecret: z.string(),
   StripeWebhookSecret: z.string(),
   StripePriceId: z.string(),
+  StripePaymentMethodConfigurationId: z.string(),
   StripeUnitPrice: z.coerce.number().min(0),
   StripeMinTopUp: z.coerce.number().min(0),
   StripePromotionCodesEnabled: z.boolean(),
@@ -430,6 +431,8 @@ export function PaymentSettingsSection({
       StripeApiSecret: values.StripeApiSecret.trim(),
       StripeWebhookSecret: values.StripeWebhookSecret.trim(),
       StripePriceId: values.StripePriceId.trim(),
+      StripePaymentMethodConfigurationId:
+        values.StripePaymentMethodConfigurationId.trim(),
       StripeUnitPrice: values.StripeUnitPrice,
       StripeMinTopUp: values.StripeMinTopUp,
       StripePromotionCodesEnabled: values.StripePromotionCodesEnabled,
@@ -474,6 +477,8 @@ export function PaymentSettingsSection({
       StripeApiSecret: initialRef.current.StripeApiSecret.trim(),
       StripeWebhookSecret: initialRef.current.StripeWebhookSecret.trim(),
       StripePriceId: initialRef.current.StripePriceId.trim(),
+      StripePaymentMethodConfigurationId:
+        initialRef.current.StripePaymentMethodConfigurationId.trim(),
       StripeUnitPrice: initialRef.current.StripeUnitPrice,
       StripeMinTopUp: initialRef.current.StripeMinTopUp,
       StripePromotionCodesEnabled:
@@ -581,6 +586,16 @@ export function PaymentSettingsSection({
 
     if (sanitized.StripePriceId !== initial.StripePriceId) {
       updates.push({ key: 'StripePriceId', value: sanitized.StripePriceId })
+    }
+
+    if (
+      sanitized.StripePaymentMethodConfigurationId !==
+      initial.StripePaymentMethodConfigurationId
+    ) {
+      updates.push({
+        key: 'StripePaymentMethodConfigurationId',
+        value: sanitized.StripePaymentMethodConfigurationId,
+      })
     }
 
     if (sanitized.StripeUnitPrice !== initial.StripeUnitPrice) {
@@ -772,6 +787,9 @@ export function PaymentSettingsSection({
     }
   }
 
+  // React Hook Form's watch API is required here to assemble the two gateway
+  // payloads from one form; these values are not passed into memoized children.
+  // eslint-disable-next-line react/incompatible-library
   const currentFormValues = form.watch()
   const waffoValues: WaffoSettingsValues = {
     WaffoEnabled: currentFormValues.WaffoEnabled,
@@ -1367,6 +1385,33 @@ export function PaymentSettingsSection({
                         </FormControl>
                         <FormDescription>
                           {t('Stripe product price ID')}
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name='StripePaymentMethodConfigurationId'
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>
+                          {t('Payment method configuration ID')}
+                        </FormLabel>
+                        <FormControl>
+                          <Input
+                            placeholder={t('pmc_xxx')}
+                            {...field}
+                            onChange={(event) =>
+                              field.onChange(event.target.value)
+                            }
+                          />
+                        </FormControl>
+                        <FormDescription>
+                          {t(
+                            'Stripe payment method configuration for top-ups; leave blank to use Default'
+                          )}
                         </FormDescription>
                         <FormMessage />
                       </FormItem>

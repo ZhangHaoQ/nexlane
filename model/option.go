@@ -1,6 +1,7 @@
 package model
 
 import (
+	"fmt"
 	"strconv"
 	"strings"
 	"time"
@@ -88,6 +89,7 @@ func InitOptionMap() {
 	common.OptionMap["StripeApiSecret"] = setting.StripeApiSecret
 	common.OptionMap["StripeWebhookSecret"] = setting.StripeWebhookSecret
 	common.OptionMap["StripePriceId"] = setting.StripePriceId
+	common.OptionMap["StripePaymentMethodConfigurationId"] = setting.StripePaymentMethodConfigurationId
 	common.OptionMap["StripeUnitPrice"] = strconv.FormatFloat(setting.StripeUnitPrice, 'f', -1, 64)
 	common.OptionMap["StripePromotionCodesEnabled"] = strconv.FormatBool(setting.StripePromotionCodesEnabled)
 	common.OptionMap["CreemApiKey"] = setting.CreemApiKey
@@ -212,6 +214,18 @@ func validateOptionValue(key string, value string) error {
 	}
 	if key == "MaxTokenAutoGroups" {
 		return setting.ValidateMaxTokenAutoGroups(value)
+	}
+	if key == "StripePaymentMethodConfigurationId" {
+		trimmed := strings.TrimSpace(value)
+		if value == "" {
+			return nil
+		}
+		if trimmed != value || !strings.HasPrefix(trimmed, "pmc_") || len(trimmed) == len("pmc_") {
+			return fmt.Errorf("invalid Stripe payment method configuration ID: expected pmc_...")
+		}
+		if strings.Trim(strings.TrimPrefix(trimmed, "pmc_"), "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789") != "" {
+			return fmt.Errorf("invalid Stripe payment method configuration ID: expected pmc_...")
+		}
 	}
 	return nil
 }
@@ -450,6 +464,8 @@ func updateOptionMap(key string, value string) (err error) {
 		setting.StripeWebhookSecret = value
 	case "StripePriceId":
 		setting.StripePriceId = value
+	case "StripePaymentMethodConfigurationId":
+		setting.StripePaymentMethodConfigurationId = value
 	case "StripeUnitPrice":
 		setting.StripeUnitPrice, _ = strconv.ParseFloat(value, 64)
 	case "StripeMinTopUp":

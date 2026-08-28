@@ -31,32 +31,44 @@ export function AuthLayout({ children }: AuthLayoutProps) {
   const { systemName, logo, loading } = useSystemConfig()
 
   return (
-    <div className='relative grid h-svh max-w-none'>
+    <div className='bg-background relative grid h-svh max-w-none'>
+      {/* Subtle dot pattern — extremely restrained */}
+      <div
+        className='pointer-events-none absolute inset-0 opacity-[0.015] dark:opacity-[0.025]'
+        style={{
+          backgroundImage: `radial-gradient(circle, var(--foreground) 0.5px, transparent 0.5px)`,
+          backgroundSize: '24px 24px',
+        }}
+      />
+
+      {/* Logo */}
       <Link
         to='/'
-        className='absolute top-4 left-4 z-10 flex items-center gap-2 transition-opacity hover:opacity-80 sm:top-8 sm:left-8'
+        className='absolute top-6 left-6 z-10 flex items-center gap-2 transition-opacity hover:opacity-70'
       >
-        <div className='relative h-8 w-8'>
+        <div className='relative h-7 w-7 overflow-hidden rounded-md'>
           {loading ? (
-            <Skeleton className='absolute inset-0 rounded-full' />
+            <Skeleton className='absolute inset-0' />
           ) : (
             <img
               src={logo}
               alt={t('Logo')}
-              className='h-8 w-8 rounded-full object-cover'
+              className='h-7 w-7 rounded-md object-cover'
             />
           )}
         </div>
         {loading ? (
-          <Skeleton className='h-6 w-24' />
+          <Skeleton className='h-5 w-20 rounded-sm' />
         ) : (
-          <h1 className='text-xl font-medium'>{systemName}</h1>
+          <span className='text-[13px] font-semibold tracking-tight'>
+            {systemName}
+          </span>
         )}
       </Link>
-      <div className='container flex items-center pt-16 sm:pt-0'>
-        <div className='mx-auto flex w-full flex-col justify-center space-y-2 px-4 py-8 sm:w-[480px] sm:p-8'>
-          {children}
-        </div>
+
+      {/* Main content */}
+      <div className='relative z-10 container flex items-center justify-center'>
+        <div className='mx-auto w-full max-w-[360px] px-4'>{children}</div>
       </div>
     </div>
   )

@@ -16,11 +16,10 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { api } from '@/lib/api'
+import { fetchPublicApiJson } from '@/lib/public-api'
 
 import type { AboutResponse } from './types'
 
-export async function getAboutContent() {
-  const res = await api.get<AboutResponse>('/api/about')
-  return res.data
+export function getAboutContent(): Promise<AboutResponse> {
+  return fetchPublicApiJson<AboutResponse>('/api/about')
 }

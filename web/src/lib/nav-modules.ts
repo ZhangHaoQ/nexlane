@@ -16,9 +16,14 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { getStatus } from '@/lib/api'
+import { getStatus } from '@/lib/status-api'
 
 export type ModuleAccess = { enabled: boolean; requireAuth: boolean }
+
+export type ModuleLinkPolicy = {
+  available: boolean
+  indexable: boolean
+}
 
 export type HeaderNavModule = 'rankings' | 'pricing'
 
@@ -173,6 +178,13 @@ export function getModuleAccess(module: HeaderNavModule): ModuleAccess {
   return getModuleAccessFromStatus(getCachedStatus(), module)
 }
 
+export function getModuleLinkPolicy(access: ModuleAccess): ModuleLinkPolicy {
+  return {
+    available: access.enabled,
+    indexable: access.enabled && !access.requireAuth,
+  }
+}
+
 export async function getFreshModuleAccess(
   module: HeaderNavModule
 ): Promise<ModuleAccess> {
@@ -181,7 +193,11 @@ export async function getFreshModuleAccess(
     cacheStatus(status)
     return getModuleAccessFromStatus(status, module)
   } catch {
-    return { enabled: false, requireAuth: true }
+    // Route access must not turn a transient public status failure into a
+    // redirect to Home or Sign in. Reuse the last known configuration when it
+    // exists, otherwise use the public defaults. The API still enforces its own
+    // authentication and module policy independently of this client-side gate.
+    return getModuleAccess(module)
   }
 }
 

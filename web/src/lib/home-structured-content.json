@@ -1,0 +1,33 @@
+{
+  "page": {
+    "name": "Reliable AI models with practical API pricing",
+    "description": "Compare current token rates, choose the right AI model for each workload, and manage API keys, usage, and billing in one developer workflow.",
+    "breadcrumbName": ""
+  },
+  "faq": [
+    {
+      "question": "What is LakeLM?",
+      "answer": "LakeLM is an AI model API and comparison platform for developers and product teams. It combines model discovery, transparent token pricing, API access, usage records, and account controls in one workflow."
+    },
+    {
+      "question": "How can I reduce AI API cost without lowering quality?",
+      "answer": "Compare models using the same representative prompts, then choose the lowest-cost candidate that still meets your requirements for output quality, latency, context, and safety. Monitor actual token usage after launch because prompt length, retries, and model changes can affect the final cost."
+    },
+    {
+      "question": "How does AI model API pricing work?",
+      "answer": "Text models are commonly priced by input and output tokens, usually per million tokens. Some models also price cached input, images, tools, or other units separately. LakeLM shows the available price components in the model catalog so you can estimate real usage cost."
+    },
+    {
+      "question": "Can I switch models without rebuilding my integration?",
+      "answer": "LakeLM supports familiar API request formats across its available routes. In many integrations, you can evaluate another model by changing the model identifier while keeping the surrounding request flow. Always review the target model’s supported parameters before switching."
+    },
+    {
+      "question": "Is LakeLM only for roleplay applications?",
+      "answer": "No. LakeLM supports general chat, content, extraction, summarization, support, and other language-model workloads. Separate guides cover roleplay, character chat, companion apps, and long-form conversation when those requirements matter."
+    },
+    {
+      "question": "How should I choose a model for production?",
+      "answer": "Start with current input and output pricing, supported endpoints, context, and availability. Test a small shortlist with your own prompts, measure quality and latency, estimate monthly cost, and review production usage before increasing traffic."
+    }
+  ]
+}

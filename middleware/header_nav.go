@@ -9,13 +9,15 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-type headerNavAccess struct {
+// HeaderNavModuleAccess describes whether a navigation module is available and
+// whether anonymous visitors may access it.
+type HeaderNavModuleAccess struct {
 	Enabled     bool
 	RequireAuth bool
 }
 
-func getHeaderNavAccess(module string) headerNavAccess {
-	fallback := headerNavAccess{
+func GetHeaderNavModuleAccess(module string) HeaderNavModuleAccess {
+	fallback := HeaderNavModuleAccess{
 		Enabled:     true,
 		RequireAuth: false,
 	}
@@ -36,20 +38,20 @@ func getHeaderNavAccess(module string) headerNavAccess {
 	return parseHeaderNavAccess(parsed[module], fallback)
 }
 
-func parseHeaderNavAccess(raw any, fallback headerNavAccess) headerNavAccess {
+func parseHeaderNavAccess(raw any, fallback HeaderNavModuleAccess) HeaderNavModuleAccess {
 	switch value := raw.(type) {
 	case bool:
-		return headerNavAccess{
+		return HeaderNavModuleAccess{
 			Enabled:     value,
 			RequireAuth: fallback.RequireAuth,
 		}
 	case string:
-		return headerNavAccess{
+		return HeaderNavModuleAccess{
 			Enabled:     parseHeaderNavBool(value, fallback.Enabled),
 			RequireAuth: fallback.RequireAuth,
 		}
 	case float64:
-		return headerNavAccess{
+		return HeaderNavModuleAccess{
 			Enabled:     parseHeaderNavBool(value, fallback.Enabled),
 			RequireAuth: fallback.RequireAuth,
 		}
@@ -103,7 +105,7 @@ func parseHeaderNavBool(value any, fallback bool) bool {
 
 func HeaderNavModuleAuth(module string) gin.HandlerFunc {
 	return func(c *gin.Context) {
-		access := getHeaderNavAccess(module)
+		access := GetHeaderNavModuleAccess(module)
 		if !access.Enabled {
 			c.JSON(http.StatusForbidden, gin.H{
 				"success": false,
@@ -124,7 +126,7 @@ func HeaderNavModuleAuth(module string) gin.HandlerFunc {
 
 func HeaderNavModulePublicOrUserAuth(module string) gin.HandlerFunc {
 	return func(c *gin.Context) {
-		access := getHeaderNavAccess(module)
+		access := GetHeaderNavModuleAccess(module)
 		if !access.Enabled || access.RequireAuth {
 			UserAuth()(c)
 			return

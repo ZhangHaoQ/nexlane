@@ -19,6 +19,7 @@ For commercial licensing, please contact support@quantumnous.com
 import { useTranslation } from 'react-i18next'
 
 import { getLobeIcon } from '@/lib/lobe-icon'
+import type { ModuleAccess } from '@/lib/nav-modules'
 
 import { formatTokens } from '../lib/format'
 import type { ModelRanking } from '../types'
@@ -32,6 +33,7 @@ type ModelLeaderboardProps = {
   variant?: 'default' | 'compact'
   /** Optional cap (rows beyond this are dropped). */
   limit?: number
+  pricingAccess: ModuleAccess
 }
 
 /**
@@ -56,8 +58,18 @@ export function ModelLeaderboard(props: ModelLeaderboardProps) {
 
   return (
     <div className='grid grid-cols-1 gap-x-8 md:grid-cols-2'>
-      <ModelList rows={left} variant={variant} />
-      {right.length > 0 && <ModelList rows={right} variant={variant} />}
+      <ModelList
+        rows={left}
+        variant={variant}
+        pricingAccess={props.pricingAccess}
+      />
+      {right.length > 0 && (
+        <ModelList
+          rows={right}
+          variant={variant}
+          pricingAccess={props.pricingAccess}
+        />
+      )}
     </div>
   )
 }
@@ -65,6 +77,7 @@ export function ModelLeaderboard(props: ModelLeaderboardProps) {
 function ModelList(props: {
   rows: ModelRanking[]
   variant: 'default' | 'compact'
+  pricingAccess: ModuleAccess
 }) {
   const { t } = useTranslation()
   const compact = props.variant === 'compact'
@@ -88,6 +101,7 @@ function ModelList(props: {
           <div className='min-w-0 flex-1'>
             <ModelLink
               modelName={row.model_name}
+              pricingAccess={props.pricingAccess}
               className={
                 compact
                   ? 'text-foreground block truncate font-mono text-xs font-medium'
@@ -104,7 +118,10 @@ function ModelList(props: {
               }
             >
               by{' '}
-              <VendorLink vendor={row.vendor}>
+              <VendorLink
+                vendor={row.vendor}
+                pricingAccess={props.pricingAccess}
+              >
                 {row.vendor.toLowerCase()}
               </VendorLink>
             </p>

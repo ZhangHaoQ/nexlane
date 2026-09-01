@@ -16,28 +16,27 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { type TFunction } from 'i18next'
+import type { TFunction } from 'i18next'
 
+import { SORT_OPTIONS, type SortOption } from './lib/sort-options'
 import type { TokenUnit } from './types'
+
+export {
+  SORT_OPTIONS,
+  SORT_OPTION_VALUES,
+  type SortOption,
+} from './lib/sort-options'
 
 // ----------------------------------------------------------------------------
 // Pricing Constants
 // ----------------------------------------------------------------------------
-
-/** Sort options for pricing models */
-export const SORT_OPTIONS = {
-  NAME: 'name',
-  PRICE_LOW: 'price-low',
-  PRICE_HIGH: 'price-high',
-} as const
-
-export type SortOption = (typeof SORT_OPTIONS)[keyof typeof SORT_OPTIONS]
 
 export function getSortLabels(t: TFunction): Record<SortOption, string> {
   return {
     [SORT_OPTIONS.NAME]: t('Name'),
     [SORT_OPTIONS.PRICE_LOW]: t('Price: Low to High'),
     [SORT_OPTIONS.PRICE_HIGH]: t('Price: High to Low'),
+    [SORT_OPTIONS.CONTEXT_HIGH]: `${t('Context length')}: ↓`,
   }
 }
 

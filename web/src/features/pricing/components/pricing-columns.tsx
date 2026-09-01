@@ -16,6 +16,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
+import { Link } from '@tanstack/react-router'
 import type { ColumnDef } from '@tanstack/react-table'
 import { useTranslation } from 'react-i18next'
 
@@ -34,7 +35,10 @@ import {
   getDynamicPricingSummary,
 } from '../lib/dynamic-price'
 import { parseTags } from '../lib/filters'
-import { isTokenBasedModel } from '../lib/model-helpers'
+import {
+  formatCatalogTokenCount,
+  isTokenBasedModel,
+} from '../lib/model-helpers'
 import {
   formatPrice,
   formatRequestPrice,
@@ -85,9 +89,14 @@ export function usePricingColumns(
         return (
           <div className='flex max-w-full min-w-0 items-center gap-2'>
             {modelIcon}
-            <span className='truncate font-mono text-sm font-medium'>
+            <Link
+              to='/pricing/$modelId'
+              params={{ modelId: model.model_name }}
+              onClick={(event) => event.stopPropagation()}
+              className='text-foreground hover:text-primary focus-visible:ring-ring min-w-0 truncate rounded-sm font-mono text-sm font-medium outline-none hover:underline focus-visible:ring-2 focus-visible:ring-offset-2'
+            >
               {model.model_name}
-            </span>
+            </Link>
           </div>
         )
       },
@@ -234,6 +243,35 @@ export function usePricingColumns(
         )
       },
       size: 180,
+      enableSorting: false,
+    },
+
+    // Context window column
+    {
+      accessorKey: 'context_length',
+      meta: { label: t('Context length') },
+      header: t('Context'),
+      cell: ({ row }) => {
+        const contextLength = formatCatalogTokenCount(
+          row.original.context_length
+        )
+
+        if (!contextLength) {
+          return <span className='text-muted-foreground/30 text-xs'>—</span>
+        }
+
+        return (
+          <div className='max-w-full min-w-0'>
+            <span className='font-mono text-sm font-medium tabular-nums'>
+              {contextLength}
+            </span>
+            <div className='text-muted-foreground/50 text-[10px]'>
+              {t('tokens')}
+            </div>
+          </div>
+        )
+      },
+      size: 100,
       enableSorting: false,
     },
 

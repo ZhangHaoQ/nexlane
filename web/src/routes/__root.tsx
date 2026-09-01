@@ -23,13 +23,14 @@ import {
   Outlet,
   redirect,
   useNavigate,
+  useRouterState,
 } from '@tanstack/react-router'
 import { TanStackRouterDevtools } from '@tanstack/react-router-devtools'
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 
 import { NavigationProgress } from '@/components/navigation-progress'
-import { Toaster } from '@/components/ui/sonner'
-import { ThemeCustomizationProvider } from '@/context/theme-customization-provider'
+import { PublicRouteFocus } from '@/components/public-route-focus'
+import { SeoMetadata } from '@/components/seo-metadata'
 import { saveAffiliateCode } from '@/features/auth/lib/storage'
 import { GeneralError } from '@/features/errors/general-error'
 import { NotFoundError } from '@/features/errors/not-found-error'
@@ -42,11 +43,27 @@ import {
 } from '@/lib/auth-session'
 import { subscribeAuthSessionEvents } from '@/lib/auth-session-sync'
 import { resolveLegacyRoute } from '@/lib/legacy-route'
+import {
+  shouldMountToastHostByDefault,
+  TOAST_HOST_REQUESTED_EVENT,
+  wasToastHostRequested,
+} from '@/lib/toast-host'
 import { useAuthStore } from '@/stores/auth-store'
+
+const Toaster = lazy(async () => {
+  const module = await import('@/components/ui/sonner')
+  return { default: module.Toaster }
+})
 
 function RootComponent() {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
+  const pathname = useRouterState({
+    select: (state) => state.location.pathname,
+  })
+  const [toastHostRequested, setToastHostRequested] = useState(
+    wasToastHostRequested
+  )
 
   // Load system configuration (logo, system name, etc.) from backend
   useSystemConfig({ autoLoad: true })
@@ -92,18 +109,45 @@ function RootComponent() {
     [navigate, queryClient]
   )
 
+  useEffect(() => {
+    const showToastHost = () => setToastHostRequested(true)
+    window.addEventListener(TOAST_HOST_REQUESTED_EVENT, showToastHost)
+
+    // An eager request can finish between the initial render and this effect.
+    if (wasToastHostRequested()) {
+      showToastHost()
+    }
+
+    return () =>
+      window.removeEventListener(TOAST_HOST_REQUESTED_EVENT, showToastHost)
+  }, [])
+
+  const showToastHost =
+    toastHostRequested || shouldMountToastHostByDefault(pathname)
+
   return (
-    <ThemeCustomizationProvider>
+    <>
+      <SeoMetadata />
       <NavigationProgress />
+      <PublicRouteFocus />
       <Outlet />
-      <Toaster closeButton duration={5000} position='top-center' richColors />
+      {showToastHost ? (
+        <Suspense fallback={null}>
+          <Toaster
+            closeButton
+            duration={5000}
+            position='top-center'
+            richColors
+          />
+        </Suspense>
+      ) : null}
       {import.meta.env.MODE === 'development' && (
         <>
           <ReactQueryDevtools buttonPosition='bottom-left' />
           <TanStackRouterDevtools position='bottom-right' />
         </>
       )}
-    </ThemeCustomizationProvider>
+    </>
   )
 }
 

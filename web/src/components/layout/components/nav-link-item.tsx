@@ -43,7 +43,9 @@ export function NavLinkItem({ link, className }: NavLinkItemProps) {
       <a
         href={link.href}
         target='_blank'
-        rel='noopener noreferrer'
+        rel={
+          link.nofollow ? 'noopener noreferrer nofollow' : 'noopener noreferrer'
+        }
         className={linkClassName}
         aria-disabled={link.disabled}
       >
@@ -53,7 +55,12 @@ export function NavLinkItem({ link, className }: NavLinkItemProps) {
   }
 
   return (
-    <Link to={link.href} className={linkClassName} disabled={link.disabled}>
+    <Link
+      to={link.href}
+      rel={link.nofollow ? 'nofollow' : undefined}
+      className={linkClassName}
+      disabled={link.disabled}
+    >
       {link.title}
     </Link>
   )
@@ -76,9 +83,9 @@ export function NavLinkList({
 }: NavLinkListProps) {
   return (
     <>
-      {links.map((link, index) => (
+      {links.map((link) => (
         <NavLinkItem
-          key={index}
+          key={`${link.href}-${link.title}`}
           link={link}
           className={cn(className, itemClassName)}
         />

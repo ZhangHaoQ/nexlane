@@ -16,7 +16,6 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { useStatus } from '@/hooks/use-status'
@@ -28,7 +27,74 @@ export type TopNavLink = {
   href: string
   disabled?: boolean
   requiresAuth?: boolean
+  nofollow?: boolean
   external?: boolean
+}
+
+type BuildTopNavLinksOptions = {
+  status: Record<string, unknown> | null
+  isAuthenticated: boolean
+  translate: (key: string) => string
+}
+
+export function buildTopNavLinks(
+  options: BuildTopNavLinksOptions
+): TopNavLink[] {
+  const { status, isAuthenticated, translate } = options
+  const modules = parseHeaderNavModulesFromStatus(status)
+  const docsLink =
+    typeof status?.docs_link === 'string' && status.docs_link.trim()
+      ? status.docs_link
+      : undefined
+  const links: TopNavLink[] = []
+
+  if (modules.home !== false) {
+    links.push({ title: translate('Home'), href: '/' })
+  }
+
+  if (modules.console !== false) {
+    links.push({
+      title: translate('Console'),
+      href: '/dashboard',
+      nofollow: true,
+    })
+  }
+
+  if (modules.pricing.enabled) {
+    links.push({
+      title: translate('Model Square'),
+      href: '/pricing',
+      requiresAuth: modules.pricing.requireAuth && !isAuthenticated,
+      nofollow: modules.pricing.requireAuth,
+    })
+  }
+
+  if (modules.rankings.enabled) {
+    links.push({
+      title: translate('Rankings'),
+      href: '/rankings',
+      requiresAuth: modules.rankings.requireAuth && !isAuthenticated,
+      nofollow: modules.rankings.requireAuth,
+    })
+  }
+
+  if (modules.docs !== false) {
+    links.push(
+      docsLink
+        ? {
+            title: translate('Docs'),
+            href: docsLink,
+            external: true,
+          }
+        : { title: translate('Docs'), href: '/docs' }
+    )
+  }
+
+  if (modules.about !== false) {
+    links.push({ title: translate('About'), href: '/about' })
+  }
+
+  return links
 }
 
 /**
@@ -43,62 +109,19 @@ export type TopNavLink = {
  *   about: true
  * }
  */
-export function useTopNavLinks(): TopNavLink[] {
-  const { t } = useTranslation()
+export function useTopNavLinks(translationLanguage?: string): TopNavLink[] {
+  const { i18n, t } = useTranslation()
+  const translate = translationLanguage
+    ? i18n.getFixedT(translationLanguage)
+    : t
   const { status } = useStatus()
   const { auth } = useAuthStore()
 
-  // Parse HeaderNavModules
-  const modules = useMemo(() => {
-    return parseHeaderNavModulesFromStatus(
-      status as Record<string, unknown> | null
-    )
-  }, [status])
-
-  // Documentation link (may be external)
-  const docsLink: string | undefined = status?.docs_link as string | undefined
-
   const isAuthed = !!auth?.user
 
-  const links: TopNavLink[] = []
-
-  // Home
-  if (modules?.home !== false) {
-    links.push({ title: t('Home'), href: '/' })
-  }
-
-  // Console -> /dashboard (new console path)
-  if (modules?.console !== false) {
-    links.push({ title: t('Console'), href: '/dashboard' })
-  }
-
-  // Pricing
-  const pricing = modules?.pricing
-  if (pricing && typeof pricing === 'object' && pricing.enabled) {
-    const requiresAuth = pricing.requireAuth && !isAuthed
-    links.push({ title: t('Model Square'), href: '/pricing', requiresAuth })
-  }
-
-  // Rankings
-  const rankings = modules?.rankings
-  if (rankings && typeof rankings === 'object' && rankings.enabled) {
-    const requiresAuth = rankings.requireAuth && !isAuthed
-    links.push({ title: t('Rankings'), href: '/rankings', requiresAuth })
-  }
-
-  // Docs (supports external links)
-  if (modules?.docs !== false) {
-    if (docsLink) {
-      links.push({ title: t('Docs'), href: docsLink, external: true })
-    } else {
-      links.push({ title: t('Docs'), href: '/docs' })
-    }
-  }
-
-  // About
-  if (modules?.about !== false) {
-    links.push({ title: t('About'), href: '/about' })
-  }
-
-  return links
+  return buildTopNavLinks({
+    status: status as Record<string, unknown> | null,
+    isAuthenticated: isAuthed,
+    translate,
+  })
 }

@@ -16,17 +16,16 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { VChart } from '@visactor/react-vchart'
 import { BarChart3, Trophy } from 'lucide-react'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { useChartTheme } from '@/lib/use-chart-theme'
-import { VCHART_OPTION } from '@/lib/vchart'
+import type { ModuleAccess } from '@/lib/nav-modules'
 
 import { formatTokens } from '../lib/format'
 import type { ModelHistorySeries, ModelRanking, RankingPeriod } from '../types'
 import { ModelLeaderboard } from './model-leaderboard'
+import { StackedHistoryChart } from './stacked-history-chart'
 
 const PERIOD_DESCRIPTIONS: Record<RankingPeriod, string> = {
   today: 'Hourly token usage by model across the last 24 hours',
@@ -35,12 +34,24 @@ const PERIOD_DESCRIPTIONS: Record<RankingPeriod, string> = {
   year: 'Weekly token usage by model across the past year',
 }
 
-const TOOLTIP_MAX_ROWS = 10
+const MODEL_COLOURS = [
+  '#3765f0',
+  '#55b9e9',
+  '#8b5cf6',
+  '#14b8a6',
+  '#f59e0b',
+  '#ec4899',
+  '#84cc16',
+  '#f97316',
+  '#6366f1',
+  '#94a3b8',
+]
 
 type ModelsSectionProps = {
   history: ModelHistorySeries
   rows: ModelRanking[]
   period: RankingPeriod
+  pricingAccess: ModuleAccess
 }
 
 /**
@@ -50,15 +61,6 @@ type ModelsSectionProps = {
  */
 export function ModelsSection(props: ModelsSectionProps) {
   const { t } = useTranslation()
-  const { resolvedTheme, themeReady } = useChartTheme()
-  const chartTextColor =
-    resolvedTheme === 'dark'
-      ? 'rgba(255, 255, 255, 0.68)'
-      : 'rgba(15, 23, 42, 0.58)'
-  const chartGridColor =
-    resolvedTheme === 'dark'
-      ? 'rgba(255, 255, 255, 0.12)'
-      : 'rgba(15, 23, 42, 0.12)'
 
   // Order points so the largest model appears at the bottom of every stack.
   const orderedPoints = useMemo(() => {
@@ -76,92 +78,24 @@ export function ModelsSection(props: ModelsSectionProps) {
     () => props.rows.reduce((s, r) => s + r.total_tokens, 0),
     [props.rows]
   )
-
-  const spec = useMemo(() => {
-    if (orderedPoints.length === 0) return null
-    return {
-      type: 'bar' as const,
-      data: [{ id: 'models-history', values: orderedPoints }],
-      xField: 'label',
-      yField: 'tokens',
-      seriesField: 'model',
-      stack: true,
-      legends: { visible: false },
-      axes: [
-        {
-          orient: 'bottom',
-          label: {
-            style: { fill: chartTextColor, fontSize: 10 },
-            autoHide: true,
-            autoLimit: true,
-          },
-          tick: { visible: false },
-        },
-        {
-          orient: 'left',
-          label: {
-            formatMethod: (val: number | string) => formatTokens(Number(val)),
-            style: { fill: chartTextColor, fontSize: 10 },
-          },
-          grid: {
-            visible: true,
-            style: { lineDash: [3, 3], stroke: chartGridColor },
-          },
-        },
-      ],
-      tooltip: {
-        mark: {
-          content: [
-            {
-              key: (datum: Record<string, unknown>) =>
-                String(datum?.model ?? ''),
-              value: (datum: Record<string, unknown>) =>
-                formatTokens(Number(datum?.tokens) || 0),
-            },
-          ],
-        },
-        dimension: {
-          title: {
-            value: (datum: Record<string, unknown>) =>
-              String(datum?.label ?? ''),
-          },
-          content: [
-            {
-              key: (datum: Record<string, unknown>) =>
-                String(datum?.model ?? ''),
-              value: (datum: Record<string, unknown>) =>
-                Number(datum?.tokens) || 0,
-            },
-          ],
-          updateContent: (
-            array: Array<{ key: string; value: string | number }>
-          ) => {
-            array.sort((a, b) => Number(b.value) - Number(a.value))
-            const sum = array.reduce((s, x) => s + (Number(x.value) || 0), 0)
-            const visible = array.slice(0, TOOLTIP_MAX_ROWS)
-            const overflow = array.slice(TOOLTIP_MAX_ROWS)
-            const result = visible.map((item) => ({
-              key: item.key,
-              value: formatTokens(Number(item.value) || 0),
-            }))
-            if (overflow.length > 0) {
-              const otherSum = overflow.reduce(
-                (s, item) => s + (Number(item.value) || 0),
-                0
-              )
-              result.push({
-                key: t('+{{count}} more', { count: overflow.length }),
-                value: formatTokens(otherSum),
-              })
-            }
-            result.unshift({ key: t('Total:'), value: formatTokens(sum) })
-            return result
-          },
-        },
-      },
-      animationAppear: { duration: 500 },
-    }
-  }, [chartGridColor, chartTextColor, orderedPoints, t])
+  const chartPoints = useMemo(
+    () =>
+      orderedPoints.map((point) => ({
+        bucket: point.ts,
+        label: point.label,
+        series: point.model,
+        value: point.tokens,
+      })),
+    [orderedPoints]
+  )
+  const chartSeries = useMemo(
+    () =>
+      props.history.models.map((model, index) => ({
+        name: model.name,
+        color: MODEL_COLOURS[index % MODEL_COLOURS.length] ?? '#94a3b8',
+      })),
+    [props.history.models]
+  )
 
   return (
     <section className='bg-card overflow-hidden rounded-lg border'>
@@ -187,23 +121,24 @@ export function ModelsSection(props: ModelsSectionProps) {
       </header>
 
       <div className='px-5 pb-5'>
-        <div className='h-60 sm:h-72'>
-          {themeReady && spec ? (
-            <VChart
-              key={`models-history-${resolvedTheme}-${props.period}`}
-              spec={{
-                ...spec,
-                theme: resolvedTheme === 'dark' ? 'dark' : 'light',
-                background: 'transparent',
-              }}
-              option={VCHART_OPTION}
-            />
-          ) : (
-            <div className='text-muted-foreground/80 flex h-full items-center justify-center text-xs'>
-              {t('No history data available')}
-            </div>
-          )}
-        </div>
+        {chartPoints.length > 0 ? (
+          <StackedHistoryChart
+            ariaLabel={`${t('Top Models')}. ${t(PERIOD_DESCRIPTIONS[props.period])}. ${formatTokens(totalTokens)} ${t('tokens')}.`}
+            points={chartPoints}
+            series={chartSeries}
+            formatValue={formatTokens}
+            formatAxisValue={formatTokens}
+            overflowLabel={(count) =>
+              t('+{{count}} more', {
+                count,
+              })
+            }
+          />
+        ) : (
+          <div className='text-muted-foreground flex h-60 items-center justify-center text-xs sm:h-72'>
+            {t('No history data available')}
+          </div>
+        )}
       </div>
 
       {/* Leaderboard block ----------------------------------------------- */}
@@ -223,7 +158,10 @@ export function ModelsSection(props: ModelsSectionProps) {
           </div>
         ) : (
           <div className='px-5 pt-1 pb-4'>
-            <ModelLeaderboard rows={props.rows} />
+            <ModelLeaderboard
+              rows={props.rows}
+              pricingAccess={props.pricingAccess}
+            />
           </div>
         )}
       </div>

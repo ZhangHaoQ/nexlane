@@ -17,23 +17,30 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { createFileRoute, redirect } from '@tanstack/react-router'
-import z from 'zod'
 
 import { Rankings } from '@/features/rankings'
 import { getFreshModuleAccess } from '@/lib/nav-modules'
+import {
+  catchInvalid,
+  createSearchValidator,
+  optionalEnum,
+} from '@/lib/route-search'
 import { useAuthStore } from '@/stores/auth-store'
 
-const rankingsSearchSchema = z.object({
-  period: z
-    .enum(['today', 'week', 'month', 'year'])
-    .optional()
-    .catch(undefined),
+const validateRankingsSearch = createSearchValidator({
+  period: catchInvalid(
+    optionalEnum(['today', 'week', 'month', 'year']),
+    undefined
+  ),
 })
 
 export const Route = createFileRoute('/rankings/')({
-  validateSearch: rankingsSearchSchema,
+  validateSearch: validateRankingsSearch,
   beforeLoad: async ({ location }) => {
-    const access = await getFreshModuleAccess('rankings')
+    const [access, pricingAccess] = await Promise.all([
+      getFreshModuleAccess('rankings'),
+      getFreshModuleAccess('pricing'),
+    ])
     if (!access.enabled) {
       throw redirect({ to: '/' })
     }
@@ -46,6 +53,12 @@ export const Route = createFileRoute('/rankings/')({
         })
       }
     }
+    return { pricingAccess }
   },
-  component: Rankings,
+  component: RankingsRoute,
 })
+
+function RankingsRoute() {
+  const { pricingAccess } = Route.useRouteContext()
+  return <Rankings pricingAccess={pricingAccess} />
+}

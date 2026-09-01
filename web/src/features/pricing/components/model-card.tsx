@@ -16,7 +16,8 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { ChevronRight, Copy } from 'lucide-react'
+import { Link } from '@tanstack/react-router'
+import { ChevronRight, Copy, Layers } from 'lucide-react'
 import { memo, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -30,7 +31,10 @@ import {
   getDynamicPricingSummary,
 } from '../lib/dynamic-price'
 import { parseTags } from '../lib/filters'
-import { isTokenBasedModel } from '../lib/model-helpers'
+import {
+  formatCatalogTokenCount,
+  isTokenBasedModel,
+} from '../lib/model-helpers'
 import { formatPrice, formatRequestPrice } from '../lib/price'
 import type { PricingModel, TokenUnit } from '../types'
 import { ModelBillingModeBadge } from './model-billing-mode-badge'
@@ -54,6 +58,9 @@ export const ModelCard = memo(function ModelCard(props: ModelCardProps) {
   const priceRate = props.priceRate ?? 1
   const usdExchangeRate = props.usdExchangeRate ?? 1
   const showRechargePrice = props.showRechargePrice ?? false
+  const modelName = props.model.model_name
+  const detailsLabel = t('View {{modelName}} details', { modelName })
+  const copyLabel = t('Copy {{modelName}} model ID', { modelName })
   const isTokenBased = isTokenBasedModel(props.model)
   const tokenUnitLabel = tokenUnit === 'K' ? '1K' : '1M'
   const tags = parseTags(props.model.tags)
@@ -61,7 +68,7 @@ export const ModelCard = memo(function ModelCard(props: ModelCardProps) {
   const endpoints = props.model.supported_endpoint_types || []
   const modelIconKey = props.model.icon || props.model.vendor_icon
   const modelIcon = modelIconKey ? getLobeIcon(modelIconKey, 28) : null
-  const initial = props.model.model_name?.charAt(0).toUpperCase() || '?'
+  const initial = modelName.charAt(0).toUpperCase() || '?'
   const isDynamicPricing =
     props.model.billing_mode === 'tiered_expr' &&
     Boolean(props.model.billing_expr)
@@ -81,6 +88,7 @@ export const ModelCard = memo(function ModelCard(props: ModelCardProps) {
 
   const primaryGroup = groups[0]
   const bottomTags = [...endpoints.slice(0, 2), ...tags.slice(0, 2)]
+  const contextLength = formatCatalogTokenCount(props.model.context_length)
   const hiddenCount =
     Math.max(groups.length - 1, 0) +
     Math.max(endpoints.length - 2, 0) +
@@ -88,7 +96,7 @@ export const ModelCard = memo(function ModelCard(props: ModelCardProps) {
 
   const handleCopy = (e: React.MouseEvent) => {
     e.stopPropagation()
-    copyToClipboard(props.model.model_name || '')
+    copyToClipboard(modelName)
   }
 
   let priceSummary: ReactNode
@@ -194,7 +202,7 @@ export const ModelCard = memo(function ModelCard(props: ModelCardProps) {
   }
 
   return (
-    <div
+    <li
       className={cn(
         'group relative flex flex-col rounded-xl border p-3 transition-colors sm:p-5',
         'hover:bg-muted/20'
@@ -211,8 +219,14 @@ export const ModelCard = memo(function ModelCard(props: ModelCardProps) {
             )}
           </div>
           <div className='min-w-0'>
-            <h3 className='text-foreground truncate font-mono text-[15px] leading-tight font-bold'>
-              {props.model.model_name}
+            <h3 className='truncate font-mono text-[15px] leading-tight font-bold'>
+              <Link
+                to='/pricing/$modelId'
+                params={{ modelId: modelName }}
+                className='text-foreground hover:text-primary focus-visible:ring-ring rounded-sm outline-none hover:underline focus-visible:ring-2 focus-visible:ring-offset-2'
+              >
+                {modelName}
+              </Link>
             </h3>
             <div className='mt-0.5 flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-sm sm:mt-1 sm:gap-x-3'>
               {priceSummary}
@@ -224,18 +238,20 @@ export const ModelCard = memo(function ModelCard(props: ModelCardProps) {
           <button
             type='button'
             onClick={props.onClick}
-            className='text-muted-foreground hover:text-foreground hover:bg-muted inline-flex items-center gap-1 rounded-md border px-2 py-1 text-xs transition-colors sm:px-2.5 sm:py-1.5'
+            aria-label={detailsLabel}
+            className='text-muted-foreground hover:text-foreground hover:bg-muted inline-flex min-h-11 items-center gap-1 rounded-md border px-2 text-xs transition-colors sm:px-2.5'
           >
             {t('Details')}
-            <ChevronRight className='size-3.5' />
+            <ChevronRight aria-hidden='true' className='size-3.5' />
           </button>
           <button
             type='button'
             onClick={handleCopy}
-            className='text-muted-foreground hover:text-foreground hover:bg-muted rounded-md border p-1.5 transition-colors'
-            title={t('Copy')}
+            aria-label={copyLabel}
+            className='text-muted-foreground hover:text-foreground hover:bg-muted inline-flex size-11 items-center justify-center rounded-md border transition-colors'
+            title={copyLabel}
           >
-            <Copy className='size-3.5' />
+            <Copy aria-hidden='true' className='size-3.5' />
           </button>
         </div>
       </div>
@@ -258,6 +274,15 @@ export const ModelCard = memo(function ModelCard(props: ModelCardProps) {
         <ModelPerfBadge perf={props.perf} className='row-span-2 self-start' />
 
         <div className='flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-0.5 sm:gap-x-3 sm:gap-y-1'>
+          {contextLength && (
+            <span
+              className='text-muted-foreground/70 inline-flex items-center gap-1 text-xs'
+              title={t('Context length')}
+            >
+              <Layers aria-hidden='true' className='size-3' />
+              {t('Context')} {contextLength}
+            </span>
+          )}
           {bottomTags.map((item) => (
             <span key={item} className='text-muted-foreground/70 text-xs'>
               {item}
@@ -273,6 +298,6 @@ export const ModelCard = memo(function ModelCard(props: ModelCardProps) {
           )}
         </div>
       </div>
-    </div>
+    </li>
   )
 })

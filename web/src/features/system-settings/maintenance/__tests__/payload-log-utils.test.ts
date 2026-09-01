@@ -39,7 +39,13 @@ const makeEntry = (overrides: Partial<PayloadLogEntry>): PayloadLogEntry => ({
 describe('mergePayloadEntries', () => {
   test('dedups entries shared between recent fetch and live stream', () => {
     const shared = makeEntry({ request_id: 'req-1' })
-    const fromRecent = [shared, makeEntry({ request_id: 'req-2', time: '2026-08-05T09:59:59.000000000+08:00' })]
+    const fromRecent = [
+      shared,
+      makeEntry({
+        request_id: 'req-2',
+        time: '2026-08-05T09:59:59.000000000+08:00',
+      }),
+    ]
     const fromLive = [shared]
     const merged = mergePayloadEntries(fromRecent, fromLive)
     assert.equal(merged.length, 2)

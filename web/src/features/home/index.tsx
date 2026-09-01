@@ -16,18 +16,33 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { useCallback, useEffect, useRef } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { PublicLayout } from '@/components/layout'
 import { Footer } from '@/components/layout/components/footer'
-import { RichContent } from '@/components/rich-content'
+import { PublicLayout } from '@/components/layout/components/public-layout'
 import { useTheme } from '@/context/theme-provider'
+import { usePublicModuleLinkPolicy } from '@/hooks/use-public-module-link-policy'
 import { isLikelyHtml } from '@/lib/content-format'
 import { useAuthStore } from '@/stores/auth-store'
 
-import { CTA, Features, Hero, HowItWorks, Stats } from './components'
+import {
+  CTA,
+  ConversationPlatform,
+  ConversationProof,
+  FAQ,
+  Features,
+  Hero,
+  HowItWorks,
+} from './components'
+import { HomeLoadingState } from './components/home-loading-state'
 import { useHomePageContent } from './hooks'
+
+const RichContent = lazy(() =>
+  import('@/components/rich-content').then((module) => ({
+    default: module.RichContent,
+  }))
+)
 
 export function Home() {
   const { i18n, t } = useTranslation()
@@ -36,6 +51,7 @@ export function Home() {
   const { auth } = useAuthStore()
   const isAuthenticated = !!auth.user
   const { content, isLoaded, isUrl } = useHomePageContent()
+  const pricingLinkPolicy = usePublicModuleLinkPolicy('pricing')
 
   const syncIframePreferences = useCallback(() => {
     try {
@@ -58,12 +74,21 @@ export function Home() {
     }
   }, [isUrl, syncIframePreferences])
 
+  useEffect(() => {
+    if (!content) return
+    document.head.querySelector('#lakelm-page-structured-data')?.remove()
+  }, [content])
+
   if (!isLoaded) {
     return (
       <PublicLayout showMainContainer={false}>
-        <main className='flex min-h-screen items-center justify-center'>
-          <div className='text-muted-foreground'>{t('Loading...')}</div>
-        </main>
+        <HomeLoadingState
+          heading={`${t('Reliable AI models.')} ${t('Practical API pricing.')}`}
+          intro={t(
+            'Compare current token rates, choose the right model for each workload, and manage API keys, usage, and billing in one place.'
+          )}
+          loadingLabel={t('Loading...')}
+        />
       </PublicLayout>
     )
   }
@@ -80,14 +105,16 @@ export function Home() {
             causing inconsistent behavior. This token only permits user-activated
             top-level navigation and does NOT grant same-origin access.
           */}
-          <iframe
-            ref={iframeRef}
-            src={content}
-            className='h-screen w-full border-none'
-            title={t('Custom Home Page')}
-            sandbox='allow-forms allow-popups allow-popups-to-escape-sandbox allow-scripts allow-top-navigation-by-user-activation'
-            onLoad={syncIframePreferences}
-          />
+          <main id='main-content' tabIndex={-1} className='outline-none'>
+            <iframe
+              ref={iframeRef}
+              src={content}
+              className='h-screen w-full border-none'
+              title={t('Custom Home Page')}
+              sandbox='allow-forms allow-popups allow-popups-to-escape-sandbox allow-scripts allow-top-navigation-by-user-activation'
+              onLoad={syncIframePreferences}
+            />
+          </main>
         </PublicLayout>
       )
     }
@@ -97,12 +124,25 @@ export function Home() {
     if (contentIsHtml) {
       return (
         <PublicLayout showMainContainer={false}>
-          <RichContent
-            mode='html'
-            htmlVariant='isolated'
-            content={content}
-            className='custom-home-content'
-          />
+          <main id='main-content' tabIndex={-1} className='outline-none'>
+            <Suspense
+              fallback={
+                <div
+                  role='status'
+                  className='text-muted-foreground flex min-h-screen items-center justify-center'
+                >
+                  {t('Loading...')}
+                </div>
+              }
+            >
+              <RichContent
+                mode='html'
+                htmlVariant='isolated'
+                content={content}
+                className='custom-home-content'
+              />
+            </Suspense>
+          </main>
         </PublicLayout>
       )
     }
@@ -110,11 +150,22 @@ export function Home() {
     return (
       <PublicLayout>
         <div className='mx-auto max-w-6xl px-4 py-8'>
-          <RichContent
-            mode='markdown'
-            content={content}
-            className='custom-home-content'
-          />
+          <Suspense
+            fallback={
+              <div
+                role='status'
+                className='text-muted-foreground flex min-h-40 items-center justify-center'
+              >
+                {t('Loading...')}
+              </div>
+            }
+          >
+            <RichContent
+              mode='markdown'
+              content={content}
+              className='custom-home-content'
+            />
+          </Suspense>
         </div>
       </PublicLayout>
     )
@@ -122,11 +173,21 @@ export function Home() {
 
   return (
     <PublicLayout showMainContainer={false}>
-      <Hero isAuthenticated={isAuthenticated} />
-      <Stats />
-      <Features />
-      <HowItWorks />
-      <CTA isAuthenticated={isAuthenticated} />
+      <main id='main-content' tabIndex={-1} className='outline-none'>
+        <Hero
+          isAuthenticated={isAuthenticated}
+          pricingLinkPolicy={pricingLinkPolicy}
+        />
+        <ConversationProof />
+        <ConversationPlatform />
+        <Features />
+        <HowItWorks pricingLinkPolicy={pricingLinkPolicy} />
+        <FAQ />
+        <CTA
+          isAuthenticated={isAuthenticated}
+          pricingLinkPolicy={pricingLinkPolicy}
+        />
+      </main>
       <Footer />
     </PublicLayout>
   )

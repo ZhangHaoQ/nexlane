@@ -2,35 +2,153 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/png" href="/lakelm-logo.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="google" content="notranslate" />
 
-    <!-- Primary Meta Tags -->
-    <title>LakeLM</title>
-    <meta name="title" content="LakeLM" />
+    <!--seo:start-->
+    <title>Affordable AI Model API with Transparent Pricing | LakeLM</title>
+    <meta
+      name="title"
+      content="Affordable AI Model API with Transparent Pricing | LakeLM"
+    />
     <meta
       name="description"
-      content="LakeLM provides a unified model API for roleplay, companion apps, and long-form character chat."
+      content="Access reliable AI models through one API. Compare transparent input and output token prices, control usage, and choose the right model for each workload."
     />
+    <meta
+      name="keywords"
+      content="affordable AI API, AI model API pricing, low cost LLM API, transparent token pricing, multi-model API, AI API cost control, LLM API"
+    />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href="https://lakelm.com/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="LakeLM" />
-    <meta property="og:title" content="LakeLM" />
+    <meta property="og:locale" content="en_US" />
+    <meta
+      property="og:title"
+      content="Affordable AI Model API with Transparent Pricing | LakeLM"
+    />
     <meta
       property="og:description"
-      content="A unified model API for roleplay, companion apps, and long-form character chat."
+      content="Access reliable AI models through one API. Compare transparent input and output token prices, control usage, and choose the right model for each workload."
     />
-    <meta property="og:url" content="https://lakelm.com" />
-    <meta property="og:image" content="https://lakelm.com/lakelm-logo.png" />
-    <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content="LakeLM" />
+    <meta property="og:url" content="https://lakelm.com/" />
+    <meta
+      property="og:image"
+      content="https://lakelm.com/lakelm-social-card.jpg"
+    />
+    <meta
+      property="og:image:secure_url"
+      content="https://lakelm.com/lakelm-social-card.jpg"
+    />
+    <meta
+      property="og:image:alt"
+      content="LakeLM: reliable AI model access with transparent token pricing"
+    />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@lakelm_api" />
+    <meta
+      name="twitter:title"
+      content="Affordable AI Model API with Transparent Pricing | LakeLM"
+    />
     <meta
       name="twitter:description"
-      content="A unified model API for roleplay, companion apps, and long-form character chat."
+      content="Access reliable AI models through one API. Compare transparent input and output token prices, control usage, and choose the right model for each workload."
     />
-    <meta name="twitter:image" content="https://lakelm.com/lakelm-logo.png" />
+    <meta
+      name="twitter:image"
+      content="https://lakelm.com/lakelm-social-card.jpg"
+    />
+    <meta
+      name="twitter:image:alt"
+      content="LakeLM: reliable AI model access with transparent token pricing"
+    />
+    <script id="lakelm-site-structured-data" type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://lakelm.com/#organization",
+            "name": "LakeLM",
+            "url": "https://lakelm.com/",
+            "logo": {
+              "@type": "ImageObject",
+              "url": "https://lakelm.com/lakelm-organization-logo.png",
+              "contentUrl": "https://lakelm.com/lakelm-organization-logo.png",
+              "width": 256,
+              "height": 256
+            },
+            "description": "LakeLM helps developers compare AI model quality and token pricing, access multiple models through one API, and control production usage costs.",
+            "sameAs": ["https://x.com/lakelm_api"]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://lakelm.com/#website",
+            "url": "https://lakelm.com/",
+            "name": "LakeLM",
+            "alternateName": ["LakeLM API", "lakelm.com"],
+            "inLanguage": "en",
+            "publisher": { "@id": "https://lakelm.com/#organization" }
+          }
+        ]
+      }
+    </script>
+    <!--seo:end-->
 
-    <meta name="theme-color" content="#fff" />
+    <meta name="color-scheme" content="light dark" />
+    <meta
+      name="theme-color"
+      content="#ffffff"
+      media="(prefers-color-scheme: light)"
+      data-theme="light"
+    />
+    <meta
+      name="theme-color"
+      content="#09090b"
+      media="(prefers-color-scheme: dark)"
+      data-theme="dark"
+    />
+    <script id="theme-bootstrap">
+      ;(() => {
+        try {
+          const cookieMatch = document.cookie.match(
+            /(?:^|;\s*)vite-ui-theme=([^;]+)/
+          )
+          const savedTheme = cookieMatch?.[1]
+          const resolvedTheme =
+            savedTheme === 'light' || savedTheme === 'dark'
+              ? savedTheme
+              : window.matchMedia('(prefers-color-scheme: dark)').matches
+                ? 'dark'
+                : 'light'
+          const root = document.documentElement
+          root.classList.remove('light', 'dark')
+          root.classList.add(resolvedTheme)
+
+          const colorSource = document.querySelector(
+            `meta[name="theme-color"][data-theme="${resolvedTheme}"]`
+          )
+          const themeColor = colorSource?.getAttribute('content')
+          if (themeColor) {
+            for (const meta of document.querySelectorAll(
+              'meta[name="theme-color"]'
+            )) {
+              meta.setAttribute('content', themeColor)
+            }
+          }
+
+          document
+            .querySelector('meta[name="color-scheme"]')
+            ?.setAttribute('content', resolvedTheme)
+        } catch {
+          // The media-specific Meta tags remain a safe system-theme fallback.
+        }
+      })()
+    </script>
     <!--umami-->
     <!--Google Analytics-->
   </head>

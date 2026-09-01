@@ -18,6 +18,7 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { Link } from '@tanstack/react-router'
 
+import { getModuleLinkPolicy, type ModuleAccess } from '@/lib/nav-modules'
 import { cn } from '@/lib/utils'
 
 type EntityLinkBaseProps = {
@@ -28,6 +29,7 @@ type EntityLinkBaseProps = {
 type ModelLinkProps = EntityLinkBaseProps & {
   /** model_name as it appears in the pricing API. Used as the route param. */
   modelName: string
+  pricingAccess: ModuleAccess
 }
 
 /**
@@ -40,14 +42,25 @@ type ModelLinkProps = EntityLinkBaseProps & {
  * on hover.
  */
 export function ModelLink(props: ModelLinkProps) {
+  const policy = getModuleLinkPolicy(props.pricingAccess)
+  const className = cn(
+    policy.available
+      ? 'decoration-foreground/30 hover:decoration-foreground underline decoration-1 underline-offset-4 transition-colors'
+      : undefined,
+    props.className
+  )
+  if (!policy.available) {
+    return (
+      <span className={className}>{props.children ?? props.modelName}</span>
+    )
+  }
+
   return (
     <Link
       to='/pricing/$modelId'
       params={{ modelId: props.modelName }}
-      className={cn(
-        'decoration-foreground/30 hover:decoration-foreground underline decoration-1 underline-offset-4 transition-colors',
-        props.className
-      )}
+      rel={policy.indexable ? undefined : 'nofollow'}
+      className={className}
     >
       {props.children ?? props.modelName}
     </Link>
@@ -57,6 +70,7 @@ export function ModelLink(props: ModelLinkProps) {
 type VendorLinkProps = EntityLinkBaseProps & {
   /** Display name of the vendor (e.g. "Google", "OpenAI"). */
   vendor: string
+  pricingAccess: ModuleAccess
 }
 
 /**
@@ -67,14 +81,23 @@ type VendorLinkProps = EntityLinkBaseProps & {
  * wraps.
  */
 export function VendorLink(props: VendorLinkProps) {
+  const policy = getModuleLinkPolicy(props.pricingAccess)
+  const className = cn(
+    policy.available
+      ? 'hover:text-foreground underline decoration-current/40 decoration-1 underline-offset-2 transition-colors hover:decoration-current'
+      : undefined,
+    props.className
+  )
+  if (!policy.available) {
+    return <span className={className}>{props.children ?? props.vendor}</span>
+  }
+
   return (
     <Link
       to='/pricing'
       search={{ vendor: props.vendor }}
-      className={cn(
-        'hover:text-foreground underline decoration-current/40 decoration-1 underline-offset-2 transition-colors hover:decoration-current',
-        props.className
-      )}
+      rel={policy.indexable ? undefined : 'nofollow'}
+      className={className}
     >
       {props.children ?? props.vendor}
     </Link>

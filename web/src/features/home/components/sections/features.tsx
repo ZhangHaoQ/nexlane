@@ -40,10 +40,9 @@ export function Features(_props: FeaturesProps) {
   const features = [
     {
       id: 'fast',
-      num: '01',
-      title: t('Lightning Fast'),
+      title: t('Broad model access'),
       desc: t(
-        'Optimized network architecture ensures millisecond response times'
+        'Compare models from multiple providers without maintaining a separate account, key, and billing workflow for each one.'
       ),
       span: 'md:col-span-2',
       icon: <Zap className='size-4 text-blue-400' />,
@@ -53,7 +52,7 @@ export function Features(_props: FeaturesProps) {
             (name) => (
               <div
                 key={name}
-                className='border-border/30 bg-muted/20 text-muted-foreground flex items-center justify-center rounded-lg border px-3 py-2 text-xs transition-colors duration-300 hover:border-blue-500/30 hover:bg-blue-500/5'
+                className='border-border/30 bg-muted/20 text-muted-foreground flex items-center justify-center rounded-lg border px-3 py-2 text-[13px] transition-colors duration-300 hover:border-blue-500/30 hover:bg-blue-500/5'
               >
                 {name}
               </div>
@@ -64,10 +63,9 @@ export function Features(_props: FeaturesProps) {
     },
     {
       id: 'secure',
-      num: '02',
-      title: t('Secure & Reliable'),
+      title: t('Transparent token pricing'),
       desc: t(
-        'Enterprise-grade security with comprehensive permission management'
+        'Compare input, output, cached-token, and other available price components before you route traffic.'
       ),
       span: 'md:col-span-1',
       icon: <Shield className='size-4 text-emerald-400' />,
@@ -101,27 +99,30 @@ export function Features(_props: FeaturesProps) {
     },
     {
       id: 'global',
-      num: '03',
-      title: t('Global Coverage'),
-      desc: t('Multi-region deployment for stable global access'),
+      title: t('Fit by workload'),
+      desc: t(
+        'Filter by provider, endpoint, tags, context, and billing mode, then validate the shortlist with representative requests.'
+      ),
       span: 'md:col-span-1',
       icon: <Globe className='size-4 text-violet-400' />,
       visual: (
         <div className='mt-4 space-y-2'>
-          {[t('Load Balancing'), t('Rate Limiting'), t('Cost Tracking')].map(
+          {[t('Provider'), t('Context length'), t('Token price')].map(
             (step, i) => (
               <div key={step} className='flex items-center gap-2'>
                 <div
                   className={`flex size-6 items-center justify-center rounded-full text-[10px] font-bold ${
                     i === 1
-                      ? 'border border-blue-500/30 bg-blue-500/20 text-blue-500'
+                      ? 'border border-blue-500/30 bg-blue-500/20 text-blue-800 dark:text-blue-200'
                       : 'border-border/40 bg-muted text-muted-foreground border'
                   }`}
                 >
                   {i + 1}
                 </div>
                 <div className='bg-border/40 h-px flex-1' />
-                <span className='text-muted-foreground text-xs'>{step}</span>
+                <span className='text-muted-foreground text-[13px]'>
+                  {step}
+                </span>
               </div>
             )
           )}
@@ -130,9 +131,10 @@ export function Features(_props: FeaturesProps) {
     },
     {
       id: 'developer',
-      num: '04',
-      title: t('Developer Friendly'),
-      desc: t('Compatible API routes for common AI application workflows'),
+      title: t('Familiar API workflow'),
+      desc: t(
+        'Create a key, send a standard request, change the model identifier, and review usage without rebuilding your application around every provider.'
+      ),
       span: 'md:col-span-2',
       icon: <Code className='size-4 text-amber-400' />,
       visual: (
@@ -147,7 +149,7 @@ export function Features(_props: FeaturesProps) {
               </div>
             ))}
           </div>
-          <div className='text-muted-foreground flex items-center gap-1.5 text-xs'>
+          <div className='text-muted-foreground flex items-center gap-1.5 text-[13px]'>
             <Code className='size-3.5 text-blue-500' />
             {t('Multi-protocol Compatible')}
           </div>
@@ -159,23 +161,23 @@ export function Features(_props: FeaturesProps) {
   const additionalFeatures = [
     {
       icon: <Gauge className='size-5' strokeWidth={1.5} />,
-      title: t('High Performance'),
-      desc: t('Support for high concurrency with automatic load balancing'),
+      title: t('Cost controls'),
+      desc: t('Match model cost to the value and complexity of each task.'),
     },
     {
       icon: <DollarSign className='size-5' strokeWidth={1.5} />,
-      title: t('Transparent Billing'),
-      desc: t('Pay-as-you-go with real-time usage monitoring'),
+      title: t('Quality checks'),
+      desc: t('Test output quality, latency, and context before scaling.'),
     },
     {
       icon: <Users className='size-5' strokeWidth={1.5} />,
-      title: t('Team Collaboration'),
-      desc: t('Multi-user management with flexible permission allocation'),
+      title: t('Usage visibility'),
+      desc: t('Track requests, tokens, and cost from the developer console.'),
     },
     {
       icon: <HeartHandshake className='size-5' strokeWidth={1.5} />,
-      title: t('Open Source'),
-      desc: t('Community driven, self-hosted, and extensible'),
+      title: t('Model flexibility'),
+      desc: t('Switch candidates as product needs and model quality change.'),
     },
   ]
 
@@ -183,13 +185,8 @@ export function Features(_props: FeaturesProps) {
     <section className='relative z-10 px-6 py-24 md:py-32'>
       <div className='mx-auto max-w-6xl'>
         <AnimateInView className='mb-16 max-w-lg'>
-          <p className='text-muted-foreground mb-3 text-xs font-medium tracking-widest uppercase'>
-            {t('Core Features')}
-          </p>
           <h2 className='text-2xl leading-tight font-bold tracking-tight md:text-3xl'>
-            {t('Built for developers,')}
-            <br />
-            {t('designed for scale')}
+            {t('A practical API platform for model choice and cost control')}
           </h2>
         </AnimateInView>
 
@@ -203,8 +200,8 @@ export function Features(_props: FeaturesProps) {
               className={`bg-background group hover:bg-muted/20 p-7 transition-colors duration-300 md:p-8 ${f.span}`}
             >
               <div className='mb-3 flex items-center gap-3'>
-                <span className='border-border/40 bg-muted text-muted-foreground flex size-7 items-center justify-center rounded-md border text-[10px] font-semibold tabular-nums'>
-                  {f.num}
+                <span className='bg-muted flex size-8 items-center justify-center rounded-lg'>
+                  {f.icon}
                 </span>
                 <h3 className='text-sm font-semibold'>{f.title}</h3>
               </div>
@@ -229,7 +226,7 @@ export function Features(_props: FeaturesProps) {
                 {f.icon}
               </div>
               <h3 className='mb-1.5 text-sm font-semibold'>{f.title}</h3>
-              <p className='text-muted-foreground max-w-[200px] text-xs leading-relaxed'>
+              <p className='text-muted-foreground max-w-[220px] text-sm leading-relaxed'>
                 {f.desc}
               </p>
             </AnimateInView>

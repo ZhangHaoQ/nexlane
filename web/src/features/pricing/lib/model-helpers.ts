@@ -23,6 +23,139 @@ import type { PricingModel } from '../types'
 // Model Helper Utilities
 // ----------------------------------------------------------------------------
 
+const TOKEN_COUNT_FORMAT = new Intl.NumberFormat(undefined, {
+  maximumFractionDigits: 1,
+})
+
+/**
+ * Format a backend-provided token count for compact catalog display.
+ * Invalid and unknown values remain absent instead of implying a limit.
+ */
+export function formatCatalogTokenCount(tokens?: number): string | null {
+  if (typeof tokens !== 'number' || !Number.isFinite(tokens) || tokens <= 0) {
+    return null
+  }
+
+  if (tokens >= 1_000_000) {
+    return `${TOKEN_COUNT_FORMAT.format(tokens / 1_000_000)}M`
+  }
+  if (tokens >= 1_000) {
+    return `${TOKEN_COUNT_FORMAT.format(tokens / 1_000)}K`
+  }
+  return TOKEN_COUNT_FORMAT.format(tokens)
+}
+
+function normalizedCatalogValues(values?: readonly string[]): Set<string> {
+  return new Set(
+    (values || []).map((value) => value.trim().toLowerCase()).filter(Boolean)
+  )
+}
+
+function sharedCatalogValueCount(
+  left: Set<string>,
+  right: Set<string>
+): number {
+  let count = 0
+  for (const value of left) {
+    if (right.has(value)) count += 1
+  }
+  return count
+}
+
+function hasSameVendor(
+  current: PricingModel,
+  candidate: PricingModel
+): boolean {
+  if (
+    current.vendor_id != null &&
+    candidate.vendor_id != null &&
+    current.vendor_id === candidate.vendor_id
+  ) {
+    return true
+  }
+
+  const currentName = current.vendor_name?.trim().toLowerCase()
+  const candidateName = candidate.vendor_name?.trim().toLowerCase()
+  return Boolean(currentName && candidateName && currentName === candidateName)
+}
+
+function catalogContextDistance(current?: number, candidate?: number): number {
+  if (
+    typeof current !== 'number' ||
+    !Number.isFinite(current) ||
+    current <= 0 ||
+    typeof candidate !== 'number' ||
+    !Number.isFinite(candidate) ||
+    candidate <= 0
+  ) {
+    return Number.POSITIVE_INFINITY
+  }
+  return Math.abs(Math.log(current / candidate))
+}
+
+/**
+ * Select deterministic model links for comparison without inventing a
+ * recommendation. Provider identity and explicit catalog capabilities carry
+ * the strongest weight; context distance is used only as a tie-breaker.
+ */
+export function selectModelComparisonCandidates(
+  current: PricingModel,
+  models: readonly PricingModel[],
+  limit = 3
+): PricingModel[] {
+  const cappedLimit = Math.max(0, Math.floor(limit))
+  if (cappedLimit === 0) return []
+
+  const currentName = current.model_name.trim()
+  const currentCapabilities = normalizedCatalogValues(current.capabilities)
+  const currentEndpoints = normalizedCatalogValues(
+    current.supported_endpoint_types
+  )
+  const seenNames = new Set<string>()
+
+  return models
+    .filter((model) => {
+      const modelName = model.model_name.trim()
+      if (!modelName || modelName === currentName || seenNames.has(modelName)) {
+        return false
+      }
+      seenNames.add(modelName)
+      return true
+    })
+    .map((model) => {
+      const sharedCapabilities = sharedCatalogValueCount(
+        currentCapabilities,
+        normalizedCatalogValues(model.capabilities)
+      )
+      const sharedEndpoints = sharedCatalogValueCount(
+        currentEndpoints,
+        normalizedCatalogValues(model.supported_endpoint_types)
+      )
+      const score =
+        (hasSameVendor(current, model) ? 100 : 0) +
+        sharedCapabilities * 10 +
+        sharedEndpoints * 5 +
+        (current.quota_type === model.quota_type ? 1 : 0)
+
+      return {
+        model,
+        score,
+        contextDistance: catalogContextDistance(
+          current.context_length,
+          model.context_length
+        ),
+      }
+    })
+    .sort(
+      (left, right) =>
+        right.score - left.score ||
+        left.contextDistance - right.contextDistance ||
+        left.model.model_name.localeCompare(right.model.model_name, 'en')
+    )
+    .slice(0, cappedLimit)
+    .map((entry) => entry.model)
+}
+
 /**
  * Get available groups for a model
  */

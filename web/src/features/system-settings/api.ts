@@ -43,7 +43,9 @@ export async function updateSystemOption(request: UpdateOptionRequest) {
 }
 
 export async function getRecentPayloadLogs() {
-  const res = await api.get<PayloadLogsRecentResponse>('/api/payload_log/recent')
+  const res = await api.get<PayloadLogsRecentResponse>(
+    '/api/payload_log/recent'
+  )
   return res.data
 }
 

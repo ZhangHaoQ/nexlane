@@ -41,11 +41,24 @@ export interface ModelCardGridProps {
 
 export function ModelCardGrid(props: ModelCardGridProps) {
   const { t } = useTranslation()
-  const [page, setPage] = useState(1)
+  const [pagination, setPagination] = useState({
+    page: 1,
+    resultSetKey: '',
+  })
   const pageSize = DEFAULT_PRICING_PAGE_SIZE
   const tokenUnit = props.tokenUnit ?? DEFAULT_TOKEN_UNIT
   const totalPages = Math.max(1, Math.ceil(props.models.length / pageSize))
-  const currentPage = Math.min(page, totalPages)
+  const resultSetKey = useMemo(
+    () =>
+      props.models
+        .map((model) => `${model.id}:${model.model_name}`)
+        .join('\u0000'),
+    [props.models]
+  )
+  const currentPage =
+    pagination.resultSetKey === resultSetKey
+      ? Math.min(pagination.page, totalPages)
+      : 1
 
   const perfQuery = useQuery({
     queryKey: ['perf-metrics-summary', 24],
@@ -73,7 +86,10 @@ export function ModelCardGrid(props: ModelCardGridProps) {
 
   return (
     <div className='space-y-4 sm:space-y-5'>
-      <div className='grid grid-cols-1 gap-3 sm:gap-4 md:grid-cols-2 lg:grid-cols-3'>
+      <ul
+        aria-label={t('Model results')}
+        className='grid list-none grid-cols-1 gap-3 p-0 sm:gap-4 md:grid-cols-2 lg:grid-cols-3'
+      >
         {pagedModels.map((model) => (
           <ModelCard
             key={model.id ?? model.model_name}
@@ -87,11 +103,18 @@ export function ModelCardGrid(props: ModelCardGridProps) {
             onClick={() => props.onModelClick(model.model_name || '')}
           />
         ))}
-      </div>
+      </ul>
 
       {totalPages > 1 && (
-        <div className='text-muted-foreground flex flex-col items-center justify-between gap-3 border-t px-4 py-3 text-sm sm:flex-row'>
-          <p className='text-muted-foreground'>
+        <nav
+          aria-label={t('Model catalog pagination')}
+          className='text-muted-foreground flex flex-col items-center justify-between gap-3 border-t px-4 py-3 text-sm sm:flex-row'
+        >
+          <p
+            aria-live='polite'
+            aria-atomic='true'
+            className='text-muted-foreground'
+          >
             {t('Page {{current}} of {{total}}', {
               current: currentPage,
               total: totalPages,
@@ -102,11 +125,16 @@ export function ModelCardGrid(props: ModelCardGridProps) {
               type='button'
               variant='outline'
               size='sm'
-              onClick={() => setPage((current) => Math.max(1, current - 1))}
+              onClick={() =>
+                setPagination({
+                  page: Math.max(1, currentPage - 1),
+                  resultSetKey,
+                })
+              }
               disabled={currentPage <= 1}
               className='gap-1.5'
             >
-              <ChevronLeft className='size-4' />
+              <ChevronLeft aria-hidden='true' className='size-4' />
               {t('Previous page')}
             </Button>
             <Button
@@ -114,16 +142,19 @@ export function ModelCardGrid(props: ModelCardGridProps) {
               variant='outline'
               size='sm'
               onClick={() =>
-                setPage((current) => Math.min(totalPages, current + 1))
+                setPagination({
+                  page: Math.min(totalPages, currentPage + 1),
+                  resultSetKey,
+                })
               }
               disabled={currentPage >= totalPages}
               className='gap-1.5'
             >
               {t('Next page')}
-              <ChevronRight className='size-4' />
+              <ChevronRight aria-hidden='true' className='size-4' />
             </Button>
           </div>
-        </div>
+        </nav>
       )}
     </div>
   )

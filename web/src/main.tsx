@@ -22,24 +22,24 @@ import {
   QueryClientProvider,
 } from '@tanstack/react-query'
 import { RouterProvider, createRouter } from '@tanstack/react-router'
-import { AxiosError } from 'axios'
 import i18next from 'i18next'
 import { StrictMode } from 'react'
 import ReactDOM from 'react-dom/client'
-import { toast } from 'sonner'
 
-import { getStatus } from '@/lib/api'
 import { installBuildMetadata } from '@/lib/build-metadata'
 import { resolveLogo, resolveSystemName } from '@/lib/constants'
 import { applyFaviconToDom } from '@/lib/dom-utils'
-import '@/lib/dayjs'
 import { initializeFrontendCache } from '@/lib/frontend-cache'
 import { handleServerError } from '@/lib/handle-server-error'
+import { showErrorToast } from '@/lib/lazy-toast'
+import { getHttpErrorStatus } from '@/lib/server-error-message'
+import { getStatus } from '@/lib/status-api'
+import { initializeThemeCustomization } from '@/lib/theme-customization-runtime'
 
 import { DirectionProvider } from './context/direction-provider'
 import { FontProvider } from './context/font-provider'
 import { ThemeProvider } from './context/theme-provider'
-import './i18n/config'
+import { i18nReady } from './i18n/config'
 // Generated Routes
 import { routeTree } from './routeTree.gen'
 
@@ -50,6 +50,7 @@ import './styles/index.css'
 // VChart theme is driven by our ThemeProvider (html.light/html.dark) via per-chart `theme` prop.
 initializeFrontendCache()
 installBuildMetadata()
+initializeThemeCustomization()
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -61,10 +62,7 @@ const queryClient = new QueryClient({
         if (failureCount >= 0 && import.meta.env.DEV) return false
         if (failureCount > 3 && import.meta.env.PROD) return false
 
-        return !(
-          error instanceof AxiosError &&
-          [401, 403].includes(error.response?.status ?? 0)
-        )
+        return ![401, 403].includes(getHttpErrorStatus(error) ?? 0)
       },
       // Keep focused tabs from silently re-running heavy pages like logs.
       refetchOnWindowFocus: false,
@@ -74,21 +72,17 @@ const queryClient = new QueryClient({
       onError: (error) => {
         handleServerError(error)
 
-        if (error instanceof AxiosError) {
-          if (error.response?.status === 304) {
-            toast.error(i18next.t('Content not modified!'))
-          }
+        if (getHttpErrorStatus(error) === 304) {
+          void showErrorToast(i18next.t('Content not modified!'))
         }
       },
     },
   },
   queryCache: new QueryCache({
     onError: (error) => {
-      if (error instanceof AxiosError) {
-        if (error.response?.status === 500) {
-          toast.error(i18next.t('Internal Server Error!'))
-          router.navigate({ to: '/500' })
-        }
+      if (getHttpErrorStatus(error) === 500) {
+        void showErrorToast(i18next.t('Internal Server Error!'))
+        router.navigate({ to: '/500' })
       }
     },
   }),
@@ -114,18 +108,12 @@ const rootElement = document.querySelector<HTMLElement>('#root')
 if (!rootElement) {
   throw new Error('Root element not found')
 }
-// Set document.title and favicon from cached status, then refresh from network
+const applicationRoot = rootElement
+// Set the favicon from cached status, then refresh from network. Route-level
+// titles and social metadata are managed by SeoMetadata.
 ;(function initSystemBranding() {
   try {
     if (typeof window === 'undefined' || typeof document === 'undefined') return
-    const apply = (name: string) => {
-      document.title = name
-      document
-        .querySelectorAll<HTMLMetaElement>(
-          'meta[name="title"], meta[property="og:title"], meta[name="twitter:title"]'
-        )
-        .forEach((meta) => meta.setAttribute('content', name))
-    }
     // Cache-first
     try {
       const saved = localStorage.getItem('status')
@@ -134,7 +122,6 @@ if (!rootElement) {
         s.system_name = resolveSystemName(s?.system_name)
         s.logo = resolveLogo(s?.logo)
         localStorage.setItem('status', JSON.stringify(s))
-        apply(s.system_name)
         applyFaviconToDom(s.logo)
       }
     } catch {
@@ -148,7 +135,6 @@ if (!rootElement) {
           s.system_name as string | undefined
         )
         const logo = resolveLogo(s.logo as string | undefined)
-        apply(systemName)
         try {
           localStorage.setItem(
             'status',
@@ -166,8 +152,11 @@ if (!rootElement) {
     /* empty */
   }
 })()
-if (!rootElement.innerHTML) {
-  const root = ReactDOM.createRoot(rootElement)
+async function mountApplication() {
+  await i18nReady
+  if (applicationRoot.innerHTML) return
+
+  const root = ReactDOM.createRoot(applicationRoot)
   root.render(
     <StrictMode>
       <QueryClientProvider client={queryClient}>
@@ -182,3 +171,5 @@ if (!rootElement.innerHTML) {
     </StrictMode>
   )
 }
+
+void mountApplication()

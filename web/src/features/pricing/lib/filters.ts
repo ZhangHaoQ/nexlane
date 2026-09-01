@@ -105,6 +105,19 @@ function getModelPrice(model: PricingModel): number {
   return model.quota_type === 0 ? model.model_ratio : model.model_price || 0
 }
 
+function compareModelNames(a: PricingModel, b: PricingModel): number {
+  return (a.model_name || '').localeCompare(b.model_name || '')
+}
+
+function getModelContextLength(model: PricingModel): number | null {
+  const contextLength = model.context_length
+  return typeof contextLength === 'number' &&
+    Number.isFinite(contextLength) &&
+    contextLength > 0
+    ? contextLength
+    : null
+}
+
 /**
  * Sort models by specified option
  */
@@ -116,15 +129,25 @@ export function sortModels(
 
   switch (sortBy) {
     case SORT_OPTIONS.NAME:
-      sorted.sort((a, b) =>
-        (a.model_name || '').localeCompare(b.model_name || '')
-      )
+      sorted.sort(compareModelNames)
       break
     case SORT_OPTIONS.PRICE_LOW:
       sorted.sort((a, b) => getModelPrice(a) - getModelPrice(b))
       break
     case SORT_OPTIONS.PRICE_HIGH:
       sorted.sort((a, b) => getModelPrice(b) - getModelPrice(a))
+      break
+    case SORT_OPTIONS.CONTEXT_HIGH:
+      sorted.sort((a, b) => {
+        const aContextLength = getModelContextLength(a)
+        const bContextLength = getModelContextLength(b)
+        if (aContextLength === null && bContextLength === null) {
+          return compareModelNames(a, b)
+        }
+        if (aContextLength === null) return 1
+        if (bContextLength === null) return -1
+        return bContextLength - aContextLength || compareModelNames(a, b)
+      })
       break
   }
 
@@ -183,7 +206,7 @@ export function extractAllTags(models: PricingModel[]): string[] {
     }
   })
 
-  return Array.from(tagSet).sort((a, b) => a.localeCompare(b))
+  return [...tagSet].sort((a, b) => a.localeCompare(b))
 }
 
 /**

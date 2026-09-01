@@ -19,7 +19,11 @@ For commercial licensing, please contact support@quantumnous.com
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 
-import { getServerErrorMessageKey } from './server-error-message'
+import {
+  getHttpErrorData,
+  getHttpErrorStatus,
+  getServerErrorMessageKey,
+} from './server-error-message'
 
 describe('server error message mapping', () => {
   test('maps the active-session limit to recovery instructions', () => {
@@ -66,5 +70,21 @@ describe('server error message mapping', () => {
       }),
       expected.TELEGRAM_BIND_INTERNAL_ERROR
     )
+  })
+
+  test('reads response status and payload without loading an HTTP client', () => {
+    const error = {
+      response: {
+        status: 500,
+        data: { title: 'Internal Server Error' },
+      },
+    }
+
+    assert.equal(getHttpErrorStatus(error), 500)
+    assert.deepEqual(getHttpErrorData(error), {
+      title: 'Internal Server Error',
+    })
+    assert.equal(getHttpErrorStatus({ status: 204 }), 204)
+    assert.equal(getHttpErrorStatus(new Error('offline')), undefined)
   })
 })

@@ -25,6 +25,7 @@ export function PrivacyPolicy() {
   const { t } = useTranslation()
   return (
     <LegalDocument
+      pathname='/privacy-policy'
       title={t('Privacy Policy')}
       queryKey='privacy-policy'
       fetchDocument={getPrivacyPolicy}

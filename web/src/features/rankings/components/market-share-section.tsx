@@ -16,17 +16,16 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { VChart } from '@visactor/react-vchart'
 import { PieChart } from 'lucide-react'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { useChartTheme } from '@/lib/use-chart-theme'
-import { VCHART_OPTION } from '@/lib/vchart'
+import type { ModuleAccess } from '@/lib/nav-modules'
 
 import { formatShare, formatTokens } from '../lib/format'
 import type { RankingPeriod, VendorRanking, VendorShareSeries } from '../types'
 import { VendorLink } from './entity-links'
+import { StackedHistoryChart } from './stacked-history-chart'
 
 const PERIOD_DESCRIPTIONS: Record<RankingPeriod, string> = {
   today: 'Token share by model author across the last 24 hours',
@@ -93,6 +92,7 @@ type MarketShareSectionProps = {
   history: VendorShareSeries
   rows: VendorRanking[]
   period: RankingPeriod
+  pricingAccess: ModuleAccess
 }
 
 /**
@@ -102,15 +102,6 @@ type MarketShareSectionProps = {
  */
 export function MarketShareSection(props: MarketShareSectionProps) {
   const { t } = useTranslation()
-  const { resolvedTheme, themeReady } = useChartTheme()
-  const chartTextColor =
-    resolvedTheme === 'dark'
-      ? 'rgba(255, 255, 255, 0.68)'
-      : 'rgba(15, 23, 42, 0.58)'
-  const chartGridColor =
-    resolvedTheme === 'dark'
-      ? 'rgba(255, 255, 255, 0.12)'
-      : 'rgba(15, 23, 42, 0.12)'
 
   const colourMap = useMemo(
     () => buildVendorColourMap(props.history.vendors.map((v) => v.name)),
@@ -127,84 +118,24 @@ export function MarketShareSection(props: MarketShareSectionProps) {
       return (order.get(a.vendor) ?? 999) - (order.get(b.vendor) ?? 999)
     })
   }, [props.history])
-
-  const spec = useMemo(() => {
-    if (orderedPoints.length === 0) return null
-    return {
-      type: 'bar' as const,
-      data: [{ id: 'vendor-share', values: orderedPoints }],
-      xField: 'label',
-      yField: 'share',
-      seriesField: 'vendor',
-      stack: true,
-      paddingInner: 0.12,
-      legends: { visible: false },
-      color: { specified: colourMap },
-      axes: [
-        {
-          orient: 'bottom',
-          label: {
-            style: { fill: chartTextColor, fontSize: 10 },
-            autoHide: true,
-            autoLimit: true,
-          },
-          tick: { visible: false },
-        },
-        {
-          orient: 'left',
-          min: 0,
-          max: 1,
-          label: {
-            formatMethod: (val: number | string) =>
-              `${Math.round(Number(val) * 100)}%`,
-            style: { fill: chartTextColor, fontSize: 10 },
-          },
-          grid: {
-            visible: true,
-            style: { lineDash: [3, 3], stroke: chartGridColor },
-          },
-        },
-      ],
-      tooltip: {
-        mark: {
-          content: [
-            {
-              key: (datum: Record<string, unknown>) =>
-                String(datum?.vendor ?? ''),
-              value: (datum: Record<string, unknown>) =>
-                `${(Number(datum?.share) * 100).toFixed(1)}% · ${formatTokens(Number(datum?.tokens) || 0)}`,
-            },
-          ],
-        },
-        dimension: {
-          title: {
-            value: (datum: Record<string, unknown>) =>
-              String(datum?.label ?? ''),
-          },
-          content: [
-            {
-              key: (datum: Record<string, unknown>) =>
-                String(datum?.vendor ?? ''),
-              value: (datum: Record<string, unknown>) =>
-                Number(datum?.share) || 0,
-            },
-          ],
-          updateContent: (
-            array: Array<{ key: string; value: string | number }>
-          ) => {
-            return array
-              .filter((item) => Number(item.value) > 0.001)
-              .sort((a, b) => Number(b.value) - Number(a.value))
-              .map((item) => ({
-                key: item.key,
-                value: `${(Number(item.value) * 100).toFixed(1)}%`,
-              }))
-          },
-        },
-      },
-      animationAppear: { duration: 500 },
-    }
-  }, [chartGridColor, chartTextColor, colourMap, orderedPoints])
+  const chartPoints = useMemo(
+    () =>
+      orderedPoints.map((point) => ({
+        bucket: point.ts,
+        label: point.label,
+        series: point.vendor,
+        value: point.share,
+      })),
+    [orderedPoints]
+  )
+  const chartSeries = useMemo(
+    () =>
+      props.history.vendors.map((vendor) => ({
+        name: vendor.name,
+        color: colourMap[vendor.name] ?? '#94a3b8',
+      })),
+    [colourMap, props.history.vendors]
+  )
 
   const visible = props.rows.slice(0, MAX_VENDORS_IN_LIST)
   const half = Math.ceil(visible.length / 2)
@@ -225,23 +156,25 @@ export function MarketShareSection(props: MarketShareSectionProps) {
       </header>
 
       <div className='px-5 pb-5'>
-        <div className='h-60 sm:h-72'>
-          {themeReady && spec ? (
-            <VChart
-              key={`vendor-share-${resolvedTheme}-${props.period}`}
-              spec={{
-                ...spec,
-                theme: resolvedTheme === 'dark' ? 'dark' : 'light',
-                background: 'transparent',
-              }}
-              option={VCHART_OPTION}
-            />
-          ) : (
-            <div className='text-muted-foreground/80 flex h-full items-center justify-center text-xs'>
-              {t('No history data available')}
-            </div>
-          )}
-        </div>
+        {chartPoints.length > 0 ? (
+          <StackedHistoryChart
+            ariaLabel={`${t('Market Share')}. ${t(PERIOD_DESCRIPTIONS[props.period])}.`}
+            points={chartPoints}
+            series={chartSeries}
+            formatValue={formatShare}
+            formatAxisValue={formatShare}
+            overflowLabel={(count) =>
+              t('+{{count}} more', {
+                count,
+              })
+            }
+            fixedMaximum={1}
+          />
+        ) : (
+          <div className='text-muted-foreground flex h-60 items-center justify-center text-xs sm:h-72'>
+            {t('No history data available')}
+          </div>
+        )}
       </div>
 
       {/* Vendor list block ----------------------------------------------- */}
@@ -260,9 +193,17 @@ export function MarketShareSection(props: MarketShareSectionProps) {
           </div>
         ) : (
           <div className='grid grid-cols-1 gap-x-8 px-5 pt-1 pb-4 md:grid-cols-2'>
-            <VendorList rows={left} colourMap={colourMap} />
+            <VendorList
+              rows={left}
+              colourMap={colourMap}
+              pricingAccess={props.pricingAccess}
+            />
             {right.length > 0 && (
-              <VendorList rows={right} colourMap={colourMap} />
+              <VendorList
+                rows={right}
+                colourMap={colourMap}
+                pricingAccess={props.pricingAccess}
+              />
             )}
           </div>
         )}
@@ -274,6 +215,7 @@ export function MarketShareSection(props: MarketShareSectionProps) {
 function VendorList(props: {
   rows: VendorRanking[]
   colourMap: Record<string, string>
+  pricingAccess: ModuleAccess
 }) {
   return (
     <ul>
@@ -291,6 +233,7 @@ function VendorList(props: {
           />
           <VendorLink
             vendor={vendor.vendor}
+            pricingAccess={props.pricingAccess}
             className='text-foreground min-w-0 flex-1 truncate text-sm font-medium'
           >
             {vendor.vendor}

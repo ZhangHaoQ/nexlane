@@ -1,0 +1,24 @@
+{
+  "page": {
+    "name": "AI Model Pricing",
+    "description": "Compare input and output token pricing, providers, endpoints, and capabilities for roleplay, character chat, AI companion, and general language-model workloads.",
+    "breadcrumbName": "AI Model Pricing"
+  },
+  "modelDetail": {
+    "description": "Pricing and catalog fields narrow the shortlist. A repeatable prompt set shows whether this model fits your product, language, and conversation length."
+  },
+  "faq": [
+    {
+      "question": "What do input and output token prices mean?",
+      "answer": "Input token pricing covers the system instructions, conversation history, and new user message sent to the model. Output token pricing covers the reply the model generates. Rates are often shown per million tokens, but you should confirm the unit and any separate cache, image, tool, or request charges."
+    },
+    {
+      "question": "How do I estimate the cost of a roleplay or character chat session?",
+      "answer": "Estimate every turn, including conversation history sent again as input and the generated output. Add retries and any cache, image, tool, or request charges that apply. Test both typical and long sessions, then compare the estimate with your LakeLM usage records."
+    },
+    {
+      "question": "Is the lowest token price the cheapest model for my product?",
+      "answer": "Not necessarily. Repeated responses, retries, longer outputs, or poor conversation quality can increase the cost of a useful session. Compare candidates with the same prompts and review both full-session cost and the quality your product requires."
+    }
+  ]
+}

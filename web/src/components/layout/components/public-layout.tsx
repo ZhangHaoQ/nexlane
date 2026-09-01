@@ -16,6 +16,8 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
+import { useTranslation } from 'react-i18next'
+
 import type { TopNavLink } from '../types'
 import { PublicHeader, type PublicHeaderProps } from './public-header'
 
@@ -33,8 +35,27 @@ type PublicLayoutProps = {
 }
 
 export function PublicLayout(props: PublicLayoutProps) {
+  const { t } = useTranslation()
+  const translationLanguage = props.headerProps?.translationLanguage
+  const skipLabel = translationLanguage
+    ? t('Skip to main content', { lng: translationLanguage })
+    : t('Skip to main content')
+
   return (
     <div className='bg-background text-foreground relative min-h-svh overflow-x-clip'>
+      <a
+        href='#main-content'
+        onClick={(event) => {
+          event.preventDefault()
+          const mainContent =
+            document.querySelector<HTMLElement>('#main-content')
+          mainContent?.focus()
+          mainContent?.scrollIntoView()
+        }}
+        className='bg-background text-foreground ring-ring sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded-lg focus:px-4 focus:py-3 focus:text-sm focus:font-medium focus:shadow-lg focus:ring-2 focus:outline-none'
+      >
+        {skipLabel}
+      </a>
       <PublicHeader
         navContent={props.navContent}
         navLinks={props.navLinks}
@@ -47,7 +68,11 @@ export function PublicLayout(props: PublicLayoutProps) {
       />
 
       {props.showMainContainer !== false ? (
-        <main className='container px-4 py-6 pt-20 md:px-4'>
+        <main
+          id='main-content'
+          tabIndex={-1}
+          className='container px-4 py-6 pt-20 outline-none md:px-4'
+        >
           {props.children}
         </main>
       ) : (

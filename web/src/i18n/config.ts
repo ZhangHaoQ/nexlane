@@ -17,48 +17,111 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import i18n from 'i18next'
-import LanguageDetector from 'i18next-browser-languagedetector'
-import { initReactI18next } from 'react-i18next'
+import { initReactI18next } from 'react-i18next/initReactI18next'
 
-import { convertDetectedLanguage } from './languages'
-import en from './locales/en.json'
-import fr from './locales/fr.json'
-import ja from './locales/ja.json'
-import ru from './locales/ru.json'
-import vi from './locales/vi.json'
-import zhTW from './locales/zh-TW.json'
-import zhCN from './locales/zh.json'
+import {
+  detectBrowserInterfaceLanguage,
+  persistBrowserInterfaceLanguage,
+} from './browser-language'
+import en from './en-runtime.json'
+import {
+  normalizeInterfaceLanguage,
+  type InterfaceLanguageCode,
+} from './languages'
 
-export const resources = {
-  en,
-  zhCN,
-  fr,
-  ru,
-  ja,
-  vi,
-  zhTW,
-} as const
+type LocaleResource = { translation: Record<string, string> }
+type LocaleModule = { default: LocaleResource }
 
-i18n
-  .use(LanguageDetector)
-  .use(initReactI18next)
-  .init({
-    resources,
-    fallbackLng: 'en',
-    supportedLngs: ['en', 'zhCN', 'fr', 'ru', 'ja', 'vi', 'zhTW'],
-    load: 'currentOnly',
-    nsSeparator: false, // Allow literal colons in keys (e.g., URLs, labels)
-    debug: import.meta.env.DEV,
-    interpolation: {
-      escapeValue: false, // not needed for react as it escapes by default
-    },
-    detection: {
-      order: ['localStorage', 'navigator'],
-      caches: ['localStorage'],
-      // Browsers report `zh-CN`/`zh-TW`/`zh`; map them onto our `zhCN`/`zhTW`
-      // codes (non-Chinese codes pass through for normal supportedLngs matching).
-      convertDetectedLanguage,
-    },
+const localeLoaders: Partial<
+  Record<InterfaceLanguageCode, () => Promise<LocaleModule>>
+> = {
+  zhCN: () => import('./locales/zh.json'),
+  fr: () => import('./locales/fr.json'),
+  ru: () => import('./locales/ru.json'),
+  ja: () => import('./locales/ja.json'),
+  vi: () => import('./locales/vi.json'),
+  zhTW: () => import('./locales/zh-TW.json'),
+}
+
+const languageLoads = new Map<string, Promise<void>>()
+
+export const resources = { en } as const
+
+async function ensureLanguageResource(
+  language: string
+): Promise<InterfaceLanguageCode> {
+  const normalized = normalizeInterfaceLanguage(language)
+  if (
+    normalized === 'en' ||
+    i18n.hasResourceBundle(normalized, 'translation')
+  ) {
+    return normalized
+  }
+
+  const existingLoad = languageLoads.get(normalized)
+  if (existingLoad) {
+    await existingLoad
+    return normalized
+  }
+
+  const loader = localeLoaders[normalized]
+  if (!loader) return 'en'
+
+  const load = loader().then((module) => {
+    i18n.addResourceBundle(
+      normalized,
+      'translation',
+      module.default.translation,
+      true,
+      true
+    )
   })
+  languageLoads.set(normalized, load)
+
+  try {
+    await load
+  } finally {
+    languageLoads.delete(normalized)
+  }
+
+  return normalized
+}
+
+export async function changeInterfaceLanguage(language: string) {
+  const normalized = await ensureLanguageResource(language)
+  await i18n.changeLanguage(normalized)
+  persistBrowserInterfaceLanguage(normalized)
+}
+
+const initialization = i18n.use(initReactI18next).init({
+  lng: detectBrowserInterfaceLanguage(),
+  resources,
+  partialBundledLanguages: true,
+  fallbackLng: 'en',
+  supportedLngs: ['en', 'zhCN', 'fr', 'ru', 'ja', 'vi', 'zhTW'],
+  load: 'currentOnly',
+  nsSeparator: false, // Allow literal colons in keys (e.g., URLs, labels)
+  debug: import.meta.env.DEV,
+  interpolation: {
+    escapeValue: false, // not needed for react as it escapes by default
+  },
+})
+
+export const i18nReady = initialization.then(async () => {
+  const detectedLanguage = normalizeInterfaceLanguage(
+    i18n.language || i18n.resolvedLanguage
+  )
+
+  try {
+    await changeInterfaceLanguage(detectedLanguage)
+  } catch (error) {
+    if (import.meta.env.DEV) {
+      // eslint-disable-next-line no-console
+      console.warn('Failed to load the detected interface language:', error)
+    }
+    await i18n.changeLanguage('en')
+    persistBrowserInterfaceLanguage('en')
+  }
+})
 
 export default i18n

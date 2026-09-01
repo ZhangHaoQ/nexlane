@@ -16,11 +16,13 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { AxiosError } from 'axios'
 import i18next from 'i18next'
-import { toast } from 'sonner'
 
-import { getServerErrorMessageKey } from '@/lib/server-error-message'
+import { showErrorToast } from '@/lib/lazy-toast'
+import {
+  getHttpErrorData,
+  getServerErrorMessageKey,
+} from '@/lib/server-error-message'
 
 export function handleServerError(error: unknown) {
   // eslint-disable-next-line no-console
@@ -30,7 +32,7 @@ export function handleServerError(error: unknown) {
 
   const messageKey = getServerErrorMessageKey(error)
   if (messageKey) {
-    toast.error(i18next.t(messageKey))
+    void showErrorToast(i18next.t(messageKey))
     return
   }
 
@@ -43,9 +45,15 @@ export function handleServerError(error: unknown) {
     errMsg = i18next.t('Content not found.')
   }
 
-  if (error instanceof AxiosError) {
-    errMsg = error.response?.data.title
+  const responseData = getHttpErrorData(error)
+  if (
+    responseData &&
+    typeof responseData === 'object' &&
+    'title' in responseData &&
+    typeof responseData.title === 'string'
+  ) {
+    errMsg = responseData.title
   }
 
-  toast.error(errMsg)
+  void showErrorToast(errMsg)
 }

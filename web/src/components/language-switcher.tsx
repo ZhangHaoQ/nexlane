@@ -16,7 +16,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Languages, Check } from 'lucide-react'
+import { Languages } from 'lucide-react'
 import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -24,59 +24,73 @@ import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { changeInterfaceLanguage } from '@/i18n/config'
 import {
   INTERFACE_LANGUAGE_OPTIONS,
   normalizeInterfaceLanguage,
 } from '@/i18n/languages'
 import { api } from '@/lib/api'
-import { cn } from '@/lib/utils'
 import { useAuthStore } from '@/stores/auth-store'
 
-export function LanguageSwitcher() {
+export function LanguageSwitcher(props: {
+  translationLanguage?: string
+  defaultOpen?: boolean
+}) {
   const { i18n, t } = useTranslation()
   const user = useAuthStore((s) => s.auth.user)
   const currentLanguage = normalizeInterfaceLanguage(i18n.language)
+  const changeLanguageLabel = props.translationLanguage
+    ? t('Change language', { lng: props.translationLanguage })
+    : t('Change language')
   const handleChangeLanguage = useCallback(
     async (code: string) => {
-      await i18n.changeLanguage(code)
-      if (user) {
-        try {
+      try {
+        await changeInterfaceLanguage(code)
+        if (user) {
           await api.put('/api/user/self', { language: code })
-        } catch {
-          // Best-effort persistence; don't block the UI on failure
         }
+      } catch {
+        // Loading a language is best-effort. Keep the current interface intact
+        // if the translation chunk or preference request is unavailable.
       }
     },
-    [i18n, user]
+    [user]
+  )
+  const handleLanguageValueChange = useCallback(
+    (code: string) => {
+      void handleChangeLanguage(code)
+    },
+    [handleChangeLanguage]
   )
 
   return (
-    <DropdownMenu modal={false}>
+    <DropdownMenu modal={false} defaultOpen={props.defaultOpen}>
       <DropdownMenuTrigger
-        render={<Button variant='ghost' size='icon' className='h-9 w-9' />}
+        render={<Button variant='ghost' size='icon' className='size-11' />}
       >
-        <Languages className='size-[1.2rem]' />
-        <span className='sr-only'>{t('Change language')}</span>
+        <Languages aria-hidden='true' className='size-[1.2rem]' />
+        <span className='sr-only'>{changeLanguageLabel}</span>
       </DropdownMenuTrigger>
       <DropdownMenuContent align='end'>
-        {INTERFACE_LANGUAGE_OPTIONS.map((lang) => (
-          <DropdownMenuItem
-            key={lang.code}
-            onClick={() => handleChangeLanguage(lang.code)}
-          >
-            {lang.label}
-            <Check
-              size={14}
-              className={cn(
-                'ms-auto',
-                currentLanguage !== lang.code && 'hidden'
-              )}
-            />
-          </DropdownMenuItem>
-        ))}
+        <DropdownMenuRadioGroup
+          value={currentLanguage}
+          onValueChange={handleLanguageValueChange}
+        >
+          {INTERFACE_LANGUAGE_OPTIONS.map((lang) => (
+            <DropdownMenuRadioItem
+              key={lang.code}
+              value={lang.code}
+              closeOnClick
+              className='min-h-11'
+            >
+              {lang.label}
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
       </DropdownMenuContent>
     </DropdownMenu>
   )

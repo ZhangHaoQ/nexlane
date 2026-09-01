@@ -16,30 +16,79 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
+import { useTranslation } from 'react-i18next'
+
 import { Skeleton } from '@/components/ui/skeleton'
 
 import { VIEW_MODES, type ViewMode } from '../constants'
 
-export interface LoadingSkeletonProps {
+const SIDEBAR_SKELETON_SECTIONS = ['quota', 'endpoint', 'provider', 'group']
+const CARD_SKELETONS = Array.from(
+  { length: 9 },
+  (_, index) => `model-card-${index + 1}`
+)
+const FILTER_SKELETONS = [
+  { key: 'quota', width: 80 },
+  { key: 'endpoint', width: 90 },
+  { key: 'provider', width: 75 },
+  { key: 'group', width: 85 },
+  { key: 'tag', width: 70 },
+]
+const TABLE_COLUMNS = [
+  { key: 'model', width: 200 },
+  { key: 'input', width: 100 },
+  { key: 'output', width: 100 },
+  { key: 'cache', width: 100 },
+  { key: 'quota', width: 80 },
+  { key: 'action', width: 100 },
+]
+const TABLE_ROWS = Array.from(
+  { length: 10 },
+  (_, index) => `model-row-${index + 1}`
+)
+const PAGINATION_SKELETONS = ['previous', 'page-1', 'page-2', 'next']
+
+export interface CatalogLoadingSkeletonProps {
   viewMode?: ViewMode
 }
 
-export function LoadingSkeleton(props: LoadingSkeletonProps) {
+export function CatalogLoadingSkeleton(props: CatalogLoadingSkeletonProps) {
+  const { t } = useTranslation()
   const viewMode = props.viewMode ?? VIEW_MODES.CARD
 
   return (
-    <div className='space-y-5'>
-      <div className='space-y-1.5'>
-        <Skeleton className='h-8 w-40' />
-        <Skeleton className='h-4 w-52' />
+    <div
+      role='status'
+      aria-live='polite'
+      aria-busy='true'
+      className='grid gap-4 xl:col-span-2 xl:grid-cols-[330px_minmax(0,1fr)]'
+    >
+      <span className='sr-only'>{t('Loading...')}</span>
+      <SidebarSkeleton />
+      <div className='min-w-0 space-y-5'>
+        <FilterBarSkeleton />
+        {viewMode === VIEW_MODES.TABLE ? (
+          <TableContentSkeleton />
+        ) : (
+          <CardContentSkeleton />
+        )}
       </div>
-      <Skeleton className='h-10 w-full rounded-lg' />
-      <FilterBarSkeleton />
-      {viewMode === VIEW_MODES.TABLE ? (
-        <TableContentSkeleton />
-      ) : (
-        <CardContentSkeleton />
-      )}
+    </div>
+  )
+}
+
+function SidebarSkeleton() {
+  return (
+    <div className='hidden space-y-6 rounded-xl border p-5 xl:block'>
+      {SIDEBAR_SKELETON_SECTIONS.map((section) => (
+        <div key={section} className='space-y-3'>
+          <Skeleton className='h-4 w-24' />
+          <div className='space-y-2'>
+            <Skeleton className='h-8 w-full rounded-lg' />
+            <Skeleton className='h-8 w-[86%] rounded-lg' />
+          </div>
+        </div>
+      ))}
     </div>
   )
 }
@@ -47,8 +96,8 @@ export function LoadingSkeleton(props: LoadingSkeletonProps) {
 function CardContentSkeleton() {
   return (
     <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3'>
-      {Array.from({ length: 9 }).map((_, i) => (
-        <div key={i} className='rounded-xl border p-5'>
+      {CARD_SKELETONS.map((card) => (
+        <div key={card} className='rounded-xl border p-5'>
           <div className='flex items-start justify-between gap-3'>
             <div className='flex min-w-0 items-start gap-3'>
               <Skeleton className='size-10 shrink-0 rounded-xl' />
@@ -83,11 +132,11 @@ function FilterBarSkeleton() {
     <div className='space-y-3'>
       <div className='flex items-center gap-3'>
         <div className='flex flex-1 flex-wrap items-center gap-2'>
-          {[80, 90, 75, 85, 70].map((width, i) => (
+          {FILTER_SKELETONS.map((filter) => (
             <Skeleton
-              key={i}
+              key={filter.key}
               className='h-8 rounded-lg'
-              style={{ width: `${width}px` }}
+              style={{ width: `${filter.width}px` }}
             />
           ))}
         </div>
@@ -104,39 +153,30 @@ function FilterBarSkeleton() {
 }
 
 function TableContentSkeleton() {
-  const columns = [
-    { width: 200 },
-    { width: 100 },
-    { width: 100 },
-    { width: 100 },
-    { width: 80 },
-    { width: 100 },
-  ]
-
   return (
     <div className='space-y-4'>
       <div className='overflow-hidden rounded-lg border'>
         <div className='bg-muted/30 border-b px-4 py-3'>
           <div className='flex items-center gap-4'>
-            {columns.map((col, i) => (
+            {TABLE_COLUMNS.map((column) => (
               <Skeleton
-                key={i}
+                key={column.key}
                 className='h-4'
-                style={{ width: `${col.width}px` }}
+                style={{ width: `${column.width}px` }}
               />
             ))}
           </div>
         </div>
-        {Array.from({ length: 10 }).map((_, i) => (
+        {TABLE_ROWS.map((row) => (
           <div
-            key={i}
+            key={row}
             className='flex items-center gap-4 border-b px-4 py-3 last:border-b-0'
           >
-            {columns.map((col, j) => (
+            {TABLE_COLUMNS.map((column) => (
               <Skeleton
-                key={j}
+                key={`${row}-${column.key}`}
                 className='h-5'
-                style={{ width: `${col.width}px` }}
+                style={{ width: `${column.width}px` }}
               />
             ))}
           </div>
@@ -145,8 +185,8 @@ function TableContentSkeleton() {
       <div className='flex items-center justify-between'>
         <Skeleton className='h-5 w-32' />
         <div className='flex items-center gap-2'>
-          {Array.from({ length: 4 }).map((_, i) => (
-            <Skeleton key={i} className='size-8' />
+          {PAGINATION_SKELETONS.map((control) => (
+            <Skeleton key={control} className='size-8' />
           ))}
         </div>
       </div>

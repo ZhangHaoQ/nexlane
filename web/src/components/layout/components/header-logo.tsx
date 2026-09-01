@@ -32,7 +32,7 @@ interface HeaderLogoProps {
  */
 export function HeaderLogo({
   src,
-  alt = 'logo',
+  alt = '',
   loading,
   logoLoaded,
   className,
@@ -41,6 +41,9 @@ export function HeaderLogo({
     <img
       src={src}
       alt={alt}
+      aria-hidden={alt === '' ? 'true' : undefined}
+      width={28}
+      height={28}
       className={cn(
         'h-6 w-6 rounded-full transition-opacity duration-200',
         !loading && logoLoaded ? 'opacity-100' : 'opacity-0',

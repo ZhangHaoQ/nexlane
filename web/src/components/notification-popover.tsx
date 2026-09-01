@@ -18,11 +18,12 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import type { TFunction } from 'i18next'
 import { Bell, Megaphone } from 'lucide-react'
+import { lazy, Suspense } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { RichContent } from '@/components/rich-content'
+import { getNotificationAccessibleLabel } from '@/components/notification-accessibility'
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
 import {
   Empty,
   EmptyDescription,
@@ -32,7 +33,9 @@ import {
 } from '@/components/ui/empty'
 import {
   Popover,
+  PopoverClose,
   PopoverContent,
+  PopoverDescription,
   PopoverHeader,
   PopoverTitle,
   PopoverTrigger,
@@ -44,6 +47,12 @@ import { getAnnouncementColorClass } from '@/lib/colors'
 import { formatDateTimeObject } from '@/lib/time'
 import { cn } from '@/lib/utils'
 
+const RichContent = lazy(() =>
+  import('@/components/rich-content').then((module) => ({
+    default: module.RichContent,
+  }))
+)
+
 interface AnnouncementItem {
   id?: number | string
   type?: string
@@ -52,7 +61,7 @@ interface AnnouncementItem {
   publishDate?: string | Date
 }
 
-interface NotificationPopoverProps {
+export interface NotificationPopoverProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   unreadCount: number
@@ -61,6 +70,7 @@ interface NotificationPopoverProps {
   notice: string
   announcements: AnnouncementItem[]
   loading: boolean
+  translationLanguage?: string
   className?: string
 }
 
@@ -175,6 +185,17 @@ function EmptyState({
   )
 }
 
+function RichContentFallback({ label }: { label: string }) {
+  return (
+    <div
+      role='status'
+      className='text-muted-foreground flex min-h-20 items-center justify-center text-sm'
+    >
+      {label}
+    </div>
+  )
+}
+
 /**
  * Notice tab content
  */
@@ -205,7 +226,9 @@ function NoticeContent({
 
   return (
     <ScrollArea className='h-[min(52vh,28rem)] pr-3'>
-      <RichContent breaks content={notice} />
+      <Suspense fallback={<RichContentFallback label={t('Loading...')} />}>
+        <RichContent breaks content={notice} />
+      </Suspense>
     </ScrollArea>
   )
 }
@@ -260,12 +283,24 @@ function AnnouncementsContent({
                   <AnnouncementDot type={item.type} />
                   <div className='flex min-w-0 flex-1 flex-col gap-2'>
                     <div className='text-sm'>
-                      <RichContent breaks content={item.content || ''} />
+                      <Suspense
+                        fallback={
+                          <RichContentFallback label={t('Loading...')} />
+                        }
+                      >
+                        <RichContent breaks content={item.content || ''} />
+                      </Suspense>
                     </div>
 
                     {item.extra ? (
                       <div className='text-muted-foreground text-xs'>
-                        <RichContent breaks content={item.extra} />
+                        <Suspense
+                          fallback={
+                            <RichContentFallback label={t('Loading...')} />
+                          }
+                        >
+                          <RichContent breaks content={item.extra} />
+                        </Suspense>
                       </div>
                     ) : null}
 
@@ -299,9 +334,18 @@ export function NotificationPopover({
   notice,
   announcements,
   loading,
+  translationLanguage,
   className,
 }: NotificationPopoverProps) {
-  const { t } = useTranslation()
+  const { i18n, t } = useTranslation()
+  const translate = translationLanguage
+    ? i18n.getFixedT(translationLanguage)
+    : t
+  const accessibleLabel = getNotificationAccessibleLabel(
+    translate('Notifications'),
+    translate('Unread notifications: {{count}}', { count: unreadCount }),
+    unreadCount
+  )
   return (
     <Popover open={open} onOpenChange={onOpenChange}>
       <PopoverTrigger
@@ -309,14 +353,15 @@ export function NotificationPopover({
           <Button
             variant='ghost'
             size='icon'
-            className={cn('relative size-9', className)}
-            aria-label={t('Notifications')}
+            className={cn('relative size-11', className)}
+            aria-label={accessibleLabel}
           />
         }
       >
-        <Bell className='size-[1.2rem]' />
+        <Bell aria-hidden='true' className='size-[1.2rem]' />
         {unreadCount > 0 ? (
           <Badge
+            aria-hidden='true'
             variant='destructive'
             className='absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center px-1 text-[10px] font-semibold tabular-nums'
           >
@@ -331,10 +376,10 @@ export function NotificationPopover({
         className='w-[min(26rem,calc(100vw-1rem))] gap-3 p-3'
       >
         <PopoverHeader className='gap-1 px-1'>
-          <PopoverTitle>{t('System Announcements')}</PopoverTitle>
-          <p className='text-muted-foreground text-xs'>
-            {t('Latest platform updates and notices')}
-          </p>
+          <PopoverTitle>{translate('System Announcements')}</PopoverTitle>
+          <PopoverDescription className='text-xs'>
+            {translate('Latest platform updates and notices')}
+          </PopoverDescription>
         </PopoverHeader>
 
         <Tabs
@@ -344,31 +389,31 @@ export function NotificationPopover({
           <TabsList className='grid w-full grid-cols-2'>
             <TabsTrigger value='notice' className='gap-1.5'>
               <Bell className='size-3.5' />
-              {t('Notice')}
+              {translate('Notice')}
             </TabsTrigger>
             <TabsTrigger value='announcements' className='gap-1.5'>
               <Megaphone className='size-3.5' />
-              {t('Timeline')}
+              {translate('Timeline')}
             </TabsTrigger>
           </TabsList>
 
           <TabsContent value='notice' className='mt-2'>
-            <NoticeContent notice={notice} loading={loading} t={t} />
+            <NoticeContent notice={notice} loading={loading} t={translate} />
           </TabsContent>
 
           <TabsContent value='announcements' className='mt-2'>
             <AnnouncementsContent
               announcements={announcements}
               loading={loading}
-              t={t}
+              t={translate}
             />
           </TabsContent>
         </Tabs>
 
         <div className='flex justify-end'>
-          <Button size='sm' onClick={() => onOpenChange(false)}>
-            {t('Close')}
-          </Button>
+          <PopoverClose className={buttonVariants({ size: 'sm' })}>
+            {translate('Close')}
+          </PopoverClose>
         </div>
       </PopoverContent>
     </Popover>

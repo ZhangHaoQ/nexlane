@@ -98,6 +98,29 @@ function calculateTokenPrice(
   }
 }
 
+/**
+ * Return the current catalog rate in USD per million tokens.
+ *
+ * This intentionally mirrors the rate shown by the pricing catalog. Dynamic
+ * and per-request models should be excluded by callers because a single token
+ * rate cannot represent those billing modes.
+ */
+export function getTokenPriceUsdPerMillion(
+  model: PricingModel,
+  type: 'input' | 'output',
+  selectedGroup?: string
+): number {
+  if (model.quota_type === QUOTA_TYPE_VALUES.REQUEST) {
+    return Number.NaN
+  }
+
+  return calculateTokenPrice(
+    model,
+    type,
+    getDisplayGroupRatio(model, selectedGroup)
+  )
+}
+
 function hasRatio(value: number | null | undefined): boolean {
   return value !== undefined && value !== null && Number.isFinite(Number(value))
 }

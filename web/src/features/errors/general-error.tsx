@@ -17,14 +17,13 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { useNavigate, useRouter } from '@tanstack/react-router'
-import { useTranslation } from 'react-i18next'
 
-import { Button } from '@/components/ui/button'
-import { cn } from '@/lib/utils'
+import { getErrorActionClassName } from '@/features/errors/error-action'
+import { useInterfaceTranslation } from '@/i18n/use-interface-translation'
 
 const FEEDBACK_URL = 'https://github.com/QuantumNous/new-api/issues'
 
-type GeneralErrorProps = React.HTMLAttributes<HTMLDivElement> & {
+type GeneralErrorProps = {
   minimal?: boolean
   error?: unknown
 }
@@ -37,12 +36,8 @@ function getHttpStatus(error: unknown): number | undefined {
   return typeof status === 'number' ? status : undefined
 }
 
-export function GeneralError({
-  className,
-  minimal = false,
-  error,
-}: GeneralErrorProps) {
-  const { t } = useTranslation()
+export function GeneralError({ minimal = false, error }: GeneralErrorProps) {
+  const { t } = useInterfaceTranslation()
   const navigate = useNavigate()
   const { history } = useRouter()
   const status = getHttpStatus(error)
@@ -55,7 +50,7 @@ export function GeneralError({
     : t('Please try again later.')
 
   return (
-    <div className={cn('h-svh w-full', className)}>
+    <div className='h-svh w-full'>
       <div className='m-auto flex h-full w-full flex-col items-center justify-center gap-2'>
         {!minimal && (
           <h1 className='text-[7rem] leading-tight font-bold'>
@@ -73,24 +68,28 @@ export function GeneralError({
         )}
         {!minimal && (
           <div className='mt-6 flex flex-wrap justify-center gap-4'>
-            <Button variant='outline' onClick={() => history.go(-1)}>
+            <button
+              type='button'
+              className={getErrorActionClassName('outline')}
+              onClick={() => history.go(-1)}
+            >
               {t('Go Back')}
-            </Button>
-            <Button
-              variant='outline'
-              render={
-                <a
-                  href={FEEDBACK_URL}
-                  target='_blank'
-                  rel='noopener noreferrer'
-                />
-              }
+            </button>
+            <a
+              href={FEEDBACK_URL}
+              target='_blank'
+              rel='noopener noreferrer'
+              className={getErrorActionClassName('outline')}
             >
               {t('Report an issue')}
-            </Button>
-            <Button onClick={() => navigate({ to: '/' })}>
+            </a>
+            <button
+              type='button'
+              className={getErrorActionClassName('primary')}
+              onClick={() => navigate({ to: '/' })}
+            >
               {t('Back to Home')}
-            </Button>
+            </button>
           </div>
         )}
       </div>

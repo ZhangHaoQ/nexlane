@@ -18,13 +18,13 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import axios, { type AxiosRequestConfig } from 'axios'
 import { t } from 'i18next'
-import { toast } from 'sonner'
 
 import {
   applyAuthRotation,
   clearAuthentication,
   refreshAuthentication,
 } from '@/lib/auth-session'
+import { showErrorToast } from '@/lib/lazy-toast'
 import { getServerErrorMessageKey } from '@/lib/server-error-message'
 import { useAuthStore } from '@/stores/auth-store'
 
@@ -89,7 +89,7 @@ api.interceptors.response.use(
       !response.data.success
     ) {
       const messageKey = getServerErrorMessageKey(response.data)
-      toast.error(
+      void showErrorToast(
         messageKey
           ? t(messageKey)
           : response.data.message || t('Request failed')
@@ -118,15 +118,15 @@ api.interceptors.response.use(
         }
 
         if (outcome.kind === 'anonymous' || outcome.kind === 'out_of_sync') {
-          if (!skipErrorHandler) toast.error(t('Session expired!'))
+          if (!skipErrorHandler) void showErrorToast(t('Session expired!'))
           redirectToSignIn()
         }
       } else if (config?.authRetry) {
         clearAuthentication(false)
-        if (!skipErrorHandler) toast.error(t('Session expired!'))
+        if (!skipErrorHandler) void showErrorToast(t('Session expired!'))
         redirectToSignIn()
       } else if (!skipErrorHandler) {
-        toast.error(t('Session expired!'))
+        void showErrorToast(t('Session expired!'))
       }
     } else if (!skipErrorHandler) {
       const messageKey = getServerErrorMessageKey(error)
@@ -135,7 +135,7 @@ api.interceptors.response.use(
         : error?.response?.data?.message ||
           error?.message ||
           t('Request failed')
-      toast.error(message)
+      void showErrorToast(message)
     }
     throw error
   }

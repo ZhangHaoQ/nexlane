@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="lake-glow" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0878ff" stop-opacity="0.22" />
+      <stop offset="0.55" stop-color="#0bcad3" stop-opacity="0.13" />
+      <stop offset="1" stop-color="#0bcad3" stop-opacity="0" />
+    </linearGradient>
+    <radialGradient id="depth" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#0878ff" stop-opacity="0.2" />
+      <stop offset="1" stop-color="#0878ff" stop-opacity="0" />
+    </radialGradient>
+    <clipPath id="card-clip">
+      <rect width="1200" height="630" rx="0" />
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#card-clip)">
+    <rect width="1200" height="630" fill="#07090d" />
+    <ellipse cx="1010" cy="290" rx="420" ry="390" fill="url(#depth)" />
+    <path
+      d="M720 122C858 80 1035 104 1200 195V630H658C743 520 748 391 720 122Z"
+      fill="url(#lake-glow)"
+    />
+
+    <g fill="none" stroke="#48dbe1" stroke-linecap="round">
+      <path d="M770 212C846 180 948 181 1075 232" stroke-opacity="0.48" stroke-width="3" />
+      <path d="M738 274C842 226 984 232 1136 306" stroke-opacity="0.3" stroke-width="2" />
+      <path d="M716 344C837 283 1010 303 1172 395" stroke-opacity="0.19" stroke-width="2" />
+      <path d="M704 421C834 349 1016 381 1188 484" stroke-opacity="0.11" stroke-width="2" />
+    </g>
+
+    <text
+      x="88"
+      y="103"
+      fill="#f5f7fa"
+      font-family="Arial, Helvetica, sans-serif"
+      font-size="32"
+      font-weight="700"
+      letter-spacing="-0.8"
+    >LakeLM</text>
+    <line x1="88" y1="126" x2="184" y2="126" stroke="#28d5df" stroke-width="4" stroke-linecap="round" />
+
+    <text
+      x="88"
+      y="232"
+      fill="#f7f8fa"
+      font-family="Arial, Helvetica, sans-serif"
+      font-size="56"
+      font-weight="700"
+      letter-spacing="-2"
+    >Models selected for</text>
+    <text
+      x="88"
+      y="300"
+      fill="#f7f8fa"
+      font-family="Arial, Helvetica, sans-serif"
+      font-size="56"
+      font-weight="700"
+      letter-spacing="-2"
+    >character, chemistry,</text>
+    <text
+      x="88"
+      y="368"
+      fill="#f7f8fa"
+      font-family="Arial, Helvetica, sans-serif"
+      font-size="56"
+      font-weight="700"
+      letter-spacing="-2"
+    >and continuity.</text>
+
+    <text
+      x="90"
+      y="493"
+      fill="#a7afb9"
+      font-family="Arial, Helvetica, sans-serif"
+      font-size="23"
+      font-weight="400"
+      letter-spacing="-0.15"
+    >Reliable AI model access with transparent token pricing.</text>
+
+    <line x1="88" y1="550" x2="1112" y2="550" stroke="#ffffff" stroke-opacity="0.12" />
+    <text
+      x="88"
+      y="590"
+      fill="#d8dde4"
+      font-family="Arial, Helvetica, sans-serif"
+      font-size="19"
+      font-weight="600"
+      letter-spacing="0.2"
+    >lakelm.com</text>
+    <text
+      x="1112"
+      y="590"
+      fill="#8e98a5"
+      text-anchor="end"
+      font-family="Arial, Helvetica, sans-serif"
+      font-size="18"
+      font-weight="400"
+    >Compare models and token pricing</text>
+  </g>
+</svg>

@@ -32,6 +32,7 @@ const PERIODS: { id: RankingPeriod; labelKey: string }[] = [
 type RankingsHeroProps = {
   period: RankingPeriod
   onPeriodChange: (period: RankingPeriod) => void
+  coverageLabel?: string | null
 }
 
 /**
@@ -45,18 +46,18 @@ export function RankingsHero(props: RankingsHeroProps) {
     <section className='space-y-5'>
       <div className='space-y-2'>
         <h1 className='text-[clamp(1.75rem,4vw,2.5rem)] leading-[1.15] font-bold tracking-tight'>
-          {t('Rankings')}
+          {t('AI Model Rankings')}
         </h1>
-        <p className='text-muted-foreground/80 max-w-2xl text-sm'>
+        <p className='text-muted-foreground max-w-2xl text-sm leading-6'>
           {t(
-            'Discover the most-used models and rising vendors on the platform, updated from live usage data.'
+            'Explore the most-used AI models and rising providers on LakeLM. Use these live usage trends as one signal when shortlisting models for roleplay, character chat, companion apps, and long-form conversations.'
           )}
         </p>
       </div>
 
-      {/* Underline tabs for period — clean and unobtrusive. */}
+      {/* Toggle buttons for the ranking period. */}
       <div
-        role='tablist'
+        role='group'
         aria-label={t('Period')}
         className='border-border/60 flex items-center border-b'
       >
@@ -65,12 +66,11 @@ export function RankingsHero(props: RankingsHeroProps) {
           return (
             <button
               key={p.id}
-              role='tab'
               type='button'
-              aria-selected={isActive}
+              aria-pressed={isActive}
               onClick={() => props.onPeriodChange(p.id)}
               className={cn(
-                'focus-visible:ring-ring/40 relative -mb-px rounded-sm px-3 py-2 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none',
+                'focus-visible:ring-ring/40 relative -mb-px min-h-11 rounded-sm px-3 py-2 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none',
                 isActive
                   ? 'text-foreground'
                   : 'text-muted-foreground hover:text-foreground'
@@ -88,6 +88,14 @@ export function RankingsHero(props: RankingsHeroProps) {
           )
         })}
       </div>
+
+      {props.coverageLabel ? (
+        <p className='text-muted-foreground text-xs tabular-nums'>
+          {t('Usage window: {{range}} (UTC)', {
+            range: props.coverageLabel,
+          })}
+        </p>
+      ) : null}
     </section>
   )
 }

@@ -123,13 +123,14 @@ export function PayloadLogViewerDialog(props: Props) {
     }
   }, [props.open, live, fetchRecent])
 
-  const renderBody = (body: string | undefined, truncated: boolean | undefined) => {
+  const renderBody = (
+    body: string | undefined,
+    truncated: boolean | undefined
+  ) => {
     if (!body) return <span className='text-muted-foreground'>-</span>
     return (
       <div className='space-y-1'>
-        {truncated && (
-          <Badge variant='outline'>{t('Truncated')}</Badge>
-        )}
+        {truncated && <Badge variant='outline'>{t('Truncated')}</Badge>}
         <pre className='bg-muted max-h-64 overflow-auto rounded-md p-2 text-xs break-all whitespace-pre-wrap'>
           {formatPayloadBody(body)}
         </pre>
@@ -172,7 +173,11 @@ export function PayloadLogViewerDialog(props: Props) {
             onClick={fetchRecent}
             disabled={loading}
           >
-            {loading ? <Spinner className='mr-1' /> : <RefreshCw className='mr-1' />}
+            {loading ? (
+              <Spinner className='mr-1' />
+            ) : (
+              <RefreshCw className='mr-1' />
+            )}
             {t('Refresh')}
           </Button>
           <span className='text-muted-foreground text-sm'>

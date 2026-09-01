@@ -17,10 +17,12 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { useQuery } from '@tanstack/react-query'
-import { useNavigate, useParams, useSearch } from '@tanstack/react-router'
+import { Link, useParams, useSearch } from '@tanstack/react-router'
 import {
-  ArrowLeft,
+  ArrowRight,
   CalendarClock,
+  ChevronDown,
+  ChevronRight,
   Code2,
   FileText,
   HeartPulse,
@@ -30,15 +32,17 @@ import {
   Sparkles,
   Timer,
 } from 'lucide-react'
-import { useMemo } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { CopyButton } from '@/components/copy-button'
 import { StaticDataTable } from '@/components/data-table'
 import { sideDrawerContentClassName } from '@/components/drawer-layout'
 import { GroupBadge } from '@/components/group-badge'
-import { PublicLayout } from '@/components/layout'
-import { Button } from '@/components/ui/button'
+import { Footer } from '@/components/layout/components/footer'
+import { PublicLayout } from '@/components/layout/components/public-layout'
+import { StructuredData } from '@/components/structured-data'
+import { buttonVariants } from '@/components/ui/button'
 import {
   Sheet,
   SheetContent,
@@ -46,7 +50,6 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet'
-import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { getPerfMetrics } from '@/features/performance-metrics/api'
 import {
@@ -55,11 +58,27 @@ import {
   formatUptimePct,
   getSuccessRateTextClass,
 } from '@/features/performance-metrics/lib/format'
+import { normalizeInterfaceLanguage, toIntlLocale } from '@/i18n/languages'
+import { DEFAULT_SYSTEM_NAME } from '@/lib/constants'
+import { applySeoMetadataToDocument } from '@/lib/document-seo'
 import { getLobeIcon } from '@/lib/lobe-icon'
+import { createLocalizedModelDetailFaqItems } from '@/lib/model-detail-faq'
+import { createModelDetailStructuredData } from '@/lib/model-detail-structured-data'
+import { PRICING_STRUCTURED_CONTENT } from '@/lib/pricing-structured-data'
+import {
+  resolveModelSeoMetadata,
+  resolveModelTerminalSeoMetadata,
+  resolveSeoMetadata,
+} from '@/lib/seo'
+import { documentSeoNeedsClientUpdate } from '@/lib/seo-bootstrap'
+import { SITE_BRAND } from '@/lib/site-identity'
 import { cn } from '@/lib/utils'
+import { useSystemConfigStore } from '@/stores/system-config-store'
 
 import { DEFAULT_TOKEN_UNIT } from '../constants'
+import { useCatalogRetry } from '../hooks/use-catalog-retry'
 import { usePricingData } from '../hooks/use-pricing-data'
+import { shouldShowCatalogFailure } from '../lib/catalog-retry'
 import {
   getDynamicPriceEntries,
   getDynamicPricingSummary,
@@ -67,7 +86,11 @@ import {
   isDynamicPricingModel,
 } from '../lib/dynamic-price'
 import { parseTags } from '../lib/filters'
-import { getAvailableGroups, isTokenBasedModel } from '../lib/model-helpers'
+import {
+  formatCatalogTokenCount,
+  getAvailableGroups,
+  isTokenBasedModel,
+} from '../lib/model-helpers'
 import { formatFixedPrice, formatGroupPrice } from '../lib/price'
 import type {
   ModelCapability,
@@ -75,10 +98,23 @@ import type {
   PricingModel,
   TokenUnit,
 } from '../types'
+import { CatalogRetryButton } from './catalog-retry-button'
 import { DynamicPricingBreakdown } from './dynamic-pricing-breakdown'
 import { ModelBillingModeBadge } from './model-billing-mode-badge'
-import { ModelDetailsApi } from './model-details-api'
-import { ModelDetailsPerformance } from './model-details-performance'
+import { ModelComparisonLinks } from './model-comparison-links'
+import { ModelDetailsLoadingState } from './model-details-loading-state'
+import { ModelDetailsTerminalState } from './model-details-terminal-state'
+
+const ModelDetailsApi = lazy(() =>
+  import('./model-details-api').then((module) => ({
+    default: module.ModelDetailsApi,
+  }))
+)
+const ModelDetailsPerformance = lazy(() =>
+  import('./model-details-performance').then((module) => ({
+    default: module.ModelDetailsPerformance,
+  }))
+)
 
 // ----------------------------------------------------------------------------
 // Local UI helpers
@@ -113,22 +149,6 @@ const MODALITY_LABEL_KEYS: Record<string, string> = {
   audio: 'Audio',
   video: 'Video',
   file: 'File',
-}
-
-const TOKEN_FORMAT = new Intl.NumberFormat(undefined, {
-  maximumFractionDigits: 1,
-})
-const MODEL_DETAILS_SKELETON_KEYS = ['first', 'second', 'third', 'fourth']
-
-function formatCatalogTokenCount(tokens: number): string {
-  if (!Number.isFinite(tokens) || tokens <= 0) return ''
-  if (tokens >= 1_000_000) {
-    return `${TOKEN_FORMAT.format(tokens / 1_000_000)}M`
-  }
-  if (tokens >= 1_000) {
-    return `${TOKEN_FORMAT.format(tokens / 1_000)}K`
-  }
-  return TOKEN_FORMAT.format(tokens)
 }
 
 function formatCatalogYearMonth(value?: string): string {
@@ -516,6 +536,111 @@ function ModelBackendDetailsSection(props: { model: PricingModel }) {
       <ModelBackendSignalsSection model={props.model} />
       <ModelBackendProviderSection model={props.model} />
     </>
+  )
+}
+
+function ModelEvaluationGuide(props: { modelName: string }) {
+  const { t } = useTranslation()
+  const faqItems = createLocalizedModelDetailFaqItems(
+    props.modelName,
+    (value, variables) => t(value, variables)
+  )
+
+  return (
+    <section
+      aria-labelledby='model-evaluation-title'
+      className='border-border/50 mt-16 grid gap-10 border-t pt-12 lg:grid-cols-[0.72fr_1.28fr] lg:gap-16'
+    >
+      <div>
+        <h2
+          id='model-evaluation-title'
+          className='text-2xl font-bold tracking-tight text-balance sm:text-3xl'
+        >
+          {t('Evaluate {{modelName}} before production', {
+            modelName: props.modelName,
+          })}
+        </h2>
+        <p className='text-muted-foreground mt-4 max-w-md text-sm leading-7'>
+          {t(
+            'Pricing and catalog fields narrow the shortlist. A repeatable prompt set shows whether this model fits your product, language, and conversation length.'
+          )}
+        </p>
+        <div className='mt-6 flex flex-wrap gap-x-6 gap-y-2'>
+          <Link
+            to='/docs'
+            className='text-primary hover:text-primary/80 inline-flex min-h-11 items-center gap-2 text-sm font-semibold transition-colors'
+          >
+            {t('Read the API quickstart')}
+            <ArrowRight aria-hidden='true' className='size-4' />
+          </Link>
+          <Link
+            to='/pricing'
+            activeOptions={{ exact: true }}
+            className='text-muted-foreground hover:text-foreground inline-flex min-h-11 items-center text-sm font-semibold transition-colors'
+          >
+            {t('Compare all models')}
+          </Link>
+        </div>
+      </div>
+
+      <div className='border-border/50 divide-border/50 divide-y border-y'>
+        {faqItems.map((item) => (
+          <details key={item.question} className='group'>
+            <summary className='focus-visible:ring-ring/40 flex min-h-14 cursor-pointer list-none items-center justify-between gap-6 rounded-md py-4 text-left text-sm font-semibold focus-visible:ring-2 focus-visible:outline-none sm:text-base [&::-webkit-details-marker]:hidden'>
+              {item.question}
+              <ChevronDown
+                aria-hidden='true'
+                className='text-muted-foreground size-4 shrink-0 transition-transform group-open:rotate-180'
+              />
+            </summary>
+            <p className='text-muted-foreground max-w-3xl pb-6 text-sm leading-7'>
+              {item.answer}
+            </p>
+          </details>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+function ModelDetailBreadcrumb(props: { modelName: string }) {
+  const { t } = useTranslation()
+
+  return (
+    <nav aria-label={t('Breadcrumb')} className='mb-4'>
+      <ol className='text-muted-foreground flex min-w-0 items-center gap-1 text-xs'>
+        <li className='shrink-0'>
+          <Link
+            to='/'
+            className='hover:text-foreground focus-visible:ring-ring inline-flex min-h-11 items-center rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-offset-2'
+          >
+            {SITE_BRAND}
+          </Link>
+        </li>
+        <li aria-hidden='true' className='shrink-0'>
+          <ChevronRight className='size-3.5' />
+        </li>
+        <li className='shrink-0'>
+          <Link
+            to='/pricing'
+            activeOptions={{ exact: true }}
+            className='hover:text-foreground focus-visible:ring-ring inline-flex min-h-11 items-center rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-offset-2'
+          >
+            {t(PRICING_STRUCTURED_CONTENT.page.breadcrumbName)}
+          </Link>
+        </li>
+        <li aria-hidden='true' className='shrink-0'>
+          <ChevronRight className='size-3.5' />
+        </li>
+        <li
+          aria-current='page'
+          title={props.modelName}
+          className='text-foreground/70 min-w-0 truncate font-mono'
+        >
+          {props.modelName}
+        </li>
+      </ol>
+    </nav>
   )
 }
 
@@ -1125,6 +1250,25 @@ const TAB_META: Record<
   api: { icon: Code2, labelKey: 'API' },
 }
 
+function isTabValue(value: string): value is TabValue {
+  return TAB_VALUES.includes(value as TabValue)
+}
+
+function ModelDetailsTabLoadingState() {
+  const { t } = useTranslation()
+
+  return (
+    <div
+      role='status'
+      aria-live='polite'
+      aria-busy='true'
+      className='text-muted-foreground flex min-h-24 items-center justify-center rounded-lg border text-sm'
+    >
+      {t('Loading...')}
+    </div>
+  )
+}
+
 export interface ModelDetailsContentProps {
   model: PricingModel
   groupRatio: Record<string, number>
@@ -1139,6 +1283,7 @@ export interface ModelDetailsContentProps {
 
 export function ModelDetailsContent(props: ModelDetailsContentProps) {
   const { t } = useTranslation()
+  const [activeTab, setActiveTab] = useState<TabValue>('overview')
   const showRechargePrice = props.showRechargePrice ?? false
 
   const isDynamic =
@@ -1149,7 +1294,13 @@ export function ModelDetailsContent(props: ModelDetailsContentProps) {
     <div className='@container/details space-y-4'>
       <ModelHeader model={props.model} />
 
-      <Tabs defaultValue='overview' className='gap-4'>
+      <Tabs
+        value={activeTab}
+        onValueChange={(value) => {
+          if (isTabValue(value)) setActiveTab(value)
+        }}
+        className='gap-4'
+      >
         <TabsList className='bg-muted/60 grid w-full grid-cols-3 gap-1 rounded-lg p-1 group-data-horizontal/tabs:h-auto'>
           {TAB_VALUES.map((value) => {
             const Icon = TAB_META[value].icon
@@ -1197,14 +1348,22 @@ export function ModelDetailsContent(props: ModelDetailsContentProps) {
         </TabsContent>
 
         <TabsContent value='performance' className='outline-none'>
-          <ModelDetailsPerformance model={props.model} />
+          {activeTab === 'performance' ? (
+            <Suspense fallback={<ModelDetailsTabLoadingState />}>
+              <ModelDetailsPerformance model={props.model} />
+            </Suspense>
+          ) : null}
         </TabsContent>
 
         <TabsContent value='api' className='outline-none'>
-          <ModelDetailsApi
-            model={props.model}
-            endpointMap={props.endpointMap}
-          />
+          {activeTab === 'api' ? (
+            <Suspense fallback={<ModelDetailsTabLoadingState />}>
+              <ModelDetailsApi
+                model={props.model}
+                endpointMap={props.endpointMap}
+              />
+            </Suspense>
+          ) : null}
         </TabsContent>
       </Tabs>
     </div>
@@ -1245,10 +1404,10 @@ export function ModelDetailsDrawer(props: ModelDetailsDrawerProps) {
 }
 
 export function ModelDetails() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { modelId } = useParams({ from: '/pricing/$modelId/' })
   const search = useSearch({ from: '/pricing/$modelId/' })
-  const navigate = useNavigate()
+  const systemName = useSystemConfigStore((state) => state.config.systemName)
 
   const {
     models,
@@ -1257,9 +1416,13 @@ export function ModelDetails() {
     endpointMap,
     autoGroups,
     isLoading,
+    error: pricingError,
+    refetch,
     priceRate,
     usdExchangeRate,
   } = usePricingData()
+  const { isRetrying: isRetryingCatalog, retry: retryCatalog } =
+    useCatalogRetry(refetch)
 
   const tokenUnit: TokenUnit =
     search.tokenUnit === 'K' ? 'K' : DEFAULT_TOKEN_UNIT
@@ -1268,66 +1431,160 @@ export function ModelDetails() {
     if (!models || !modelId) return null
     return models.find((m) => m.model_name === modelId) || null
   }, [models, modelId])
+  const showCatalogFailure = shouldShowCatalogFailure({
+    hasError: Boolean(pricingError),
+    isRetrying: isRetryingCatalog,
+  })
 
-  const handleBack = () => {
-    navigate({ to: '/pricing', search })
+  useEffect(() => {
+    const brand = systemName.trim() || DEFAULT_SYSTEM_NAME
+    const modelPath = `/pricing/${encodeURIComponent(modelId || '')}`
+    if (isLoading && !documentSeoNeedsClientUpdate(modelPath, brand)) {
+      return
+    }
+    let metadata
+    if (showCatalogFailure) {
+      metadata = resolveModelTerminalSeoMetadata('catalog-error', brand)
+    } else if (!isLoading && model) {
+      metadata = resolveModelSeoMetadata(model.model_name, brand, {
+        providerName: model.vendor_name,
+        contextLength: model.context_length,
+        capabilities: model.capabilities,
+        endpointTypes: model.supported_endpoint_types,
+      })
+    } else if (!isLoading) {
+      metadata = resolveModelTerminalSeoMetadata('not-found', brand)
+    } else {
+      metadata = resolveSeoMetadata(modelPath, brand)
+    }
+
+    applySeoMetadataToDocument(metadata, brand)
+  }, [isLoading, model, modelId, showCatalogFailure, systemName])
+
+  const structuredData = useMemo(() => {
+    if (!model || showCatalogFailure) return null
+
+    const interfaceLanguage = normalizeInterfaceLanguage(
+      i18n.resolvedLanguage || i18n.language
+    )
+    const contentLanguage = toIntlLocale(interfaceLanguage) || 'en'
+    const metadata = resolveModelSeoMetadata(model.model_name, systemName, {
+      providerName: model.vendor_name,
+      contextLength: model.context_length,
+      capabilities: model.capabilities,
+      endpointTypes: model.supported_endpoint_types,
+    })
+    const faqItems = createLocalizedModelDetailFaqItems(
+      model.model_name,
+      (value, variables) => t(value, variables)
+    )
+    return createModelDetailStructuredData({
+      modelName: model.model_name,
+      canonical: metadata.canonical,
+      description: t(PRICING_STRUCTURED_CONTENT.modelDetail.description),
+      breadcrumbName: t(PRICING_STRUCTURED_CONTENT.page.breadcrumbName),
+      language: contentLanguage,
+      faqItems,
+    })
+  }, [
+    i18n.language,
+    i18n.resolvedLanguage,
+    model,
+    showCatalogFailure,
+    systemName,
+    t,
+  ])
+
+  const structuredDataOwner = isLoading ? null : (
+    <StructuredData id='lakelm-page-structured-data' data={structuredData} />
+  )
+
+  if (isLoading && !showCatalogFailure) {
+    return (
+      <PublicLayout showMainContainer={false}>
+        {structuredDataOwner}
+        <ModelDetailsLoadingState
+          modelName={modelId}
+          detailsLabel={t('Model details')}
+          loadingLabel={t('Loading...')}
+          breadcrumb={<ModelDetailBreadcrumb modelName={modelId} />}
+        />
+        <Footer />
+      </PublicLayout>
+    )
   }
 
-  if (isLoading) {
+  if (showCatalogFailure) {
     return (
-      <PublicLayout>
-        <div className='mx-auto max-w-5xl px-4 sm:px-6'>
-          <Skeleton className='mb-4 h-5 w-16' />
-          <div className='space-y-2'>
-            <Skeleton className='h-7 w-64' />
-            <Skeleton className='h-4 w-40' />
-            <Skeleton className='h-4 w-full max-w-md' />
-          </div>
-          <div className='mt-6 grid grid-cols-2 gap-2 sm:grid-cols-4'>
-            {MODEL_DETAILS_SKELETON_KEYS.map((key) => (
-              <Skeleton key={`metric-${key}`} className='h-16 w-full' />
-            ))}
-          </div>
-          <div className='mt-6 space-y-3'>
-            {MODEL_DETAILS_SKELETON_KEYS.map((key) => (
-              <Skeleton key={`section-${key}`} className='h-24 w-full' />
-            ))}
-          </div>
-        </div>
+      <PublicLayout showMainContainer={false}>
+        {structuredDataOwner}
+        <ModelDetailsTerminalState
+          breadcrumb={<ModelDetailBreadcrumb modelName={modelId} />}
+          announce
+          title={t('Model catalog temporarily unavailable')}
+          description={t(
+            'Pricing data could not be loaded. Try again before choosing a model or estimating cost.'
+          )}
+          actions={
+            <>
+              <CatalogRetryButton
+                className='h-11 w-full min-w-36 sm:w-auto'
+                isRetrying={isRetryingCatalog}
+                onRetry={() => void retryCatalog()}
+              />
+              <Link
+                to='/pricing'
+                activeOptions={{ exact: true }}
+                className={cn(
+                  buttonVariants({ variant: 'outline' }),
+                  'h-11 w-full sm:w-auto'
+                )}
+              >
+                {t('Back to Models')}
+              </Link>
+            </>
+          }
+        />
+        <Footer />
       </PublicLayout>
     )
   }
 
   if (!model) {
     return (
-      <PublicLayout>
-        <div className='mx-auto max-w-2xl px-4 text-center sm:px-6'>
-          <h2 className='mb-1 text-base font-semibold'>
-            {t('Model not found')}
-          </h2>
-          <p className='text-muted-foreground mb-4 text-sm'>
-            {t("The model you're looking for doesn't exist.")}
-          </p>
-          <Button onClick={handleBack} variant='outline' size='sm'>
-            {t('Back to Models')}
-          </Button>
-        </div>
+      <PublicLayout showMainContainer={false}>
+        {structuredDataOwner}
+        <ModelDetailsTerminalState
+          breadcrumb={<ModelDetailBreadcrumb modelName={modelId} />}
+          title={t('Model not found')}
+          description={t("The model you're looking for doesn't exist.")}
+          actions={
+            <Link
+              to='/pricing'
+              activeOptions={{ exact: true }}
+              className={cn(
+                buttonVariants({ variant: 'outline' }),
+                'h-11 w-full sm:w-auto'
+              )}
+            >
+              {t('Back to Models')}
+            </Link>
+          }
+        />
+        <Footer />
       </PublicLayout>
     )
   }
 
   return (
-    <PublicLayout>
-      <div className='mx-auto max-w-5xl px-4 sm:px-6'>
-        <Button
-          variant='ghost'
-          size='sm'
-          onClick={handleBack}
-          className='text-muted-foreground hover:text-foreground mb-4 h-auto gap-1 px-0 py-1 text-xs'
-        >
-          <ArrowLeft className='size-3.5' />
-          {t('Back')}
-        </Button>
+    <PublicLayout showMainContainer={false}>
+      {structuredDataOwner}
+      <main
+        id='main-content'
+        tabIndex={-1}
+        className='mx-auto w-full max-w-5xl px-4 pt-20 pb-8 outline-none sm:px-6'
+      >
+        <ModelDetailBreadcrumb modelName={model.model_name} />
 
         <ModelDetailsContent
           model={model}
@@ -1345,7 +1602,10 @@ export function ModelDetails() {
             >) || {}
           }
         />
-      </div>
+        <ModelEvaluationGuide modelName={model.model_name} />
+        <ModelComparisonLinks currentModel={model} models={models || []} />
+      </main>
+      <Footer />
     </PublicLayout>
   )
 }

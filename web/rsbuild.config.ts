@@ -29,6 +29,13 @@ export default defineConfig(({ envMode }) => {
     splitChunks: {
       preset: 'default',
       cacheGroups: {
+        'vendor-tanstack-table': {
+          test: /node_modules[\\/]@tanstack[\\/](react-table|table-core)[\\/]/,
+          name: 'vendor-tanstack-table',
+          chunks: 'async',
+          priority: 20,
+          enforce: true,
+        },
         'vendor-react': {
           test: /node_modules[\\/](react|react-dom)[\\/]/,
           name: 'vendor-react',
@@ -36,13 +43,9 @@ export default defineConfig(({ envMode }) => {
           priority: 0,
           enforce: true,
         },
-        'vendor-ui-primitives': {
-          test: /node_modules[\\/](@base-ui|@radix-ui)[\\/]/,
-          name: 'vendor-ui-primitives',
-          chunks: 'all',
-          priority: 0,
-          enforce: true,
-        },
+        // Keep route-only UI primitives out of the public entry. Forcing the
+        // whole @base-ui/@radix-ui family into one all-chunks group makes every
+        // lazy admin primitive an initial dependency.
         'vendor-tanstack': {
           test: /node_modules[\\/]@tanstack[\\/]/,
           name: 'vendor-tanstack',
@@ -64,6 +67,7 @@ export default defineConfig(({ envMode }) => {
     },
     html: {
       template: './index.html',
+      favicon: './public/favicon.ico',
     },
     server: {
       host: '0.0.0.0',

@@ -16,9 +16,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import i18next from 'i18next'
 import { useEffect, useState } from 'react'
-import { toast } from 'sonner'
 
 import { isHttpUrl } from '@/lib/content-format'
 
@@ -61,9 +59,12 @@ export function useHomePageContent(): HomePageContentResult {
         }
       } catch (error) {
         if (!mounted) return
-        // eslint-disable-next-line no-console
-        console.error('Failed to load home page content:', error)
-        toast.error(i18next.t('Failed to load home page content'))
+        if (import.meta.env.DEV) {
+          // The built-in landing page is the intended fallback when custom
+          // content is unavailable, so keep this diagnostic out of the UI.
+          // eslint-disable-next-line no-console
+          console.warn('Failed to load custom home page content:', error)
+        }
       } finally {
         if (mounted) {
           setIsLoaded(true)

@@ -25,6 +25,7 @@ import {
 import { useTranslation } from 'react-i18next'
 
 import { getLobeIcon } from '@/lib/lobe-icon'
+import type { ModuleAccess } from '@/lib/nav-modules'
 import { cn } from '@/lib/utils'
 
 import type { RankingMover } from '../types'
@@ -33,6 +34,7 @@ import { ModelLink, VendorLink } from './entity-links'
 type PulseSectionProps = {
   movers: RankingMover[]
   droppers: RankingMover[]
+  pricingAccess: ModuleAccess
 }
 
 /**
@@ -53,7 +55,12 @@ export function PulseSection(props: PulseSectionProps) {
         ) : (
           <ul>
             {props.movers.map((row) => (
-              <MoverRow key={row.model_name} row={row} intent='up' />
+              <MoverRow
+                key={row.model_name}
+                row={row}
+                intent='up'
+                pricingAccess={props.pricingAccess}
+              />
             ))}
           </ul>
         )}
@@ -69,7 +76,12 @@ export function PulseSection(props: PulseSectionProps) {
         ) : (
           <ul>
             {props.droppers.map((row) => (
-              <MoverRow key={row.model_name} row={row} intent='down' />
+              <MoverRow
+                key={row.model_name}
+                row={row}
+                intent='down'
+                pricingAccess={props.pricingAccess}
+              />
             ))}
           </ul>
         )}
@@ -108,20 +120,28 @@ function PulseEmpty(props: { label: string }) {
   )
 }
 
-function MoverRow(props: { row: RankingMover; intent: 'up' | 'down' }) {
+function MoverRow(props: {
+  row: RankingMover
+  intent: 'up' | 'down'
+  pricingAccess: ModuleAccess
+}) {
   return (
     <li className='flex items-center gap-3 px-4 py-2'>
       <span className='shrink-0'>{getLobeIcon(props.row.vendor_icon, 20)}</span>
       <div className='min-w-0 flex-1'>
         <ModelLink
           modelName={props.row.model_name}
+          pricingAccess={props.pricingAccess}
           className='text-foreground block truncate font-mono text-xs font-medium'
         >
           {props.row.model_name}
         </ModelLink>
         <p className='text-muted-foreground/80 truncate text-[11px]'>
           #{props.row.current_rank} ·{' '}
-          <VendorLink vendor={props.row.vendor}>
+          <VendorLink
+            vendor={props.row.vendor}
+            pricingAccess={props.pricingAccess}
+          >
             {props.row.vendor.toLowerCase()}
           </VendorLink>
         </p>

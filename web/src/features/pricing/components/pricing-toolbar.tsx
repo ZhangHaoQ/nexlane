@@ -90,6 +90,7 @@ export interface PricingToolbarProps {
   tags: string[]
   models: PricingModel[]
   hasActiveFilters: boolean
+  isResultSetFiltered: boolean
   activeFilterCount: number
   onClearFilters: () => void
 }
@@ -104,7 +105,7 @@ function SegmentedControl(props: {
     <div
       role='group'
       aria-label={props.ariaLabel}
-      className='bg-muted/60 inline-flex h-8 items-center rounded-lg border p-0.5'
+      className='bg-muted/60 inline-flex items-center rounded-lg border p-0.5'
     >
       {props.options.map((option) => {
         const Icon = option.icon
@@ -116,8 +117,8 @@ function SegmentedControl(props: {
             onClick={() => props.onChange(option.value)}
             aria-pressed={isActive}
             className={cn(
-              'inline-flex h-full items-center justify-center rounded-md text-xs font-medium transition-all',
-              Icon && !option.label ? 'w-7' : 'gap-1.5 px-3',
+              'inline-flex h-11 items-center justify-center rounded-md text-xs font-medium transition-all sm:h-[26px]',
+              Icon && !option.label ? 'w-11 sm:w-7' : 'gap-1.5 px-3',
               isActive
                 ? 'bg-primary text-primary-foreground shadow-sm'
                 : 'text-muted-foreground hover:text-foreground'
@@ -134,7 +135,7 @@ function SegmentedControl(props: {
 
         return (
           <Tooltip key={option.value}>
-            <TooltipTrigger render={button}></TooltipTrigger>
+            <TooltipTrigger render={button} />
             <TooltipContent side='bottom' className='text-xs'>
               {option.tooltip}
             </TooltipContent>
@@ -142,6 +143,40 @@ function SegmentedControl(props: {
         )
       })}
     </div>
+  )
+}
+
+export function PricingResultSummary(props: {
+  filteredCount: number
+  totalCount?: number
+  isResultSetFiltered: boolean
+}) {
+  const { t } = useTranslation()
+  const hasFilteredTotal =
+    props.isResultSetFiltered && props.totalCount !== undefined
+
+  return (
+    <p
+      id='model-results-status'
+      role='status'
+      aria-live='polite'
+      aria-atomic='true'
+      className='text-muted-foreground flex items-baseline gap-1 text-sm'
+    >
+      {hasFilteredTotal ? (
+        t('Showing {{filteredCount}} of {{totalCount}} models', {
+          filteredCount: props.filteredCount,
+          totalCount: props.totalCount,
+        })
+      ) : (
+        <>
+          <span className='text-foreground font-semibold tabular-nums'>
+            {props.filteredCount.toLocaleString()}
+          </span>
+          <span>{props.filteredCount === 1 ? t('model') : t('models')}</span>
+        </>
+      )}
+    </p>
   )
 }
 
@@ -174,7 +209,7 @@ export function PricingToolbar(props: PricingToolbarProps) {
             variant='outline'
             size='sm'
             onClick={() => setMobileFiltersOpen(true)}
-            className='gap-1.5 xl:hidden'
+            className='h-11 gap-1.5 sm:h-8 xl:hidden'
           >
             <Filter className='size-4' />
             {t('Filter')}
@@ -185,17 +220,11 @@ export function PricingToolbar(props: PricingToolbarProps) {
             )}
           </Button>
 
-          <div className='text-muted-foreground flex items-baseline gap-1 text-sm'>
-            <span className='text-foreground font-semibold tabular-nums'>
-              {props.filteredCount.toLocaleString()}
-            </span>
-            <span>{props.filteredCount === 1 ? t('model') : t('models')}</span>
-            {props.hasActiveFilters && props.totalCount && (
-              <span className='text-muted-foreground/60 text-xs'>
-                / {props.totalCount.toLocaleString()}
-              </span>
-            )}
-          </div>
+          <PricingResultSummary
+            filteredCount={props.filteredCount}
+            totalCount={props.totalCount}
+            isResultSetFiltered={props.isResultSetFiltered}
+          />
         </div>
 
         <div className='flex flex-wrap items-center gap-2'>
@@ -227,7 +256,7 @@ export function PricingToolbar(props: PricingToolbarProps) {
                   type='button'
                   variant='outline'
                   size='sm'
-                  className='h-8 gap-1.5 px-3 text-xs'
+                  className='h-11 gap-1.5 px-3 text-xs sm:h-8'
                 />
               }
             >

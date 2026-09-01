@@ -48,6 +48,21 @@ function serverErrorPayload(value: unknown): Record<string, unknown> | null {
   return value
 }
 
+export function getHttpErrorStatus(value: unknown): number | undefined {
+  if (!isRecord(value)) return undefined
+  if (typeof value.status === 'number') return value.status
+
+  const response = value.response
+  if (!isRecord(response)) return undefined
+  return typeof response.status === 'number' ? response.status : undefined
+}
+
+export function getHttpErrorData(value: unknown): unknown {
+  if (!isRecord(value)) return undefined
+  const response = value.response
+  return isRecord(response) ? response.data : undefined
+}
+
 export function getServerErrorMessageKey(value: unknown): string | null {
   const payload = serverErrorPayload(value)
   if (!payload || typeof payload.code !== 'string') return null

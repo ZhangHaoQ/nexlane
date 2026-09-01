@@ -16,28 +16,28 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { api } from '@/lib/api'
+import { fetchPublicApiJson } from '@/lib/public-api'
 
 import type { PerformanceMetricsData, PerfSummaryAllData } from './types'
 
 export async function getPerfMetricsSummary(
   hours = 24
 ): Promise<PerfSummaryAllData> {
-  const res = await api.get<PerfSummaryAllData>('/api/perf-metrics/summary', {
-    params: { hours },
-  })
-  return res.data
+  const search = new URLSearchParams({ hours: String(hours) })
+  return fetchPublicApiJson<PerfSummaryAllData>(
+    `/api/perf-metrics/summary?${search}`
+  )
 }
 
 export async function getPerfMetrics(
   modelName: string,
   hours = 24
 ): Promise<PerformanceMetricsData> {
-  const res = await api.get<PerformanceMetricsData>('/api/perf-metrics', {
-    params: {
-      model: modelName,
-      hours,
-    },
+  const search = new URLSearchParams({
+    model: modelName,
+    hours: String(hours),
   })
-  return res.data
+  return fetchPublicApiJson<PerformanceMetricsData>(
+    `/api/perf-metrics?${search}`
+  )
 }

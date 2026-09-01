@@ -16,48 +16,41 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Settings, Zap, BarChart3 } from 'lucide-react'
+import { Link } from '@tanstack/react-router'
+import { ArrowRight, Settings, Zap, BarChart3 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { AnimateInView } from '@/components/animate-in-view'
+import { HOME_WORKFLOW_ITEMS } from '@/lib/home-structured-data'
+import type { ModuleLinkPolicy } from '@/lib/nav-modules'
+import { getPublicAppLinkRel } from '@/lib/seo'
 
-export function HowItWorks() {
+const WORKFLOW_ICONS = {
+  compare: Settings,
+  access: Zap,
+  test: BarChart3,
+} as const
+
+export function HowItWorks(props: { pricingLinkPolicy: ModuleLinkPolicy }) {
   const { t } = useTranslation()
 
-  const steps = [
-    {
-      num: '1',
-      title: t('Configure'),
-      desc: t(
-        'Add your API keys, set up channels and configure access permissions'
-      ),
-      icon: <Settings className='size-6' strokeWidth={1.5} />,
-    },
-    {
-      num: '2',
-      title: t('Connect'),
-      desc: t(
-        'Connect through OpenAI, Claude, Gemini, and other compatible API routes'
-      ),
-      icon: <Zap className='size-6' strokeWidth={1.5} />,
-    },
-    {
-      num: '3',
-      title: t('Monitor'),
-      desc: t('Track usage, costs and performance with real-time analytics'),
-      icon: <BarChart3 className='size-6' strokeWidth={1.5} />,
-    },
-  ]
+  const steps = HOME_WORKFLOW_ITEMS.map((item, index) => {
+    const Icon = WORKFLOW_ICONS[item.id]
+    return {
+      ...item,
+      num: String(index + 1),
+      title: t(item.title),
+      desc: t(item.description),
+      icon: <Icon className='size-6' strokeWidth={1.5} />,
+    }
+  })
 
   return (
     <section className='border-border/40 relative z-10 border-t px-6 py-24 md:py-32'>
       <div className='mx-auto max-w-6xl'>
         <AnimateInView className='mb-16 text-center md:mb-20'>
-          <p className='text-muted-foreground mb-3 text-xs font-medium tracking-widest uppercase'>
-            {t('How It Works')}
-          </p>
           <h2 className='text-2xl font-bold tracking-tight md:text-3xl'>
-            {t('Three steps to get started')}
+            {t('From price comparison to production usage')}
           </h2>
         </AnimateInView>
 
@@ -77,7 +70,29 @@ export function HowItWorks() {
                   {step.num}
                 </div>
               </div>
-              <h3 className='mb-2 text-base font-semibold'>{step.title}</h3>
+              <h3 className='text-base font-semibold'>
+                {step.id === 'compare' && !props.pricingLinkPolicy.available ? (
+                  <span className='inline-flex min-h-11 items-center'>
+                    {step.title}
+                  </span>
+                ) : (
+                  <Link
+                    to={step.href}
+                    rel={getPublicAppLinkRel(
+                      step.href,
+                      step.id === 'compare' &&
+                        !props.pricingLinkPolicy.indexable
+                    )}
+                    className='hover:text-primary focus-visible:ring-ring/40 group inline-flex min-h-11 items-center gap-1.5 rounded-md transition-colors focus-visible:ring-2 focus-visible:outline-none'
+                  >
+                    {step.title}
+                    <ArrowRight
+                      aria-hidden='true'
+                      className='size-3.5 transition-transform group-hover:translate-x-0.5'
+                    />
+                  </Link>
+                )}
+              </h3>
               <p className='text-muted-foreground max-w-[240px] text-sm leading-relaxed'>
                 {step.desc}
               </p>

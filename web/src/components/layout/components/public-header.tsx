@@ -17,27 +17,48 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { Link, useNavigate, useRouterState } from '@tanstack/react-router'
-import { useCallback, useEffect, useState } from 'react'
+import { X } from 'lucide-react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { Dialog } from '@/components/dialog'
-import { LanguageSwitcher } from '@/components/language-switcher'
-import { NotificationPopover } from '@/components/notification-popover'
-import { ProfileDropdown } from '@/components/profile-dropdown'
-import { ThemeSwitch } from '@/components/theme-switch'
-import { Button } from '@/components/ui/button'
+import {
+  DeferredPublicLanguageSwitcher,
+  DeferredPublicNotificationPopover,
+  DeferredPublicThemeSwitch,
+} from '@/components/deferred-public-controls'
+import { Button, buttonVariants } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useNotifications } from '@/hooks/use-notifications'
 import { useSystemConfig } from '@/hooks/use-system-config'
 import { useTopNavLinks } from '@/hooks/use-top-nav-links'
+import { DEFAULT_LOGO } from '@/lib/constants'
+import { getPublicAppLinkRel } from '@/lib/seo'
 import { cn } from '@/lib/utils'
 import { useAuthStore } from '@/stores/auth-store'
 
-import { defaultTopNavLinks } from '../config/top-nav.config'
 import type { TopNavLink } from '../types'
 import { HeaderLogo } from './header-logo'
 
+const ProfileDropdown = lazy(() =>
+  import('@/components/profile-dropdown').then((module) => ({
+    default: module.ProfileDropdown,
+  }))
+)
+
+const Dialog = lazy(() =>
+  import('@/components/dialog').then((module) => ({
+    default: module.Dialog,
+  }))
+)
+
 const AUTH_PROMPT_SECONDS = 5
+const MOBILE_NAVIGATION_ID = 'public-mobile-navigation'
+const DESKTOP_NAVIGATION_QUERY = '(min-width: 832px)'
+const FOCUSABLE_SELECTOR = [
+  'a[href]',
+  'button:not([disabled])',
+  '[tabindex]:not([tabindex="-1"])',
+].join(',')
 
 type AuthPromptTarget = {
   title: string
@@ -58,12 +79,13 @@ export interface PublicHeaderProps {
   showNavigation?: boolean
   showAuthButtons?: boolean
   showNotifications?: boolean
+  translationLanguage?: string
   className?: string
 }
 
 export function PublicHeader(props: PublicHeaderProps) {
   const {
-    navLinks = defaultTopNavLinks,
+    navLinks,
     showThemeSwitch = true,
     showLanguageSwitcher = true,
     logo: customLogo,
@@ -71,6 +93,7 @@ export function PublicHeader(props: PublicHeaderProps) {
     homeUrl = '/',
     showAuthButtons = true,
     showNotifications = true,
+    translationLanguage,
   } = props
 
   const { t } = useTranslation()
@@ -81,6 +104,9 @@ export function PublicHeader(props: PublicHeaderProps) {
     useState<AuthPromptTarget | null>(null)
   const [authPromptSecondsLeft, setAuthPromptSecondsLeft] =
     useState(AUTH_PROMPT_SECONDS)
+  const mobileMenuRef = useRef<HTMLDivElement>(null)
+  const mobileMenuScrollRef = useRef<HTMLDivElement>(null)
+  const mobileMenuToggleRef = useRef<HTMLButtonElement>(null)
   const { auth } = useAuthStore()
   const {
     systemName,
@@ -88,15 +114,28 @@ export function PublicHeader(props: PublicHeaderProps) {
     loading,
     logoLoaded,
   } = useSystemConfig()
-  const dynamicLinks = useTopNavLinks()
+  const dynamicLinks = useTopNavLinks(translationLanguage)
   const notifications = useNotifications()
   const routerState = useRouterState()
   const pathname = routerState.location.pathname
+  const translate = useCallback(
+    (key: string, options?: Record<string, string | number>) =>
+      translationLanguage
+        ? t(key, { ...options, lng: translationLanguage })
+        : t(key, options),
+    [t, translationLanguage]
+  )
 
   const user = auth.user
   const isAuthenticated = !!user
   const displaySiteName = customSiteName || systemName
-  const links = dynamicLinks.length > 0 ? dynamicLinks : navLinks
+  const links = navLinks ?? dynamicLinks
+  const closeMobileMenu = useCallback((restoreFocus = false) => {
+    setMobileOpen(false)
+    if (restoreFocus) {
+      window.requestAnimationFrame(() => mobileMenuToggleRef.current?.focus())
+    }
+  }, [])
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20)
@@ -107,10 +146,94 @@ export function PublicHeader(props: PublicHeaderProps) {
 
   useEffect(() => {
     document.body.style.overflow = mobileOpen ? 'hidden' : ''
+    if (mobileOpen && mobileMenuScrollRef.current) {
+      mobileMenuScrollRef.current.scrollTop = 0
+    }
     return () => {
       document.body.style.overflow = ''
     }
   }, [mobileOpen])
+
+  useEffect(() => {
+    const desktopMedia = window.matchMedia(DESKTOP_NAVIGATION_QUERY)
+    const closeMenuOnDesktop = () => {
+      if (desktopMedia.matches) {
+        setMobileOpen(false)
+      }
+    }
+
+    closeMenuOnDesktop()
+    desktopMedia.addEventListener('change', closeMenuOnDesktop)
+    return () => desktopMedia.removeEventListener('change', closeMenuOnDesktop)
+  }, [])
+
+  useEffect(() => {
+    if (!mobileOpen) return
+
+    const backgroundElements = [
+      ...document.querySelectorAll<HTMLElement>(
+        '[data-public-header], #main-content, footer'
+      ),
+    ]
+    const previousInertStates = backgroundElements.map((element) => ({
+      element,
+      wasInert: element.hasAttribute('inert'),
+    }))
+
+    backgroundElements.forEach((element) => element.setAttribute('inert', ''))
+
+    const getFocusableElements = () => {
+      const currentMenu = mobileMenuRef.current
+      return currentMenu
+        ? [
+            ...currentMenu.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
+          ].filter(
+            (element) =>
+              element.tabIndex >= 0 &&
+              element.getAttribute('aria-disabled') !== 'true'
+          )
+        : []
+    }
+
+    const handleMenuKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        closeMobileMenu(true)
+        return
+      }
+
+      if (event.key !== 'Tab') return
+
+      const focusableElements = getFocusableElements()
+      const firstElement = focusableElements[0]
+      const lastElement = focusableElements.at(-1)
+      if (!firstElement || !lastElement) {
+        event.preventDefault()
+        return
+      }
+
+      if (!mobileMenuRef.current?.contains(document.activeElement)) {
+        event.preventDefault()
+        firstElement.focus()
+      } else if (event.shiftKey && document.activeElement === firstElement) {
+        event.preventDefault()
+        lastElement.focus()
+      } else if (!event.shiftKey && document.activeElement === lastElement) {
+        event.preventDefault()
+        firstElement.focus()
+      }
+    }
+
+    window.addEventListener('keydown', handleMenuKeyDown)
+    return () => {
+      window.removeEventListener('keydown', handleMenuKeyDown)
+      previousInertStates.forEach(({ element, wasInert }) => {
+        if (!wasInert) {
+          element.removeAttribute('inert')
+        }
+      })
+    }
+  }, [closeMobileMenu, mobileOpen])
 
   useEffect(() => {
     if (!authPromptTarget) return
@@ -160,7 +283,7 @@ export function PublicHeader(props: PublicHeaderProps) {
         }
         setAuthPromptSecondsLeft(AUTH_PROMPT_SECONDS)
         setAuthPromptTarget({
-          title: t(link.title),
+          title: translate(link.title),
           href: link.href,
         })
         return
@@ -170,12 +293,54 @@ export function PublicHeader(props: PublicHeaderProps) {
         setMobileOpen(false)
       }
     },
-    [t]
+    [translate]
   )
+
+  let logoContent: React.ReactNode = (
+    <HeaderLogo
+      src={systemLogo}
+      loading={loading}
+      logoLoaded={logoLoaded}
+      className={cn(
+        'size-full rounded-lg object-contain',
+        systemLogo === DEFAULT_LOGO && 'dark:brightness-0 dark:invert'
+      )}
+    />
+  )
+  if (loading) {
+    logoContent = <Skeleton className='size-full rounded-lg' />
+  } else if (customLogo) {
+    logoContent = customLogo
+  }
+
+  let desktopAuthContent: React.ReactNode = (
+    <Link
+      to='/sign-in'
+      rel={getPublicAppLinkRel('/sign-in')}
+      className={cn(
+        buttonVariants(),
+        'h-11 rounded-lg px-3.5 text-sm font-medium'
+      )}
+    >
+      {translate('Sign in')}
+    </Link>
+  )
+  if (loading) {
+    desktopAuthContent = <Skeleton className='h-11 w-20 rounded-lg' />
+  } else if (isAuthenticated) {
+    desktopAuthContent = (
+      <Suspense fallback={<Skeleton className='size-11 rounded-lg' />}>
+        <ProfileDropdown translationLanguage={translationLanguage} />
+      </Suspense>
+    )
+  }
 
   return (
     <>
-      <header className='pointer-events-none fixed inset-x-0 top-0 z-50'>
+      <header
+        data-public-header
+        className='pointer-events-none fixed inset-x-0 top-0 z-50'
+      >
         <div
           className={cn(
             'pointer-events-auto mx-auto transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]',
@@ -191,67 +356,61 @@ export function PublicHeader(props: PublicHeaderProps) {
             )}
           >
             {/* Logo */}
-            <Link
-              to={homeUrl}
-              className='group flex shrink-0 items-center gap-2.5'
+            <a
+              href={homeUrl}
+              className='group flex min-h-11 shrink-0 items-center gap-2.5'
             >
               <div className='flex size-7 shrink-0 items-center justify-center transition-all duration-300 group-hover:scale-105'>
-                {loading ? (
-                  <Skeleton className='size-full rounded-lg' />
-                ) : customLogo ? (
-                  customLogo
-                ) : (
-                  <HeaderLogo
-                    src={systemLogo}
-                    loading={loading}
-                    logoLoaded={logoLoaded}
-                    className='size-full rounded-lg object-contain'
-                  />
-                )}
+                {logoContent}
               </div>
               <span className='text-sm font-semibold tracking-tight'>
                 {loading ? <Skeleton className='h-4 w-16' /> : displaySiteName}
               </span>
-            </Link>
+            </a>
 
             {/* Desktop nav */}
-            <div className='hidden items-center gap-0.5 sm:flex'>
-              {links.map((link, i) => {
+            <div className='hidden items-center gap-0.5 min-[832px]:flex'>
+              {links.map((link) => {
                 const isActive = pathname === link.href
                 if (link.external) {
                   return (
                     <a
-                      key={i}
+                      key={`${link.href}-${link.title}`}
                       href={link.href}
                       target='_blank'
-                      rel='noopener noreferrer'
+                      rel={
+                        link.nofollow
+                          ? 'noopener noreferrer nofollow'
+                          : 'noopener noreferrer'
+                      }
                       aria-disabled={link.disabled}
                       tabIndex={link.disabled ? -1 : undefined}
                       onClick={(event) => handleNavLinkClick(event, link)}
                       className={cn(
-                        'text-muted-foreground hover:text-foreground rounded-lg px-3 py-1.5 text-sm font-medium transition-colors duration-200',
+                        'text-muted-foreground hover:text-foreground inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-medium transition-colors duration-200',
                         link.disabled && 'pointer-events-none opacity-50'
                       )}
                     >
-                      {t(link.title)}
+                      {translate(link.title)}
                     </a>
                   )
                 }
                 return (
                   <Link
-                    key={i}
+                    key={`${link.href}-${link.title}`}
                     to={link.href}
+                    rel={link.nofollow ? 'nofollow' : undefined}
                     disabled={link.disabled}
                     onClick={(event) => handleNavLinkClick(event, link)}
                     className={cn(
-                      'rounded-lg px-3 py-1.5 text-sm font-medium transition-colors duration-200',
+                      'inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-medium transition-colors duration-200',
                       isActive
                         ? 'text-foreground'
                         : 'text-muted-foreground hover:text-foreground',
                       link.disabled && 'pointer-events-none opacity-50'
                     )}
                   >
-                    {t(link.title)}
+                    {translate(link.title)}
                   </Link>
                 )
               })}
@@ -262,10 +421,18 @@ export function PublicHeader(props: PublicHeaderProps) {
                 <div className='bg-border/40 mx-2 h-4 w-px' />
               )}
 
-              {showLanguageSwitcher && <LanguageSwitcher />}
-              {showThemeSwitch && <ThemeSwitch />}
+              {showLanguageSwitcher && (
+                <DeferredPublicLanguageSwitcher
+                  translationLanguage={translationLanguage}
+                />
+              )}
+              {showThemeSwitch && (
+                <DeferredPublicThemeSwitch
+                  translationLanguage={translationLanguage}
+                />
+              )}
               {showNotifications && (
-                <NotificationPopover
+                <DeferredPublicNotificationPopover
                   open={notifications.popoverOpen}
                   onOpenChange={notifications.setPopoverOpen}
                   unreadCount={notifications.unreadCount}
@@ -274,42 +441,48 @@ export function PublicHeader(props: PublicHeaderProps) {
                   notice={notifications.notice}
                   announcements={notifications.announcements}
                   loading={notifications.loading}
+                  translationLanguage={translationLanguage}
                 />
               )}
 
               {showAuthButtons && (
                 <>
                   <div className='bg-border/40 mx-1 h-4 w-px' />
-                  {loading ? (
-                    <Skeleton className='h-8 w-20 rounded-lg' />
-                  ) : isAuthenticated ? (
-                    <ProfileDropdown />
-                  ) : (
-                    <Button
-                      size='sm'
-                      className='h-8 rounded-lg px-3.5 text-xs font-medium'
-                      render={<Link to='/sign-in' />}
-                    >
-                      {t('Sign in')}
-                    </Button>
-                  )}
+                  {desktopAuthContent}
                 </>
               )}
             </div>
 
             {/* Mobile: compact actions + hamburger */}
-            <div className='flex items-center gap-2 sm:hidden'>
-              {showThemeSwitch && <ThemeSwitch />}
-              {showAuthButtons && !loading && isAuthenticated && (
-                <ProfileDropdown />
+            <div className='flex items-center gap-2 min-[832px]:hidden'>
+              {showLanguageSwitcher && (
+                <DeferredPublicLanguageSwitcher
+                  translationLanguage={translationLanguage}
+                />
               )}
-              <Button
+              {showThemeSwitch && (
+                <DeferredPublicThemeSwitch
+                  translationLanguage={translationLanguage}
+                />
+              )}
+              {showAuthButtons && !loading && isAuthenticated && (
+                <Suspense
+                  fallback={<Skeleton className='size-11 rounded-lg' />}
+                >
+                  <ProfileDropdown translationLanguage={translationLanguage} />
+                </Suspense>
+              )}
+              <button
+                ref={mobileMenuToggleRef}
                 type='button'
-                variant='ghost'
-                size='icon'
-                className='size-9'
+                className={cn(
+                  buttonVariants({ variant: 'ghost', size: 'icon' }),
+                  'size-11'
+                )}
                 onClick={() => setMobileOpen((v) => !v)}
-                aria-label={t('Toggle navigation menu')}
+                aria-label={translate('Toggle navigation menu')}
+                aria-expanded={mobileOpen}
+                aria-controls={MOBILE_NAVIGATION_ID}
               >
                 <div className='relative size-4'>
                   <span
@@ -331,7 +504,7 @@ export function PublicHeader(props: PublicHeaderProps) {
                     )}
                   />
                 </div>
-              </Button>
+              </button>
             </div>
           </nav>
         </div>
@@ -339,110 +512,155 @@ export function PublicHeader(props: PublicHeaderProps) {
 
       {/* Mobile full-screen overlay */}
       <div
+        ref={mobileMenuRef}
+        id={MOBILE_NAVIGATION_ID}
+        role='dialog'
+        aria-modal={mobileOpen ? true : undefined}
+        aria-label={translate('Navigation menu')}
+        inert={!mobileOpen}
+        aria-hidden={!mobileOpen}
+        onTransitionEnd={(event) => {
+          if (event.target !== event.currentTarget || !mobileOpen) return
+          event.currentTarget
+            .querySelector<HTMLElement>(FOCUSABLE_SELECTOR)
+            ?.focus()
+        }}
         className={cn(
-          'bg-background/98 fixed inset-0 z-40 backdrop-blur-2xl transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] sm:pointer-events-none sm:hidden',
+          'bg-background/98 fixed inset-0 z-50 backdrop-blur-2xl transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] min-[832px]:pointer-events-none min-[832px]:hidden',
           mobileOpen
-            ? 'pointer-events-auto opacity-100'
-            : 'pointer-events-none opacity-0'
+            ? 'visible pointer-events-auto opacity-100'
+            : 'invisible pointer-events-none opacity-0'
         )}
       >
-        <div className='flex h-full flex-col justify-between px-8 pt-20 pb-10'>
-          <nav className='flex flex-col gap-1'>
-            {links.map((link, i) => {
-              const isActive = pathname === link.href
-              const linkClassName = cn(
-                'flex items-center gap-3 py-3 text-base font-medium tracking-tight transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]',
-                mobileOpen
-                  ? 'translate-y-0 opacity-100'
-                  : 'translate-y-4 opacity-0',
-                isActive ? 'text-foreground' : 'text-muted-foreground',
-                link.disabled && 'pointer-events-none opacity-50'
-              )
-              const transitionStyle = {
-                transitionDelay: mobileOpen ? `${100 + i * 50}ms` : '0ms',
-              }
-              if (link.external) {
+        <button
+          type='button'
+          onClick={() => closeMobileMenu(true)}
+          className={cn(
+            buttonVariants({ variant: 'ghost', size: 'icon' }),
+            'absolute top-2 right-4 z-10 size-11'
+          )}
+          aria-label={translate('Close navigation menu')}
+        >
+          <X aria-hidden='true' className='size-4' />
+        </button>
+        <div
+          ref={mobileMenuScrollRef}
+          className='h-full overflow-y-auto overscroll-y-contain'
+        >
+          <div className='flex min-h-full flex-col justify-between px-8 pt-20 pb-10'>
+            <nav className='flex flex-col gap-1'>
+              {links.map((link, i) => {
+                const isActive = pathname === link.href
+                const linkClassName = cn(
+                  'flex items-center gap-3 py-3 text-base font-medium tracking-tight transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]',
+                  mobileOpen
+                    ? 'translate-y-0 opacity-100'
+                    : 'translate-y-4 opacity-0',
+                  isActive ? 'text-foreground' : 'text-muted-foreground',
+                  link.disabled && 'pointer-events-none opacity-50'
+                )
+                const transitionStyle = {
+                  transitionDelay: mobileOpen ? `${100 + i * 50}ms` : '0ms',
+                }
+                if (link.external) {
+                  return (
+                    <a
+                      key={`${link.href}-${link.title}`}
+                      href={link.href}
+                      target='_blank'
+                      rel={
+                        link.nofollow
+                          ? 'noopener noreferrer nofollow'
+                          : 'noopener noreferrer'
+                      }
+                      aria-disabled={link.disabled}
+                      tabIndex={link.disabled ? -1 : undefined}
+                      onClick={(event) => handleNavLinkClick(event, link, true)}
+                      className={linkClassName}
+                      style={transitionStyle}
+                    >
+                      {translate(link.title)}
+                    </a>
+                  )
+                }
                 return (
-                  <a
-                    key={i}
-                    href={link.href}
-                    target='_blank'
-                    rel='noopener noreferrer'
-                    aria-disabled={link.disabled}
-                    tabIndex={link.disabled ? -1 : undefined}
+                  <Link
+                    key={`${link.href}-${link.title}`}
+                    to={link.href}
+                    rel={link.nofollow ? 'nofollow' : undefined}
+                    disabled={link.disabled}
                     onClick={(event) => handleNavLinkClick(event, link, true)}
                     className={linkClassName}
                     style={transitionStyle}
                   >
-                    {t(link.title)}
-                  </a>
+                    {translate(link.title)}
+                  </Link>
                 )
-              }
-              return (
-                <Link
-                  key={i}
-                  to={link.href}
-                  disabled={link.disabled}
-                  onClick={(event) => handleNavLinkClick(event, link, true)}
-                  className={linkClassName}
-                  style={transitionStyle}
-                >
-                  {t(link.title)}
-                </Link>
-              )
-            })}
-          </nav>
+              })}
+            </nav>
 
-          <div
-            className={cn(
-              'flex flex-col gap-3 transition-all duration-500',
-              mobileOpen
-                ? 'translate-y-0 opacity-100'
-                : 'translate-y-4 opacity-0'
-            )}
-            style={{ transitionDelay: mobileOpen ? '250ms' : '0ms' }}
-          >
-            {showAuthButtons && (
-              <Link
-                to={isAuthenticated ? '/dashboard' : '/sign-in'}
-                onClick={() => setMobileOpen(false)}
-                className='bg-foreground text-background inline-flex h-10 items-center justify-center rounded-lg text-sm font-medium transition-opacity hover:opacity-90 active:opacity-80'
-              >
-                {isAuthenticated ? t('Go to Dashboard') : t('Sign in')}
-              </Link>
-            )}
+            <div
+              className={cn(
+                'flex flex-col gap-3 transition-all duration-300',
+                mobileOpen
+                  ? 'translate-y-0 opacity-100'
+                  : 'translate-y-4 opacity-0'
+              )}
+              style={{ transitionDelay: mobileOpen ? '250ms' : '0ms' }}
+            >
+              {showAuthButtons && (
+                <Link
+                  to={isAuthenticated ? '/dashboard' : '/sign-in'}
+                  rel={getPublicAppLinkRel(
+                    isAuthenticated ? '/dashboard' : '/sign-in'
+                  )}
+                  onClick={() => setMobileOpen(false)}
+                  className='bg-foreground text-background inline-flex h-11 items-center justify-center rounded-lg text-sm font-medium transition-opacity hover:opacity-90 active:opacity-80'
+                >
+                  {isAuthenticated
+                    ? translate('Go to Dashboard')
+                    : translate('Sign in')}
+                </Link>
+              )}
+            </div>
           </div>
         </div>
       </div>
 
-      <Dialog
-        open={!!authPromptTarget}
-        onOpenChange={(open) => {
-          if (!open) {
-            closeAuthPrompt()
-          }
-        }}
-        title={t('Sign in required')}
-        description={t('Please sign in to view {{module}}.', {
-          module: authPromptTarget?.title || '',
-        })}
-        contentClassName='sm:max-w-md'
-        contentHeight='auto'
-        footer={
-          <>
-            <Button variant='outline' onClick={closeAuthPrompt}>
-              {t('Cancel')}
-            </Button>
-            <Button onClick={navigateToSignIn}>{t('Sign in now')}</Button>
-          </>
-        }
-      >
-        <div className='bg-muted/40 text-muted-foreground rounded-lg px-3 py-2 text-sm'>
-          {t('Redirecting to sign in in {{seconds}} seconds.', {
-            seconds: authPromptSecondsLeft,
-          })}
-        </div>
-      </Dialog>
+      {authPromptTarget ? (
+        <Suspense fallback={null}>
+          <Dialog
+            open
+            onOpenChange={(open) => {
+              if (!open) {
+                closeAuthPrompt()
+              }
+            }}
+            title={translate('Sign in required')}
+            description={translate('Please sign in to view {{module}}.', {
+              module: authPromptTarget.title,
+            })}
+            contentClassName='sm:max-w-md'
+            contentHeight='auto'
+            footer={
+              <>
+                <Button variant='outline' onClick={closeAuthPrompt}>
+                  {translate('Cancel')}
+                </Button>
+                <Button onClick={navigateToSignIn}>
+                  {translate('Sign in now')}
+                </Button>
+              </>
+            }
+          >
+            <div className='bg-muted/40 text-muted-foreground rounded-lg px-3 py-2 text-sm'>
+              {translate('Redirecting to sign in in {{seconds}} seconds.', {
+                seconds: authPromptSecondsLeft,
+              })}
+            </div>
+          </Dialog>
+        </Suspense>
+      ) : null}
     </>
   )
 }

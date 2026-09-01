@@ -29,25 +29,43 @@ export const INTERFACE_LANGUAGE_OPTIONS = [
 export type InterfaceLanguageCode =
   (typeof INTERFACE_LANGUAGE_OPTIONS)[number]['code']
 
-export function normalizeInterfaceLanguage(value?: string | null): string {
-  if (!value) return 'en'
+export function matchInterfaceLanguage(
+  value?: string | null
+): InterfaceLanguageCode | null {
+  if (!value) return null
 
-  let normalized = value.trim().replaceAll('_', '-').toLowerCase()
+  const normalized = value.trim().replaceAll('_', '-').toLowerCase()
+  if (!normalized) return null
+
   if (
-    value === 'zh-TW' ||
-    value === 'zh-HK' ||
-    value === 'zh-MO' ||
-    value === 'zhTW'
+    normalized === 'zhtw' ||
+    normalized === 'zh-tw' ||
+    normalized === 'zh-hk' ||
+    normalized === 'zh-mo' ||
+    normalized.startsWith('zh-hant')
   ) {
-    normalized = 'zhTW'
-  }
-  if (value === 'zh-CN' || value === 'zh-Hans' || value === 'zhCN') {
-    normalized = 'zhCN'
+    return 'zhTW'
   }
 
-  return INTERFACE_LANGUAGE_OPTIONS.some((lang) => lang.code === normalized)
-    ? normalized
-    : 'en'
+  if (
+    normalized === 'zhcn' ||
+    normalized === 'zh' ||
+    normalized.startsWith('zh-')
+  ) {
+    return 'zhCN'
+  }
+
+  const baseLanguage = normalized.split('-')[0]
+  const matchedLanguage = INTERFACE_LANGUAGE_OPTIONS.find(
+    (language) => language.code === baseLanguage
+  )
+  return matchedLanguage?.code ?? null
+}
+
+export function normalizeInterfaceLanguage(
+  value?: string | null
+): InterfaceLanguageCode {
+  return matchInterfaceLanguage(value) ?? 'en'
 }
 
 /**

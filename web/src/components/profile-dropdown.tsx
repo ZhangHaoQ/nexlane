@@ -40,8 +40,11 @@ import { useAuthStore } from '@/stores/auth-store'
 
 const avatarFallbackClassName = 'font-semibold text-white'
 
-export function ProfileDropdown() {
-  const { t } = useTranslation()
+export function ProfileDropdown(props: { translationLanguage?: string }) {
+  const { i18n, t } = useTranslation()
+  const translate = props.translationLanguage
+    ? i18n.getFixedT(props.translationLanguage)
+    : t
   const navigate = useNavigate()
   const [open, setOpen] = useDialogState()
   const user = useAuthStore((state) => state.auth.user)
@@ -59,7 +62,7 @@ export function ProfileDropdown() {
     <>
       <DropdownMenu modal={false}>
         <DropdownMenuTrigger
-          render={<Button variant='ghost' className='relative size-6 p-0' />}
+          render={<Button variant='ghost' className='relative size-11 p-0' />}
         >
           <Avatar className='size-6'>
             <AvatarFallback
@@ -104,13 +107,13 @@ export function ProfileDropdown() {
 
           <DropdownMenuItem onClick={() => navigate({ to: '/profile' })}>
             <User className='size-4' />
-            {t('Profile')}
+            {translate('Profile')}
           </DropdownMenuItem>
 
           {isWalletVisible && (
             <DropdownMenuItem onClick={() => navigate({ to: '/wallet' })}>
               <Wallet className='size-4' />
-              {t('Wallet')}
+              {translate('Wallet')}
             </DropdownMenuItem>
           )}
 
@@ -124,7 +127,7 @@ export function ProfileDropdown() {
               }
             >
               <Settings className='size-4' />
-              {t('System Settings')}
+              {translate('System Settings')}
             </DropdownMenuItem>
           )}
 
@@ -132,7 +135,7 @@ export function ProfileDropdown() {
 
           <DropdownMenuItem variant='destructive' onClick={() => setOpen(true)}>
             <LogOut className='size-4' />
-            {t('Sign out')}
+            {translate('Sign out')}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

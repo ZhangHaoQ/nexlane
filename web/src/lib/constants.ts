@@ -19,14 +19,17 @@ For commercial licensing, please contact support@quantumnous.com
 /**
  * Application-wide constants
  */
+import { SITE_BRAND, SITE_ORGANIZATION_LOGO_PATH } from '@/lib/site-identity'
 
 // System Configuration Defaults
-export const DEFAULT_SYSTEM_NAME = 'LakeLM'
-export const DEFAULT_LOGO = '/lakelm-logo.png'
+export const DEFAULT_SYSTEM_NAME = SITE_BRAND
+export const DEFAULT_LOGO = '/lakelm-interface-logo.png'
+export const ORGANIZATION_LOGO = SITE_ORGANIZATION_LOGO_PATH
 
 // Migrate browser caches created before the LakeLM branding layer was added.
 export const LEGACY_DEFAULT_SYSTEM_NAME = 'New API'
 export const LEGACY_DEFAULT_LOGO = '/logo.png'
+export const PREVIOUS_DEFAULT_LOGO = '/lakelm-logo.png'
 
 export function resolveSystemName(value?: string): string {
   const name = value?.trim()
@@ -36,7 +39,14 @@ export function resolveSystemName(value?: string): string {
 
 export function resolveLogo(value?: string): string {
   const logo = value?.trim()
-  if (!logo || logo === LEGACY_DEFAULT_LOGO) return DEFAULT_LOGO
+  if (
+    !logo ||
+    logo === LEGACY_DEFAULT_LOGO ||
+    logo === PREVIOUS_DEFAULT_LOGO ||
+    logo === ORGANIZATION_LOGO
+  ) {
+    return DEFAULT_LOGO
+  }
   return logo
 }
 

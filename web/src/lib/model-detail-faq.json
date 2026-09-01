@@ -1,0 +1,14 @@
+[
+  {
+    "question": "How should I test {{modelName}} for roleplay or character chat?",
+    "answer": "Test the same system prompt, persona, target language, and conversation scenarios across each candidate model. Include typical and long multi-turn sessions, then review character consistency, repetition, context use, safety behavior, latency, and cost."
+  },
+  {
+    "question": "How do I estimate the API cost of {{modelName}}?",
+    "answer": "Use the input, output, cache, media, tool, or request prices shown above. Include conversation history sent again on later turns, generated output, retries, and the group you plan to use, then compare the estimate with usage records from a representative test."
+  },
+  {
+    "question": "Can I switch to {{modelName}} without changing my application?",
+    "answer": "LakeLM uses a familiar chat-completions request flow, so changing the model ID may be enough for many text integrations. Confirm the endpoint, parameters, modalities, and capabilities shown for this model before sending production traffic."
+  }
+]

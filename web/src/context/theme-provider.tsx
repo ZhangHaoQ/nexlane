@@ -26,9 +26,12 @@ import {
 } from 'react'
 
 import { getCookie, setCookie, removeCookie } from '@/lib/cookies'
+import {
+  getThemePresentation,
+  type ResolvedTheme,
+} from '@/lib/theme-presentation'
 
 type Theme = 'dark' | 'light' | 'system'
-type ResolvedTheme = Exclude<Theme, 'system'>
 
 const DEFAULT_THEME = 'system'
 const THEME_COOKIE_NAME = 'vite-ui-theme'
@@ -94,8 +97,20 @@ export function ThemeProvider({
 
     const applyTheme = () => {
       const nextResolvedTheme = theme === 'system' ? getSystemTheme() : theme
+      const presentation = getThemePresentation(nextResolvedTheme)
       root.classList.remove('light', 'dark')
       root.classList.add(nextResolvedTheme)
+      for (const meta of document.querySelectorAll<HTMLMetaElement>(
+        "meta[name='theme-color']"
+      )) {
+        meta.content = presentation.themeColor
+      }
+      const colorSchemeMeta = document.querySelector<HTMLMetaElement>(
+        "meta[name='color-scheme']"
+      )
+      if (colorSchemeMeta) {
+        colorSchemeMeta.content = presentation.colorScheme
+      }
       setResolvedTheme(nextResolvedTheme)
     }
 

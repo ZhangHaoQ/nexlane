@@ -21,11 +21,15 @@ import { ArrowRight } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { AnimateInView } from '@/components/animate-in-view'
-import { Button } from '@/components/ui/button'
+import { buttonVariants } from '@/components/ui/button'
+import type { ModuleLinkPolicy } from '@/lib/nav-modules'
+import { getPublicAppLinkRel } from '@/lib/seo'
+import { cn } from '@/lib/utils'
 
 interface CTAProps {
   className?: string
   isAuthenticated?: boolean
+  pricingLinkPolicy: ModuleLinkPolicy
 }
 
 export function CTA(props: CTAProps) {
@@ -40,31 +44,48 @@ export function CTA(props: CTAProps) {
         animation='scale-in'
       >
         <h2 className='text-2xl leading-tight font-bold tracking-tight md:text-3xl'>
-          {t('Ready to simplify your')}
-          <br />
-          <span className='text-foreground/70'>{t('AI integration?')}</span>
+          {t('Spend less on model traffic')}
+          <br />{' '}
+          <span className='text-foreground/70'>
+            {t('without lowering your quality bar')}
+          </span>
         </h2>
-        <p className='text-muted-foreground mx-auto mt-4 max-w-sm text-[13px] leading-relaxed'>
+        <p className='text-muted-foreground mx-auto mt-4 max-w-sm text-sm leading-relaxed'>
           {t(
-            'Deploy your own gateway and start routing requests through your configured upstream services.'
+            'Compare current rates, test representative requests, and start with a model that fits both your workload and budget.'
           )}
         </p>
-        <div className='mt-6 flex items-center justify-center gap-2'>
-          <Button
-            className='group h-8 gap-1.5 px-3 text-[13px]'
-            render={<Link to='/sign-up' />}
+        <div className='mt-6 flex flex-wrap items-center justify-center gap-2'>
+          {props.pricingLinkPolicy.available ? (
+            <Link
+              to='/pricing'
+              rel={getPublicAppLinkRel(
+                '/pricing',
+                !props.pricingLinkPolicy.indexable
+              )}
+              className={cn(
+                buttonVariants(),
+                'group h-11 gap-1.5 px-4 text-sm'
+              )}
+            >
+              {t('Compare model prices')}
+              <ArrowRight className='size-3.5 transition-transform group-hover:translate-x-0.5' />
+            </Link>
+          ) : null}
+          <Link
+            to='/sign-up'
+            rel={getPublicAppLinkRel('/sign-up')}
+            className={cn(
+              buttonVariants(
+                props.pricingLinkPolicy.available
+                  ? { variant: 'outline', size: 'sm' }
+                  : undefined
+              ),
+              'h-11 px-4 text-sm'
+            )}
           >
-            {t('Get Started')}
-            <ArrowRight className='size-3.5 transition-transform group-hover:translate-x-0.5' />
-          </Button>
-          <Button
-            variant='outline'
-            size='sm'
-            className='h-8 px-3 text-[13px]'
-            render={<Link to='/pricing' />}
-          >
-            {t('View Pricing')}
-          </Button>
+            {t('Create account')}
+          </Link>
         </div>
       </AnimateInView>
     </section>

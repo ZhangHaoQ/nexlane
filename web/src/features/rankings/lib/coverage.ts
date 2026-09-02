@@ -16,6 +16,8 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
+import { toIntlLocale } from '@/i18n/languages'
+
 import type { ModelHistoryPoint, RankingPeriod } from '../types'
 
 export const RANKING_COVERAGE_LABEL_KEY =
@@ -43,10 +45,11 @@ export function formatRankingCoverage(
       : {}),
     timeZone: 'UTC',
   }
+  const intlLocale = toIntlLocale(locale)
   const format = (date: Date) =>
     period === 'today'
-      ? date.toLocaleString(locale, options)
-      : date.toLocaleDateString(locale, options)
+      ? date.toLocaleString(intlLocale, options)
+      : date.toLocaleDateString(intlLocale, options)
   const startLabel = format(start)
   const endLabel = format(end)
 

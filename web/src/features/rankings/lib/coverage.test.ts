@@ -49,6 +49,24 @@ describe('ranking data coverage', () => {
     assert.match(result ?? '', /18:00/)
   })
 
+  test('accepts the i18next Chinese language codes used by the UI', () => {
+    assert.doesNotThrow(() =>
+      formatRankingCoverage(
+        [{ ts: '2026-08-24T00:00:00Z' }, { ts: '2026-08-30T00:00:00Z' }],
+        'week',
+        'zhCN'
+      )
+    )
+    assert.match(
+      formatRankingCoverage(
+        [{ ts: '2026-08-24T00:00:00Z' }, { ts: '2026-08-30T00:00:00Z' }],
+        'week',
+        'zhTW'
+      ) ?? '',
+      /2026/
+    )
+  })
+
   test('returns null when history has no valid timestamps', () => {
     assert.equal(formatRankingCoverage([], 'month', 'en-US'), null)
     assert.equal(

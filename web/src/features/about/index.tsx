@@ -29,7 +29,6 @@ import { useTranslation } from 'react-i18next'
 
 import { Footer } from '@/components/layout/components/footer'
 import { PublicLayout } from '@/components/layout/components/public-layout'
-import { PublicProductGuideLinks } from '@/components/public-product-guide-links'
 import { StructuredData } from '@/components/structured-data'
 import { buttonVariants } from '@/components/ui/button'
 import { usePublicModuleLinkPolicy } from '@/hooks/use-public-module-link-policy'
@@ -43,6 +42,7 @@ import { PUBLIC_QUERY_RETRY_OPTIONS } from '@/lib/public-query'
 import { SITE_LANGUAGE } from '@/lib/site-identity'
 import { cn } from '@/lib/utils'
 
+import { isLegacyLakeLMAboutContent } from './about-content'
 import { AboutLoadingState } from './about-loading-state'
 import { getAboutContent } from './api'
 
@@ -186,50 +186,6 @@ function EmptyAboutState() {
           </ol>
         </section>
 
-        <section className='mt-16 grid gap-10 lg:grid-cols-2 lg:gap-20'>
-          <div>
-            <h2 className='text-2xl font-bold tracking-tight'>
-              {t('Why conversation models need a focused evaluation')}
-            </h2>
-            <p className='text-muted-foreground mt-5 text-sm leading-7'>
-              {t(
-                'A model can perform well on general benchmarks and still lose a character voice, repeat phrases, ignore relationship context, or become less coherent over a long session. LakeLM organizes discovery around the questions conversation teams actually need to test, while keeping model pricing and API access close to the evaluation workflow.'
-              )}
-            </p>
-          </div>
-          <div>
-            <h2 className='text-2xl font-bold tracking-tight'>
-              {t('Built for informed model choices')}
-            </h2>
-            <p className='text-muted-foreground mt-5 text-sm leading-7'>
-              {t(
-                'LakeLM does not assume one model is best for every product. Developers should compare candidates with their own prompts, safety rules, target languages, expected conversation lengths, and budget before increasing traffic.'
-              )}
-            </p>
-          </div>
-        </section>
-
-        <section
-          aria-labelledby='product-guides-title'
-          className='mt-20 grid gap-10 lg:grid-cols-[0.76fr_1.24fr] lg:gap-24'
-        >
-          <div>
-            <h2
-              id='product-guides-title'
-              className='max-w-lg text-2xl font-bold tracking-tight text-balance sm:text-3xl'
-            >
-              {t('Choose a model for your product')}
-            </h2>
-            <p className='text-muted-foreground mt-5 max-w-xl text-sm leading-7'>
-              {t(
-                'Use the guide closest to your product to turn broad model discovery into a focused evaluation plan.'
-              )}
-            </p>
-          </div>
-
-          <PublicProductGuideLinks labelledBy='product-guides-title' />
-        </section>
-
         <section className='bg-muted/35 border-border/50 mt-16 flex flex-col items-start justify-between gap-6 rounded-2xl border p-7 sm:flex-row sm:items-center sm:p-9'>
           <div>
             <h2 className='text-xl font-semibold'>
@@ -287,7 +243,8 @@ export function About() {
   })
 
   const rawContent = data?.data?.trim() ?? ''
-  const hasContent = rawContent.length > 0
+  const hasContent =
+    rawContent.length > 0 && !isLegacyLakeLMAboutContent(rawContent)
   const isUrl = hasContent && isHttpUrl(rawContent)
   const contentIsHtml = hasContent && isLikelyHtml(rawContent)
   const structuredLanguage =
@@ -356,7 +313,12 @@ export function About() {
   if (contentIsHtml) {
     return (
       <PublicLayout showMainContainer={false}>
-        <main id='main-content' tabIndex={-1} className='outline-none'>
+        <main
+          id='main-content'
+          tabIndex={-1}
+          className='mx-auto w-full max-w-4xl px-4 pt-28 pb-16 outline-none sm:pt-32 sm:pb-24'
+        >
+          <h1 className='sr-only'>{t(ABOUT_HEADING)}</h1>
           <Suspense
             fallback={
               <AboutLoadingState
@@ -366,37 +328,39 @@ export function About() {
               />
             }
           >
-            <RichContent
-              mode='html'
-              htmlVariant='isolated'
-              content={rawContent}
-              className='prose-neutral dark:prose-invert max-w-none'
-            />
+            <RichContent mode='html' content={rawContent} />
           </Suspense>
         </main>
+        <Footer />
       </PublicLayout>
     )
   }
 
   return (
-    <PublicLayout>
-      <Suspense
-        fallback={
-          <AboutLoadingState
-            heading={t(ABOUT_HEADING)}
-            intro={t(ABOUT_INTRO)}
-            loadingLabel={t('Loading...')}
-          />
-        }
+    <PublicLayout showMainContainer={false}>
+      <main
+        id='main-content'
+        tabIndex={-1}
+        className='mx-auto w-full max-w-4xl px-4 pt-28 pb-16 outline-none sm:pt-32 sm:pb-24'
       >
-        <div className='mx-auto max-w-6xl px-4 py-8'>
+        <h1 className='sr-only'>{t(ABOUT_HEADING)}</h1>
+        <Suspense
+          fallback={
+            <AboutLoadingState
+              heading={t(ABOUT_HEADING)}
+              intro={t(ABOUT_INTRO)}
+              loadingLabel={t('Loading...')}
+            />
+          }
+        >
           <RichContent
             mode='markdown'
             content={rawContent}
             className='prose-neutral dark:prose-invert max-w-none'
           />
-        </div>
-      </Suspense>
+        </Suspense>
+      </main>
+      <Footer />
     </PublicLayout>
   )
 }

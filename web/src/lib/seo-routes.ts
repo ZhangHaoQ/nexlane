@@ -18,7 +18,11 @@ For commercial licensing, please contact support@quantumnous.com
 */
 export type LegalDocumentPath = '/privacy-policy' | '/user-agreement'
 
+export const PROMOTE_RANKINGS_IN_PUBLIC_NAVIGATION = false
+
 const ENGLISH_MARKETING_PATHS = new Set([
+  '/',
+  '/about',
   '/docs',
   '/roleplay-ai-api',
   '/character-chat-api',

@@ -18,13 +18,14 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { Link } from '@tanstack/react-router'
 import { ArrowRight } from 'lucide-react'
-import { useTranslation } from 'react-i18next'
 
 import { AnimateInView } from '@/components/animate-in-view'
 import { buttonVariants } from '@/components/ui/button'
 import type { ModuleLinkPolicy } from '@/lib/nav-modules'
 import { getPublicAppLinkRel } from '@/lib/seo'
 import { cn } from '@/lib/utils'
+
+import { useHomeTranslation } from '../../use-home-translation'
 
 interface CTAProps {
   className?: string
@@ -33,7 +34,7 @@ interface CTAProps {
 }
 
 export function CTA(props: CTAProps) {
-  const { t } = useTranslation()
+  const { t } = useHomeTranslation()
 
   if (props.isAuthenticated) return null
 

@@ -27,6 +27,7 @@ import {
   getModuleLinkPolicy,
   parseHeaderNavModulesFromStatus,
 } from '@/lib/nav-modules'
+import { PROMOTE_RANKINGS_IN_PUBLIC_NAVIGATION } from '@/lib/seo-routes'
 import { SITE_SOCIAL_PROFILE } from '@/lib/site-identity'
 import { cn } from '@/lib/utils'
 
@@ -200,7 +201,7 @@ export function Footer(props: FooterProps) {
       nofollow: !pricingLinkPolicy.indexable,
     })
   }
-  if (rankingsLinkPolicy.available) {
+  if (PROMOTE_RANKINGS_IN_PUBLIC_NAVIGATION && rankingsLinkPolicy.available) {
     brandLinks.push({
       text: 'Rankings',
       href: '/rankings',
@@ -240,10 +241,6 @@ export function Footer(props: FooterProps) {
           {
             text: translate('Models'),
             href: '/pricing',
-          },
-          {
-            text: translate('Rankings'),
-            href: '/rankings',
           },
           {
             text: translate('About'),

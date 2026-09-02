@@ -19,7 +19,9 @@ For commercial licensing, please contact support@quantumnous.com
 import { useTranslation } from 'react-i18next'
 
 import { useStatus } from '@/hooks/use-status'
+import { resolveDocsLink } from '@/lib/constants'
 import { parseHeaderNavModulesFromStatus } from '@/lib/nav-modules'
+import { PROMOTE_RANKINGS_IN_PUBLIC_NAVIGATION } from '@/lib/seo-routes'
 import { useAuthStore } from '@/stores/auth-store'
 
 export type TopNavLink = {
@@ -42,10 +44,9 @@ export function buildTopNavLinks(
 ): TopNavLink[] {
   const { status, isAuthenticated, translate } = options
   const modules = parseHeaderNavModulesFromStatus(status)
-  const docsLink =
-    typeof status?.docs_link === 'string' && status.docs_link.trim()
-      ? status.docs_link
-      : undefined
+  const docsLink = resolveDocsLink(
+    typeof status?.docs_link === 'string' ? status.docs_link : undefined
+  )
   const links: TopNavLink[] = []
 
   if (modules.home !== false) {
@@ -69,7 +70,7 @@ export function buildTopNavLinks(
     })
   }
 
-  if (modules.rankings.enabled) {
+  if (PROMOTE_RANKINGS_IN_PUBLIC_NAVIGATION && modules.rankings.enabled) {
     links.push({
       title: translate('Rankings'),
       href: '/rankings',
@@ -80,7 +81,7 @@ export function buildTopNavLinks(
 
   if (modules.docs !== false) {
     links.push(
-      docsLink
+      docsLink !== '/docs'
         ? {
             title: translate('Docs'),
             href: docsLink,

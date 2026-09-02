@@ -1,8 +1,8 @@
 {
   "page": {
-    "name": "AI Model Rankings",
-    "description": "Explore the most-used AI models and rising providers on LakeLM. Use these live usage trends as one signal when shortlisting models for roleplay, character chat, companion apps, and long-form conversations.",
-    "breadcrumbName": "AI Model Rankings"
+    "name": "LakeLM Model Usage Snapshot",
+    "description": "Review aggregate token usage recorded on LakeLM for the selected period. This platform activity is a discovery signal, not a model quality benchmark.",
+    "breadcrumbName": "Model Usage Snapshot"
   },
   "faq": [
     {

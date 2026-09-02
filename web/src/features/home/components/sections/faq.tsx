@@ -17,11 +17,9 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { ChevronDown } from 'lucide-react'
-import { useTranslation } from 'react-i18next'
 
 import { AnimateInView } from '@/components/animate-in-view'
 import { StructuredData } from '@/components/structured-data'
-import { normalizeInterfaceLanguage, toIntlLocale } from '@/i18n/languages'
 import { localizeStructuredFAQItems } from '@/lib/core-page-structured-data'
 import {
   createHomeStructuredData,
@@ -30,15 +28,17 @@ import {
 } from '@/lib/home-structured-data'
 import { SITE_LANGUAGE } from '@/lib/site-identity'
 
+import {
+  HOME_MARKETING_LANGUAGE,
+  useHomeTranslation,
+} from '../../use-home-translation'
+
 export function FAQ() {
-  const { t, i18n } = useTranslation()
+  const { t } = useHomeTranslation()
   const faqItems = localizeStructuredFAQItems(HOME_FAQ_ITEMS, (value) =>
     t(value)
   )
-  const faqLanguage =
-    toIntlLocale(
-      normalizeInterfaceLanguage(i18n.resolvedLanguage || i18n.language)
-    ) || 'en'
+  const faqLanguage = HOME_MARKETING_LANGUAGE
   const structuredData = createHomeStructuredData(faqItems, faqLanguage, {
     name: `${t('Reliable AI models.')} ${t('Practical API pricing.')}`,
     description: t(HOME_STRUCTURED_CONTENT.page.description),

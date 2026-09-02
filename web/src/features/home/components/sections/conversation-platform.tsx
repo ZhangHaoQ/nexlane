@@ -18,10 +18,11 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { Link } from '@tanstack/react-router'
 import { BookOpenText, FileText, Gauge, Waypoints } from 'lucide-react'
-import { useTranslation } from 'react-i18next'
 
 import { AnimateInView } from '@/components/animate-in-view'
 import { HOME_USE_CASE_ITEMS } from '@/lib/home-structured-data'
+
+import { useHomeTranslation } from '../../use-home-translation'
 
 const USE_CASE_ICONS = {
   everyday: FileText,
@@ -30,7 +31,7 @@ const USE_CASE_ICONS = {
 } as const
 
 export function ConversationPlatform() {
-  const { t } = useTranslation()
+  const { t } = useHomeTranslation()
 
   return (
     <section className='border-border/40 relative z-10 border-y px-6 py-24 md:py-32'>

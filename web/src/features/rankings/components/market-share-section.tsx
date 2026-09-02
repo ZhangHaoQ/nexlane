@@ -29,7 +29,7 @@ import { StackedHistoryChart } from './stacked-history-chart'
 
 const PERIOD_DESCRIPTIONS: Record<RankingPeriod, string> = {
   today: 'Token share by model author across the last 24 hours',
-  week: 'Token share by model author across the past few weeks',
+  week: 'Daily token share by model author during the selected week',
   month: 'Token share by model author across the past month',
   year: 'Token share by model author across the past year',
 }

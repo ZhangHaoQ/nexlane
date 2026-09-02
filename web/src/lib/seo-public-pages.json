@@ -7,9 +7,9 @@
     "sitemap": { "changeFrequency": "weekly", "priority": "1.0", "order": 1 }
   },
   "/about": {
-    "title": "About Our Conversation Model API",
-    "description": "Learn how LakeLM helps developers choose and access AI models for roleplay, character chat, companion apps, and long conversations.",
-    "keywords": "about LakeLM, conversation model API, roleplay model provider, character AI API, companion app API",
+    "title": "About LakeLM AI Model API",
+    "description": "Learn how LakeLM helps developers compare model pricing, access available AI models, manage usage, and choose the right model for different workloads.",
+    "keywords": "about LakeLM, AI model API, multi-model API platform, transparent token pricing, API usage management",
     "indexable": true,
     "sitemap": { "changeFrequency": "monthly", "priority": "0.7", "order": 10 }
   },
@@ -56,17 +56,17 @@
     "sitemap": { "changeFrequency": "monthly", "priority": "0.9", "order": 8 }
   },
   "/pricing": {
-    "title": "AI Model Pricing for Roleplay & Character Chat",
-    "description": "Compare AI model input and output token pricing, context length, providers, and capabilities for roleplay, character chat, and companion apps.",
-    "keywords": "AI model pricing, LLM API pricing, roleplay model pricing, character chat API cost, input token price, output token price, context length comparison",
+    "title": "AI Model API Pricing & Token Cost",
+    "description": "Compare AI model input and output token pricing, context length, providers, endpoints, and capabilities before choosing a model for your workload.",
+    "keywords": "AI model pricing, LLM API pricing, affordable AI API, input token price, output token price, context length comparison, API cost control",
     "indexable": true,
     "sitemap": { "changeFrequency": "daily", "priority": "0.9", "order": 2 }
   },
   "/rankings": {
-    "title": "AI Model Rankings for Roleplay & Long-Form Chat",
-    "description": "Explore AI model rankings and usage trends to find models suited to roleplay, character dialogue, companion apps, and long-form chat.",
-    "keywords": "AI model rankings, best roleplay model, character chat models, companion AI models, LLM usage rankings, long-form chat model",
-    "indexable": true,
+    "title": "LakeLM Model Usage Snapshot",
+    "description": "Review aggregate token usage recorded on LakeLM for the selected period. This platform activity is a discovery signal, not a model quality benchmark.",
+    "keywords": "LakeLM model usage, AI model activity, token usage snapshot, model discovery signal",
+    "indexable": false,
     "sitemap": { "changeFrequency": "daily", "priority": "0.8", "order": 9 }
   },
   "/privacy-policy": {

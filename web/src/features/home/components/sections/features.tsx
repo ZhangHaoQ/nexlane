@@ -26,16 +26,17 @@ import {
   Users,
   HeartHandshake,
 } from 'lucide-react'
-import { useTranslation } from 'react-i18next'
 
 import { AnimateInView } from '@/components/animate-in-view'
+
+import { useHomeTranslation } from '../../use-home-translation'
 
 interface FeaturesProps {
   className?: string
 }
 
 export function Features(_props: FeaturesProps) {
-  const { t } = useTranslation()
+  const { t } = useHomeTranslation()
 
   const features = [
     {

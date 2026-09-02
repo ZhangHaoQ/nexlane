@@ -67,7 +67,6 @@ describe('resolveSeoMetadata', () => {
       '/character-chat-api',
       '/ai-companion-api',
       '/pricing',
-      '/rankings',
     ]
     const metadata = paths.map((path) => resolveSeoMetadata(path))
 
@@ -93,10 +92,7 @@ describe('resolveSeoMetadata', () => {
   test('returns indexable metadata for the public pricing page', () => {
     const metadata = resolveSeoMetadata('/pricing/')
 
-    assert.equal(
-      metadata.title,
-      'AI Model Pricing for Roleplay & Character Chat | LakeLM'
-    )
+    assert.equal(metadata.title, 'AI Model API Pricing & Token Cost | LakeLM')
     assert.equal(metadata.canonical, 'https://lakelm.com/pricing')
     assert.equal(metadata.socialAccount, '@lakelm_api')
     assert.match(metadata.keywords, /input token price/)
@@ -230,6 +226,8 @@ describe('resolveSeoMetadata', () => {
     assert.notEqual(roleplay.description, characterChat.description)
     assert.equal(companion.indexable, true)
     assert.equal(roleplay.locale, 'en_US')
+    assert.equal(isEnglishMarketingPath('/'), true)
+    assert.equal(isEnglishMarketingPath('/about'), true)
     assert.equal(isEnglishMarketingPath('/character-chat-api/'), true)
     assert.equal(isEnglishMarketingPath('/pricing'), false)
   })
@@ -251,7 +249,7 @@ describe('resolveSeoMetadata', () => {
     const customDocs = resolveSeoMetadata('/docs', 'Example API')
     const customHome = resolveSeoMetadata('/', 'Example API')
 
-    assert.equal(about.title, 'About Our Conversation Model API | LakeLM')
+    assert.equal(about.title, 'About LakeLM AI Model API | LakeLM')
     assert.equal(docs.title, 'API Quickstart for Chat Completions | LakeLM')
     assert.equal(
       customDocs.title,
@@ -262,6 +260,21 @@ describe('resolveSeoMetadata', () => {
       'Affordable AI Model API with Transparent Pricing | Example API'
     )
     assert.doesNotMatch(customDocs.title, /LakeLM/)
+  })
+
+  test('avoids duplicated API wording when the configured brand already ends in API', () => {
+    const metadata = resolveSeoMetadata('/roleplay-ai-api', 'Example API')
+
+    assert.match(metadata.description, /Build with the Example API\./)
+    assert.doesNotMatch(metadata.description, /API API/)
+  })
+
+  test('keeps the rankings preview out of search results', () => {
+    const metadata = resolveSeoMetadata('/rankings')
+
+    assert.equal(metadata.indexable, false)
+    assert.equal(metadata.robots, 'noindex, nofollow')
+    assert.equal(metadata.canonical, 'https://lakelm.com/rankings')
   })
 
   test('separates authenticated and unknown noindex metadata', () => {

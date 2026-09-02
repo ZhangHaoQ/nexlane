@@ -1,7 +1,7 @@
 {
   "page": {
     "name": "AI Model Pricing",
-    "description": "Compare input and output token pricing, providers, endpoints, and capabilities for roleplay, character chat, AI companion, and general language-model workloads.",
+    "description": "Review current input and output pricing, providers, endpoints, context, and capabilities for your workload.",
     "breadcrumbName": "AI Model Pricing"
   },
   "modelDetail": {

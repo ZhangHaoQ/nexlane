@@ -32,7 +32,6 @@ import { PublicLayout } from '@/components/layout/components/public-layout'
 import { StructuredData } from '@/components/structured-data'
 import { buttonVariants } from '@/components/ui/button'
 import { usePublicModuleLinkPolicy } from '@/hooks/use-public-module-link-policy'
-import { normalizeInterfaceLanguage, toIntlLocale } from '@/i18n/languages'
 import {
   ABOUT_STRUCTURED_CONTENT,
   createAboutStructuredData,
@@ -42,7 +41,7 @@ import { PUBLIC_QUERY_RETRY_OPTIONS } from '@/lib/public-query'
 import { SITE_LANGUAGE } from '@/lib/site-identity'
 import { cn } from '@/lib/utils'
 
-import { isLegacyLakeLMAboutContent } from './about-content'
+import { hasContentHeading, isLegacyLakeLMAboutContent } from './about-content'
 import { AboutLoadingState } from './about-loading-state'
 import { getAboutContent } from './api'
 
@@ -53,31 +52,33 @@ const RichContent = lazy(() =>
 )
 
 const ABOUT_HEADING = 'About LakeLM'
+const ABOUT_MARKETING_LANGUAGE = 'en'
 const ABOUT_INTRO =
-  'LakeLM helps developers choose and access AI models for roleplay, character chat, companion apps, and long-form conversations. The goal is simple: make conversation quality, model cost, and API operations easier to evaluate in one place.'
+  'LakeLM is an AI model API and comparison platform for developers and product teams. It combines model discovery, transparent token pricing, API access, usage records, and account controls in one workflow.'
 
 function EmptyAboutState() {
-  const { t } = useTranslation()
+  const { i18n } = useTranslation()
+  const t = i18n.getFixedT(ABOUT_MARKETING_LANGUAGE)
   const pricingLinkPolicy = usePublicModuleLinkPolicy('pricing')
   const capabilities = [
     {
-      title: t('Choose models for conversation quality'),
+      title: t('Broad model access'),
       description: t(
-        'Compare models for persona consistency, dialogue style, long-form context, provider, and token price.'
+        'Compare models from multiple providers without maintaining a separate account, key, and billing workflow for each one.'
       ),
       icon: MessagesSquare,
     },
     {
-      title: t('Control inference cost'),
+      title: t('Fit by workload'),
       description: t(
-        'Review available input, output, cache, and other billing components before moving traffic.'
+        'Filter by provider, endpoint, tags, context, and billing mode, then validate the shortlist with representative requests.'
       ),
       icon: CircleDollarSign,
     },
     {
-      title: t('Keep integration changes small'),
+      title: t('Cost controls'),
       description: t(
-        'Use familiar API routes and model identifiers to test alternatives without rebuilding the product around each provider.'
+        'Match model cost to the value and complexity of each task.'
       ),
       icon: Route,
     },
@@ -150,7 +151,7 @@ function EmptyAboutState() {
             </h2>
             <p className='text-muted-foreground mt-5 max-w-xl text-sm leading-7'>
               {t(
-                'LakeLM is for developers and small teams building roleplay, character chat, AI companion, and other long-form conversational products. The workflow connects model discovery with the operating evidence needed to make a decision.'
+                'Use the same developer workflow for general chat, content, support, long-form conversation, and specialized character experiences.'
               )}
             </p>
             <Link
@@ -229,13 +230,14 @@ function EmptyAboutState() {
           )}
         </section>
       </main>
-      <Footer />
+      <Footer translationLanguage={ABOUT_MARKETING_LANGUAGE} />
     </>
   )
 }
 
 export function About() {
-  const { t, i18n } = useTranslation()
+  const { i18n } = useTranslation()
+  const t = i18n.getFixedT(ABOUT_MARKETING_LANGUAGE)
   const { data, isLoading } = useQuery({
     queryKey: ['about-content'],
     queryFn: getAboutContent,
@@ -247,10 +249,11 @@ export function About() {
     rawContent.length > 0 && !isLegacyLakeLMAboutContent(rawContent)
   const isUrl = hasContent && isHttpUrl(rawContent)
   const contentIsHtml = hasContent && isLikelyHtml(rawContent)
-  const structuredLanguage =
-    toIntlLocale(
-      normalizeInterfaceLanguage(i18n.resolvedLanguage || i18n.language)
-    ) || SITE_LANGUAGE
+  const customContentHasHeading = hasContentHeading(
+    rawContent,
+    contentIsHtml ? 'html' : 'markdown'
+  )
+  const structuredLanguage = SITE_LANGUAGE
   const structuredData = createAboutStructuredData(
     {
       name: t(ABOUT_STRUCTURED_CONTENT.page.name),
@@ -269,7 +272,12 @@ export function About() {
           data={structuredData}
           preserveExisting={preserveServerStructuredData}
         />
-        <PublicLayout>
+        <PublicLayout
+          headerProps={{
+            showLanguageSwitcher: false,
+            translationLanguage: ABOUT_MARKETING_LANGUAGE,
+          }}
+        >
           <AboutLoadingState
             heading={t(ABOUT_HEADING)}
             intro={t(ABOUT_INTRO)}
@@ -288,7 +296,13 @@ export function About() {
           data={structuredData}
           preserveExisting={preserveServerStructuredData}
         />
-        <PublicLayout showMainContainer={false}>
+        <PublicLayout
+          showMainContainer={false}
+          headerProps={{
+            showLanguageSwitcher: false,
+            translationLanguage: ABOUT_MARKETING_LANGUAGE,
+          }}
+        >
           <EmptyAboutState />
         </PublicLayout>
       </>
@@ -318,7 +332,9 @@ export function About() {
           tabIndex={-1}
           className='mx-auto w-full max-w-4xl px-4 pt-28 pb-16 outline-none sm:pt-32 sm:pb-24'
         >
-          <h1 className='sr-only'>{t(ABOUT_HEADING)}</h1>
+          {!customContentHasHeading ? (
+            <h1 className='sr-only'>{t(ABOUT_HEADING)}</h1>
+          ) : null}
           <Suspense
             fallback={
               <AboutLoadingState
@@ -328,7 +344,12 @@ export function About() {
               />
             }
           >
-            <RichContent mode='html' content={rawContent} />
+            <RichContent
+              mode='html'
+              htmlVariant='isolated'
+              content={rawContent}
+              isolatedClassName='prose prose-neutral dark:prose-invert max-w-none'
+            />
           </Suspense>
         </main>
         <Footer />
@@ -343,7 +364,9 @@ export function About() {
         tabIndex={-1}
         className='mx-auto w-full max-w-4xl px-4 pt-28 pb-16 outline-none sm:pt-32 sm:pb-24'
       >
-        <h1 className='sr-only'>{t(ABOUT_HEADING)}</h1>
+        {!customContentHasHeading ? (
+          <h1 className='sr-only'>{t(ABOUT_HEADING)}</h1>
+        ) : null}
         <Suspense
           fallback={
             <AboutLoadingState

@@ -18,14 +18,15 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { Link } from '@tanstack/react-router'
 import { ArrowRight, BookOpen } from 'lucide-react'
-import { useTranslation } from 'react-i18next'
 
 import { buttonVariants } from '@/components/ui/button'
 import { useStatus } from '@/hooks/use-status'
+import { resolveDocsLink } from '@/lib/constants'
 import type { ModuleLinkPolicy } from '@/lib/nav-modules'
 import { getPublicAppLinkRel } from '@/lib/seo'
 import { cn } from '@/lib/utils'
 
+import { useHomeTranslation } from '../../use-home-translation'
 import { HeroTerminalDemo } from '../hero-terminal-demo'
 
 interface HeroProps {
@@ -122,9 +123,9 @@ function CherryStudioMark() {
 }
 
 export function Hero(props: HeroProps) {
-  const { t } = useTranslation()
+  const { t } = useHomeTranslation()
   const { status } = useStatus()
-  const docsUrl = (status?.docs_link as string | undefined) || '/docs'
+  const docsUrl = resolveDocsLink(status?.docs_link as string | undefined)
 
   const renderDocsButton = () => {
     const isExternal = docsUrl.startsWith('http')

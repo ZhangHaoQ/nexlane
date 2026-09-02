@@ -31,7 +31,6 @@ import {
 const INDEXABLE_PUBLIC_PATHS = [
   '/',
   '/pricing',
-  '/rankings',
   '/about',
   '/docs',
   '/roleplay-ai-api',

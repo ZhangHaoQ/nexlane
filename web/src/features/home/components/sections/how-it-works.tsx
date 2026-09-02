@@ -18,12 +18,13 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { Link } from '@tanstack/react-router'
 import { ArrowRight, Settings, Zap, BarChart3 } from 'lucide-react'
-import { useTranslation } from 'react-i18next'
 
 import { AnimateInView } from '@/components/animate-in-view'
 import { HOME_WORKFLOW_ITEMS } from '@/lib/home-structured-data'
 import type { ModuleLinkPolicy } from '@/lib/nav-modules'
 import { getPublicAppLinkRel } from '@/lib/seo'
+
+import { useHomeTranslation } from '../../use-home-translation'
 
 const WORKFLOW_ICONS = {
   compare: Settings,
@@ -32,7 +33,7 @@ const WORKFLOW_ICONS = {
 } as const
 
 export function HowItWorks(props: { pricingLinkPolicy: ModuleLinkPolicy }) {
-  const { t } = useTranslation()
+  const { t } = useHomeTranslation()
 
   const steps = HOME_WORKFLOW_ITEMS.map((item, index) => {
     const Icon = WORKFLOW_ICONS[item.id]

@@ -28,12 +28,23 @@ export const ORGANIZATION_LOGO = SITE_ORGANIZATION_LOGO_PATH
 
 // Migrate browser caches created before the LakeLM branding layer was added.
 export const LEGACY_DEFAULT_SYSTEM_NAME = 'New API'
+export const LEGACY_LAKELM_SYSTEM_NAME = 'LakeLM API'
 export const LEGACY_DEFAULT_LOGO = '/logo.png'
 export const PREVIOUS_DEFAULT_LOGO = '/lakelm-logo.png'
+export const LEGACY_LAKELM_LOGO =
+  'https://pbs.twimg.com/media/HPBd3H0bUAA_upA?format=jpg&name=900x900'
+export const LEGACY_DEFAULT_DOCS_LINK = 'https://docs.newapi.pro'
+export const DEFAULT_DOCS_LINK = '/docs'
 
 export function resolveSystemName(value?: string): string {
   const name = value?.trim()
-  if (!name || name === LEGACY_DEFAULT_SYSTEM_NAME) return DEFAULT_SYSTEM_NAME
+  if (
+    !name ||
+    name === LEGACY_DEFAULT_SYSTEM_NAME ||
+    name === LEGACY_LAKELM_SYSTEM_NAME
+  ) {
+    return DEFAULT_SYSTEM_NAME
+  }
   return name
 }
 
@@ -43,11 +54,20 @@ export function resolveLogo(value?: string): string {
     !logo ||
     logo === LEGACY_DEFAULT_LOGO ||
     logo === PREVIOUS_DEFAULT_LOGO ||
-    logo === ORGANIZATION_LOGO
+    logo === ORGANIZATION_LOGO ||
+    logo === LEGACY_LAKELM_LOGO
   ) {
     return DEFAULT_LOGO
   }
   return logo
+}
+
+export function resolveDocsLink(value?: string): string {
+  const docsLink = value?.trim()
+  if (!docsLink || docsLink === LEGACY_DEFAULT_DOCS_LINK) {
+    return DEFAULT_DOCS_LINK
+  }
+  return docsLink
 }
 
 // LocalStorage Keys

@@ -92,7 +92,7 @@ export function Rankings(props: { pricingAccess: ModuleAccess }) {
     faqLanguage,
     snapshot?.models.map((model) => model.model_name) ?? [],
     period,
-    `${t('AI Model Rankings')} · ${t(PERIOD_LABEL_KEYS[period])}`,
+    `${t('LakeLM Model Usage Snapshot')} · ${t(PERIOD_LABEL_KEYS[period])}`,
     pricingLinkPolicy.indexable,
     {
       name: t(RANKINGS_STRUCTURED_CONTENT.page.name),

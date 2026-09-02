@@ -30,6 +30,7 @@ import { StructuredData } from '@/components/structured-data'
 import { buttonVariants } from '@/components/ui/button'
 import { usePublicModuleLinkPolicy } from '@/hooks/use-public-module-link-policy'
 import { getPublicAppLinkRel } from '@/lib/seo'
+import { PROMOTE_RANKINGS_IN_PUBLIC_NAVIGATION } from '@/lib/seo-routes'
 import {
   createSolutionStructuredData,
   SOLUTION_STRUCTURED_CONTENT,
@@ -534,7 +535,8 @@ export function SolutionPage(props: { config: SolutionPageConfig }) {
                   View model pricing
                 </Link>
               ) : null}
-              {rankingsLinkPolicy.available ? (
+              {PROMOTE_RANKINGS_IN_PUBLIC_NAVIGATION &&
+              rankingsLinkPolicy.available ? (
                 <Link
                   to='/rankings'
                   rel={getPublicAppLinkRel(
@@ -553,7 +555,9 @@ export function SolutionPage(props: { config: SolutionPageConfig }) {
                   Explore model rankings
                 </Link>
               ) : null}
-              {!pricingLinkPolicy.available && !rankingsLinkPolicy.available ? (
+              {!pricingLinkPolicy.available &&
+              (!PROMOTE_RANKINGS_IN_PUBLIC_NAVIGATION ||
+                !rankingsLinkPolicy.available) ? (
                 <Link
                   to='/docs'
                   className={cn(buttonVariants(), 'h-11 px-5 text-sm')}

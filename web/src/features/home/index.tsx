@@ -17,7 +17,6 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { lazy, Suspense, useCallback, useEffect, useRef } from 'react'
-import { useTranslation } from 'react-i18next'
 
 import { Footer } from '@/components/layout/components/footer'
 import { PublicLayout } from '@/components/layout/components/public-layout'
@@ -37,6 +36,10 @@ import {
 } from './components'
 import { HomeLoadingState } from './components/home-loading-state'
 import { useHomePageContent } from './hooks'
+import {
+  HOME_MARKETING_LANGUAGE,
+  useHomeTranslation,
+} from './use-home-translation'
 
 const RichContent = lazy(() =>
   import('@/components/rich-content').then((module) => ({
@@ -45,7 +48,7 @@ const RichContent = lazy(() =>
 )
 
 export function Home() {
-  const { i18n, t } = useTranslation()
+  const { i18n, t } = useHomeTranslation()
   const iframeRef = useRef<HTMLIFrameElement>(null)
   const { resolvedTheme } = useTheme()
   const { auth } = useAuthStore()
@@ -81,7 +84,13 @@ export function Home() {
 
   if (!isLoaded) {
     return (
-      <PublicLayout showMainContainer={false}>
+      <PublicLayout
+        showMainContainer={false}
+        headerProps={{
+          showLanguageSwitcher: false,
+          translationLanguage: HOME_MARKETING_LANGUAGE,
+        }}
+      >
         <HomeLoadingState
           heading={`${t('Reliable AI models.')} ${t('Practical API pricing.')}`}
           intro={t(
@@ -172,7 +181,13 @@ export function Home() {
   }
 
   return (
-    <PublicLayout showMainContainer={false}>
+    <PublicLayout
+      showMainContainer={false}
+      headerProps={{
+        showLanguageSwitcher: false,
+        translationLanguage: HOME_MARKETING_LANGUAGE,
+      }}
+    >
       <main id='main-content' tabIndex={-1} className='outline-none'>
         <Hero
           isAuthenticated={isAuthenticated}
@@ -188,7 +203,7 @@ export function Home() {
           pricingLinkPolicy={pricingLinkPolicy}
         />
       </main>
-      <Footer />
+      <Footer translationLanguage={HOME_MARKETING_LANGUAGE} />
     </PublicLayout>
   )
 }

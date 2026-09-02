@@ -27,6 +27,7 @@ interface RichContentProps {
   breaks?: boolean
   className?: string
   htmlVariant?: HtmlContentVariant
+  isolatedClassName?: string
 }
 
 export function RichContent(props: RichContentProps) {
@@ -35,6 +36,7 @@ export function RichContent(props: RichContentProps) {
       <HtmlContent
         content={props.content}
         className={props.className}
+        isolatedClassName={props.isolatedClassName}
         variant={props.htmlVariant}
       />
     )

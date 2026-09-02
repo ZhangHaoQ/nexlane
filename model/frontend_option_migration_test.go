@@ -95,6 +95,32 @@ func TestMigrateRetiredFrontendOptionsPreservesCustomDocsLink(t *testing.T) {
 	assert.Equal(t, customDocsLink, requireOptionValue(t, db, "general_setting.docs_link"))
 }
 
+func TestMigrateRetiredFrontendOptionsReplacesLegacyLakeLMBranding(t *testing.T) {
+	db := useFrontendOptionMigrationDB(t)
+	options := []Option{
+		{Key: "SystemName", Value: " LakeLM API "},
+		{Key: "Logo", Value: legacyLakeLMLogoURL},
+	}
+	require.NoError(t, db.Create(&options).Error)
+
+	require.NoError(t, MigrateRetiredFrontendOptions())
+	assert.Equal(t, lakeLMDefaultSystemName, requireOptionValue(t, db, "SystemName"))
+	assert.Equal(t, lakeLMDefaultLogo, requireOptionValue(t, db, "Logo"))
+}
+
+func TestMigrateRetiredFrontendOptionsPreservesCustomBranding(t *testing.T) {
+	db := useFrontendOptionMigrationDB(t)
+	options := []Option{
+		{Key: "SystemName", Value: "Example API"},
+		{Key: "Logo", Value: "https://cdn.example.com/logo.svg"},
+	}
+	require.NoError(t, db.Create(&options).Error)
+
+	require.NoError(t, MigrateRetiredFrontendOptions())
+	assert.Equal(t, options[0].Value, requireOptionValue(t, db, "SystemName"))
+	assert.Equal(t, options[1].Value, requireOptionValue(t, db, "Logo"))
+}
+
 func TestLegacyConsoleListMigrationCapsAPIInfoAndFAQ(t *testing.T) {
 	apiInfo := make([]map[string]any, 51)
 	faq := make([]map[string]any, 51)

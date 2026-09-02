@@ -13,8 +13,12 @@ import (
 const retiredThemeOptionKey = "theme.frontend"
 
 const (
-	legacyDefaultDocsLink = "https://docs.newapi.pro"
-	lakeLMDefaultDocsLink = "/docs"
+	legacyDefaultDocsLink   = "https://docs.newapi.pro"
+	lakeLMDefaultDocsLink   = "/docs"
+	legacyLakeLMSystemName  = "LakeLM API"
+	lakeLMDefaultSystemName = "LakeLM"
+	legacyLakeLMLogoURL     = "https://pbs.twimg.com/media/HPBd3H0bUAA_upA?format=jpg&name=900x900"
+	lakeLMDefaultLogo       = "/lakelm-interface-logo.png"
 )
 
 type legacyOptionTransform func(string) (string, error)
@@ -33,6 +37,9 @@ func MigrateRetiredFrontendOptions() error {
 	}
 	if err := normalizeLegacyDocsLink(); err != nil {
 		migrationErrors = append(migrationErrors, fmt.Errorf("normalize documentation link: %w", err))
+	}
+	if err := normalizeLegacyLakeLMBranding(); err != nil {
+		migrationErrors = append(migrationErrors, fmt.Errorf("normalize LakeLM branding: %w", err))
 	}
 
 	migrations := []struct {
@@ -53,6 +60,36 @@ func MigrateRetiredFrontendOptions() error {
 		migrationErrors = append(migrationErrors, err)
 	}
 	return errors.Join(migrationErrors...)
+}
+
+func normalizeLegacyLakeLMBranding() error {
+	return DB.Transaction(func(tx *gorm.DB) error {
+		legacyValues := map[string]struct {
+			legacy string
+			target string
+		}{
+			"SystemName": {legacy: legacyLakeLMSystemName, target: lakeLMDefaultSystemName},
+			"Logo":       {legacy: legacyLakeLMLogoURL, target: lakeLMDefaultLogo},
+		}
+
+		for key, values := range legacyValues {
+			var option Option
+			err := tx.Where(&Option{Key: key}).First(&option).Error
+			if errors.Is(err, gorm.ErrRecordNotFound) {
+				continue
+			}
+			if err != nil {
+				return err
+			}
+			if strings.TrimSpace(option.Value) != values.legacy {
+				continue
+			}
+			if err := tx.Model(&option).Update("value", values.target).Error; err != nil {
+				return err
+			}
+		}
+		return nil
+	})
 }
 
 func normalizeLegacyDocsLink() error {

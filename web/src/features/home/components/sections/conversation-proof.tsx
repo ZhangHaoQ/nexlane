@@ -18,13 +18,14 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { Link } from '@tanstack/react-router'
 import { ArrowRight, Check, CircleDollarSign, Scale } from 'lucide-react'
-import { useTranslation } from 'react-i18next'
 
 import { AnimateInView } from '@/components/animate-in-view'
 import { getPublicAppLinkRel } from '@/lib/seo'
 
+import { useHomeTranslation } from '../../use-home-translation'
+
 export function ConversationProof() {
-  const { t } = useTranslation()
+  const { t } = useHomeTranslation()
   const costSignals = [
     t('Input and output rates shown separately'),
     t('Billing groups reflected in price comparisons'),

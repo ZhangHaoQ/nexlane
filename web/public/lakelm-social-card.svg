@@ -48,35 +48,26 @@
       font-size="56"
       font-weight="700"
       letter-spacing="-2"
-    >Models selected for</text>
+    >Reliable AI models.</text>
     <text
       x="88"
-      y="300"
+      y="310"
       fill="#f7f8fa"
       font-family="Arial, Helvetica, sans-serif"
       font-size="56"
       font-weight="700"
       letter-spacing="-2"
-    >character, chemistry,</text>
-    <text
-      x="88"
-      y="368"
-      fill="#f7f8fa"
-      font-family="Arial, Helvetica, sans-serif"
-      font-size="56"
-      font-weight="700"
-      letter-spacing="-2"
-    >and continuity.</text>
+    >Practical API pricing.</text>
 
     <text
       x="90"
-      y="493"
+      y="440"
       fill="#a7afb9"
       font-family="Arial, Helvetica, sans-serif"
       font-size="23"
       font-weight="400"
       letter-spacing="-0.15"
-    >Reliable AI model access with transparent token pricing.</text>
+    >Compare current rates, choose by workload, and keep usage under control.</text>
 
     <line x1="88" y1="550" x2="1112" y2="550" stroke="#ffffff" stroke-opacity="0.12" />
     <text
@@ -96,6 +87,6 @@
       font-family="Arial, Helvetica, sans-serif"
       font-size="18"
       font-weight="400"
-    >Compare models and token pricing</text>
+    >One API for different workloads</text>
   </g>
 </svg>

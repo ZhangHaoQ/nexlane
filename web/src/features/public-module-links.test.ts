@@ -67,13 +67,14 @@ test('marks account and console destinations from public marketing pages', () =>
   }
 })
 
-test('guards rankings links and preserves a docs fallback on solution pages', () => {
+test('keeps rankings promotion disabled and preserves a docs fallback on solution pages', () => {
+  assert.match(solutionsSource, /PROMOTE_RANKINGS_IN_PUBLIC_NAVIGATION/)
   assert.match(solutionsSource, /usePublicModuleLinkPolicy\('rankings'\)/)
   assert.match(solutionsSource, /rankingsLinkPolicy\.available/)
   assert.match(solutionsSource, /rankingsLinkPolicy\.indexable/)
   assert.match(
     solutionsSource,
-    /!pricingLinkPolicy\.available &&\s*!rankingsLinkPolicy\.available/
+    /!PROMOTE_RANKINGS_IN_PUBLIC_NAVIGATION \|\|\s*!rankingsLinkPolicy\.available/
   )
   assert.match(solutionsSource, /Open API quickstart/)
 })

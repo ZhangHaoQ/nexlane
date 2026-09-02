@@ -146,9 +146,9 @@ func TestSEOMetadataForPublicPages(t *testing.T) {
 		canonical     string
 	}{
 		{name: "home", path: "/", titleContains: "Affordable AI Model API", keyword: "transparent token pricing", canonical: "https://lakelm.com/"},
-		{name: "pricing", path: "/pricing/", titleContains: "AI Model Pricing", keyword: "input token price", canonical: "https://lakelm.com/pricing"},
-		{name: "rankings", path: "/rankings", titleContains: "AI Model Rankings", keyword: "LLM usage rankings", canonical: "https://lakelm.com/rankings"},
-		{name: "about", path: "/about", titleContains: "About Our Conversation Model API", keyword: "conversation model API", canonical: "https://lakelm.com/about"},
+		{name: "pricing", path: "/pricing/", titleContains: "AI Model API Pricing", keyword: "input token price", canonical: "https://lakelm.com/pricing"},
+		{name: "rankings", path: "/rankings", titleContains: "LakeLM Model Usage Snapshot", keyword: "LakeLM model usage", canonical: "https://lakelm.com/rankings"},
+		{name: "about", path: "/about", titleContains: "About LakeLM AI Model API", keyword: "about LakeLM", canonical: "https://lakelm.com/about"},
 		{name: "API quickstart", path: "/docs", titleContains: "API Quickstart", keyword: "Chat Completions API", canonical: "https://lakelm.com/docs"},
 		{name: "OpenAI-compatible API", path: "/openai-compatible-api", titleContains: "OpenAI-Compatible API", keyword: "OpenAI compatible LLM API", canonical: "https://lakelm.com/openai-compatible-api"},
 		{name: "LLM cost calculator", path: "/llm-cost-calculator", titleContains: "LLM API Cost Calculator", keyword: "AI token cost calculator", canonical: "https://lakelm.com/llm-cost-calculator"},
@@ -165,11 +165,15 @@ func TestSEOMetadataForPublicPages(t *testing.T) {
 			assert.NotEmpty(t, metadata.description)
 			assert.Contains(t, metadata.keywords, test.keyword)
 			assert.Equal(t, test.canonical, metadata.canonical)
-			assert.Contains(t, metadata.robots, "index")
+			if test.path == "/rankings" {
+				assert.Equal(t, "noindex, nofollow", metadata.robots)
+			} else {
+				assert.Contains(t, metadata.robots, "index")
+			}
 		})
 	}
 
-	assert.Equal(t, "About Our Conversation Model API | LakeLM", seoMetadataForPath("/about").title)
+	assert.Equal(t, "About LakeLM AI Model API | LakeLM", seoMetadataForPath("/about").title)
 	assert.Equal(t, "API Quickstart for Chat Completions | LakeLM", seoMetadataForPath("/docs").title)
 }
 
@@ -301,7 +305,7 @@ func TestSEOMetadataRespectsPublicModuleAccess(t *testing.T) {
 		return middleware.HeaderNavModuleAccess{}
 	}
 
-	for _, path := range []string{"/pricing", "/pricing/example-model", "/rankings"} {
+	for _, path := range []string{"/pricing", "/pricing/example-model"} {
 		metadata := applySEOModuleAccess(
 			path,
 			seoMetadataForPathWithModelLookup(path, findModel),
@@ -312,6 +316,15 @@ func TestSEOMetadataRespectsPublicModuleAccess(t *testing.T) {
 		assert.NotEmpty(t, metadata.structuredData, path)
 		assert.Equal(t, http.StatusOK, frontendDocumentStatus(path, metadata), path)
 	}
+	rankings := applySEOModuleAccess(
+		"/rankings",
+		seoMetadataForPathWithModelLookup("/rankings", findModel),
+		publicAccess,
+	)
+	assert.Equal(t, "noindex, nofollow", rankings.robots)
+	assert.Equal(t, "https://lakelm.com/rankings", rankings.canonical)
+	assert.NotEmpty(t, rankings.structuredData)
+	assert.Equal(t, http.StatusOK, frontendDocumentStatus("/rankings", rankings))
 
 	for _, path := range []string{"/pricing", "/pricing/example-model", "/rankings"} {
 		metadata := applySEOModuleAccess(
@@ -695,7 +708,7 @@ func TestFrontendDocumentHandlerReturnsActualHTTPStatus(t *testing.T) {
 		bodyText   string
 		robots     string
 	}{
-		{path: "/about", statusCode: http.StatusOK, bodyText: "About Our Conversation Model API", robots: "index, follow"},
+		{path: "/about", statusCode: http.StatusOK, bodyText: "About LakeLM AI Model API", robots: "index, follow"},
 		{path: "/dashboard/overview", statusCode: http.StatusOK, bodyText: "Developer Dashboard", robots: "noindex, nofollow"},
 		{path: "/console/token", statusCode: http.StatusOK, bodyText: "Developer Console", robots: "noindex, nofollow"},
 		{path: "/pricing/missing-model", statusCode: http.StatusNotFound, bodyText: "Model Not Found", robots: "noindex, nofollow"},
@@ -822,7 +835,7 @@ func TestStructuredDataIsInjectedForCorePublicPages(t *testing.T) {
 	}{
 		{path: "/about", pageType: "AboutPage", name: "About LakeLM"},
 		{path: "/pricing", pageType: "CollectionPage", name: "AI model pricing"},
-		{path: "/rankings", pageType: "CollectionPage", name: "AI model rankings"},
+		{path: "/rankings", pageType: "CollectionPage", name: "LakeLM Model Usage Snapshot"},
 	}
 
 	for _, test := range tests {

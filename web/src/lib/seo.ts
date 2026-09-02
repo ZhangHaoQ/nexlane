@@ -137,6 +137,14 @@ function withBrand(pageTitle: string, brand: string): string {
   return `${pageTitle} | ${brand}`
 }
 
+function applyBrandName(value: string, brand: string): string {
+  const brandedApiName = /\bAPI$/i.test(brand) ? brand : `${brand} API`
+
+  return value
+    .replaceAll(`${DEFAULT_SYSTEM_NAME} API`, brandedApiName)
+    .replaceAll(DEFAULT_SYSTEM_NAME, brand)
+}
+
 const SEO_TOKEN_COUNT_FORMAT = new Intl.NumberFormat('en-US', {
   maximumFractionDigits: 1,
 })
@@ -218,15 +226,18 @@ function buildSeoMetadata(
   indexable: boolean,
   replaceDefaultBrand = true
 ): SeoMetadata {
+  const pageTitle = replaceDefaultBrand
+    ? applyBrandName(page.title, brand)
+    : page.title
   const description = replaceDefaultBrand
-    ? page.description.replaceAll('LakeLM', brand)
+    ? applyBrandName(page.description, brand)
     : page.description
   const keywords = replaceDefaultBrand
-    ? page.keywords.replaceAll('LakeLM', brand)
+    ? applyBrandName(page.keywords, brand)
     : page.keywords
 
   return {
-    title: withBrand(page.title, brand),
+    title: withBrand(pageTitle, brand),
     description,
     keywords,
     canonical: pathname

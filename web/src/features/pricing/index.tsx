@@ -246,7 +246,7 @@ export function Pricing() {
             ) : null}
             <p className='text-muted-foreground mx-auto mt-2 max-w-2xl text-sm leading-6'>
               {t(
-                'Compare input and output token pricing, providers, endpoints, and capabilities for roleplay, character chat, AI companion, and general language-model workloads.'
+                'Review current input and output pricing, providers, endpoints, context, and capabilities for your workload.'
               )}
             </p>
             {!showCatalogFailure ? (

@@ -296,14 +296,14 @@ func updateOptionMap(key string, value string) (err error) {
 	}
 	if key == "SystemName" {
 		name := strings.TrimSpace(value)
-		if name == "" || name == "New API" {
-			value = "LakeLM"
+		if name == "" || name == "New API" || name == legacyLakeLMSystemName {
+			value = lakeLMDefaultSystemName
 		}
 	}
 	if key == "Logo" {
 		logo := strings.TrimSpace(value)
-		if logo == "" || logo == "/logo.png" {
-			value = "/lakelm-logo.png"
+		if logo == "" || logo == "/logo.png" || logo == "/lakelm-logo.png" || logo == legacyLakeLMLogoURL {
+			value = lakeLMDefaultLogo
 		}
 	}
 	common.OptionMapRWMutex.Lock()

@@ -31,3 +31,14 @@ const LEGACY_LAKELM_ABOUT_MARKERS = [
 export function isLegacyLakeLMAboutContent(content: string): boolean {
   return LEGACY_LAKELM_ABOUT_MARKERS.every((marker) => content.includes(marker))
 }
+
+export function hasContentHeading(
+  content: string,
+  mode: 'html' | 'markdown'
+): boolean {
+  if (mode === 'html') {
+    return /<h1(?:\s[^>]*)?>/i.test(content)
+  }
+
+  return /^\s{0,3}#(?:[\t ]+|$)/m.test(content)
+}

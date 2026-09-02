@@ -25,6 +25,7 @@ import {
   HOME_USE_CASE_ITEMS,
   HOME_WORKFLOW_ITEMS,
 } from '../../../lib/home-structured-data'
+import { HOME_MARKETING_LANGUAGE } from '../use-home-translation'
 
 const LANGUAGES = ['en', 'zh', 'zh-TW', 'fr', 'ru', 'ja', 'vi'] as const
 const TRANSLATION_CALL = /\bt\(\s*(["'`])([\s\S]*?)\1/g
@@ -67,6 +68,20 @@ function getHomeCopyKeys() {
 }
 
 describe('home marketing copy localization', () => {
+  test('keeps the built-in marketing homepage consistently English', () => {
+    const source = readFileSync(
+      new URL('../index.tsx', import.meta.url),
+      'utf8'
+    )
+
+    assert.equal(HOME_MARKETING_LANGUAGE, 'en')
+    assert.match(source, /translationLanguage: HOME_MARKETING_LANGUAGE/)
+    assert.match(
+      source,
+      /<Footer translationLanguage=\{HOME_MARKETING_LANGUAGE\}/
+    )
+  })
+
   test('keeps the workflow connected to its three product actions', () => {
     assert.deepEqual(
       HOME_WORKFLOW_ITEMS.map((item) => item.href),

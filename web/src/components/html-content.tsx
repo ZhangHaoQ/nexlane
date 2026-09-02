@@ -26,6 +26,7 @@ export type HtmlContentVariant = 'inline' | 'isolated'
 interface HtmlContentProps {
   content: string
   className?: string
+  isolatedClassName?: string
   variant?: HtmlContentVariant
 }
 
@@ -139,6 +140,7 @@ function syncDarkClass(wrapper: HTMLElement): void {
 function IsolatedHtmlContent(props: {
   className?: string
   html: string
+  isolatedClassName?: string
 }): React.ReactElement {
   const containerRef = useRef<HTMLDivElement>(null)
 
@@ -157,6 +159,7 @@ function IsolatedHtmlContent(props: {
     ].map((node) => node.cloneNode(true))
 
     const wrapper = document.createElement('div')
+    wrapper.className = cn(props.isolatedClassName)
     syncDarkClass(wrapper)
     wrapper.innerHTML = props.html
 
@@ -176,7 +179,7 @@ function IsolatedHtmlContent(props: {
     })
 
     return () => observer.disconnect()
-  }, [props.html])
+  }, [props.html, props.isolatedClassName])
 
   return (
     <div ref={containerRef} className={cn('block w-full', props.className)} />
@@ -191,7 +194,13 @@ export function HtmlContent(props: HtmlContentProps) {
   )
 
   if (variant === 'isolated') {
-    return <IsolatedHtmlContent className={props.className} html={html} />
+    return (
+      <IsolatedHtmlContent
+        className={props.className}
+        html={html}
+        isolatedClassName={props.isolatedClassName}
+      />
+    )
   }
 
   return (

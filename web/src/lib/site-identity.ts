@@ -28,7 +28,7 @@ export const SITE_SOCIAL_IMAGE_TYPE = 'image/jpeg'
 export const SITE_SOCIAL_IMAGE_WIDTH = 1200
 export const SITE_SOCIAL_IMAGE_HEIGHT = 630
 export const SITE_SOCIAL_IMAGE_ALT =
-  'reliable AI model access with transparent token pricing'
+  'reliable AI models with practical API pricing'
 export const SITE_ORGANIZATION_DESCRIPTION =
   'LakeLM helps developers compare AI model quality and token pricing, access multiple models through one API, and control production usage costs.'
 export const SITE_ORGANIZATION_ALTERNATE_NAMES = [

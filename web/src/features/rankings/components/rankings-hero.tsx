@@ -46,11 +46,11 @@ export function RankingsHero(props: RankingsHeroProps) {
     <section className='space-y-5'>
       <div className='space-y-2'>
         <h1 className='text-[clamp(1.75rem,4vw,2.5rem)] leading-[1.15] font-bold tracking-tight'>
-          {t('AI Model Rankings')}
+          {t('LakeLM Model Usage Snapshot')}
         </h1>
         <p className='text-muted-foreground max-w-2xl text-sm leading-6'>
           {t(
-            'Explore the most-used AI models and rising providers on LakeLM. Use these live usage trends as one signal when shortlisting models for roleplay, character chat, companion apps, and long-form conversations.'
+            'Review aggregate token usage recorded on LakeLM for the selected period. Treat this platform activity as a discovery signal, not a model quality benchmark or a wider-market ranking.'
           )}
         </p>
       </div>

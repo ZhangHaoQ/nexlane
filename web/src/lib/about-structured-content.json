@@ -1,7 +1,7 @@
 {
   "page": {
     "name": "About LakeLM",
-    "description": "LakeLM helps developers choose and access AI models for roleplay, character chat, companion apps, and long-form conversations. The goal is simple: make conversation quality, model cost, and API operations easier to evaluate in one place.",
+    "description": "LakeLM is an AI model API and comparison platform for developers and product teams. It combines model discovery, transparent token pricing, API access, usage records, and account controls in one workflow.",
     "breadcrumbName": "About LakeLM"
   },
   "faq": []

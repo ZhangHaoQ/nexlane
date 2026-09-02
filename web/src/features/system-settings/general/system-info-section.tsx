@@ -21,6 +21,7 @@ import type { Resolver } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import * as z from 'zod'
 
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import {
   Form,
   FormControl,
@@ -248,7 +249,20 @@ export function SystemInfoSection({ defaultValues }: SystemInfoSectionProps) {
                   name='HomePageContent'
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>{t('Home Page Content')}</FormLabel>
+                      <FormLabel>
+                        {t('Custom homepage override (advanced)')}
+                      </FormLabel>
+                      <Alert
+                        role='note'
+                        className='border-warning/40 bg-warning/5'
+                      >
+                        <AlertTitle>{t('Full-page override')}</AlertTitle>
+                        <AlertDescription>
+                          {t(
+                            'Leave this empty to use the built-in LakeLM homepage. Adding Markdown, HTML, or a URL completely replaces the built-in homepage, including its sections and structured data.'
+                          )}
+                        </AlertDescription>
+                      </Alert>
                       <FormControl>
                         <Textarea
                           placeholder={t('Welcome to LakeLM...')}
@@ -257,9 +271,7 @@ export function SystemInfoSection({ defaultValues }: SystemInfoSectionProps) {
                         />
                       </FormControl>
                       <FormDescription>
-                        {t(
-                          'Content displayed on the home page (supports Markdown)'
-                        )}
+                        {t('Accepts Markdown, HTML, or a complete URL.')}
                       </FormDescription>
                       <FormMessage />
                     </FormItem>

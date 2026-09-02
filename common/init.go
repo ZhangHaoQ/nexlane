@@ -23,9 +23,8 @@ var (
 )
 
 func printHelp() {
-	fmt.Println("LakeLM (based on New API / OneAPI) " + Version + " - The next-generation LLM gateway and AI asset management system supports multiple languages.")
-	fmt.Println("Original Project: OneAPI by JustSong - https://github.com/songquanpeng/one-api")
-	fmt.Println("Maintainer: QuantumNous - https://github.com/QuantumNous/new-api")
+	fmt.Println("LakeLM " + Version + " - AI model access, pricing, and usage management.")
+	fmt.Println("Open-source notices: https://github.com/QuantumNous/new-api")
 	fmt.Println("Usage: newapi [--port <port>] [--log-dir <log directory>] [--version] [--help]")
 }
 

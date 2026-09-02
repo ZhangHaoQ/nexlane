@@ -72,6 +72,29 @@ func TestMigrateRetiredFrontendOptionsMigratesValidValuesIdempotently(t *testing
 	assert.ElementsMatch(t, before, after)
 }
 
+func TestMigrateRetiredFrontendOptionsReplacesLegacyDefaultDocsLink(t *testing.T) {
+	db := useFrontendOptionMigrationDB(t)
+	require.NoError(t, db.Create(&Option{
+		Key:   "general_setting.docs_link",
+		Value: legacyDefaultDocsLink,
+	}).Error)
+
+	require.NoError(t, MigrateRetiredFrontendOptions())
+	assert.Equal(t, lakeLMDefaultDocsLink, requireOptionValue(t, db, "general_setting.docs_link"))
+}
+
+func TestMigrateRetiredFrontendOptionsPreservesCustomDocsLink(t *testing.T) {
+	db := useFrontendOptionMigrationDB(t)
+	const customDocsLink = "https://docs.example.com"
+	require.NoError(t, db.Create(&Option{
+		Key:   "general_setting.docs_link",
+		Value: customDocsLink,
+	}).Error)
+
+	require.NoError(t, MigrateRetiredFrontendOptions())
+	assert.Equal(t, customDocsLink, requireOptionValue(t, db, "general_setting.docs_link"))
+}
+
 func TestLegacyConsoleListMigrationCapsAPIInfoAndFAQ(t *testing.T) {
 	apiInfo := make([]map[string]any, 51)
 	faq := make([]map[string]any, 51)

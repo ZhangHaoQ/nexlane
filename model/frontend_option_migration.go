@@ -12,6 +12,11 @@ import (
 
 const retiredThemeOptionKey = "theme.frontend"
 
+const (
+	legacyDefaultDocsLink = "https://docs.newapi.pro"
+	lakeLMDefaultDocsLink = "/docs"
+)
+
 type legacyOptionTransform func(string) (string, error)
 
 // MigrateRetiredFrontendOptions normalizes options that belonged to the
@@ -25,6 +30,9 @@ func MigrateRetiredFrontendOptions() error {
 	var migrationErrors []error
 	if err := normalizeRetiredThemeOption(); err != nil {
 		migrationErrors = append(migrationErrors, fmt.Errorf("normalize %s: %w", retiredThemeOptionKey, err))
+	}
+	if err := normalizeLegacyDocsLink(); err != nil {
+		migrationErrors = append(migrationErrors, fmt.Errorf("normalize documentation link: %w", err))
 	}
 
 	migrations := []struct {
@@ -45,6 +53,23 @@ func MigrateRetiredFrontendOptions() error {
 		migrationErrors = append(migrationErrors, err)
 	}
 	return errors.Join(migrationErrors...)
+}
+
+func normalizeLegacyDocsLink() error {
+	return DB.Transaction(func(tx *gorm.DB) error {
+		var option Option
+		err := tx.Where(&Option{Key: "general_setting.docs_link"}).First(&option).Error
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil
+		}
+		if err != nil {
+			return err
+		}
+		if strings.TrimSpace(option.Value) != legacyDefaultDocsLink {
+			return nil
+		}
+		return tx.Model(&option).Update("value", lakeLMDefaultDocsLink).Error
+	})
 }
 
 func normalizeRetiredThemeOption() error {

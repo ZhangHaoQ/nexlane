@@ -84,7 +84,7 @@ export function buildTopNavLinks(
         ? {
             title: translate('Docs'),
             href: docsLink,
-            external: true,
+            external: /^https?:\/\//i.test(docsLink),
           }
         : { title: translate('Docs'), href: '/docs' }
     )

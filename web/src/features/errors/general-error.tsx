@@ -21,8 +21,6 @@ import { useNavigate, useRouter } from '@tanstack/react-router'
 import { getErrorActionClassName } from '@/features/errors/error-action'
 import { useInterfaceTranslation } from '@/i18n/use-interface-translation'
 
-const FEEDBACK_URL = 'https://github.com/QuantumNous/new-api/issues'
-
 type GeneralErrorProps = {
   minimal?: boolean
   error?: unknown
@@ -62,11 +60,6 @@ export function GeneralError({ minimal = false, error }: GeneralErrorProps) {
           {t('We apologize for the inconvenience.')} <br /> {description}
         </p>
         {!minimal && (
-          <p className='text-muted-foreground text-center text-sm'>
-            {t('If this keeps happening, please report it on GitHub Issues.')}
-          </p>
-        )}
-        {!minimal && (
           <div className='mt-6 flex flex-wrap justify-center gap-4'>
             <button
               type='button'
@@ -75,14 +68,6 @@ export function GeneralError({ minimal = false, error }: GeneralErrorProps) {
             >
               {t('Go Back')}
             </button>
-            <a
-              href={FEEDBACK_URL}
-              target='_blank'
-              rel='noopener noreferrer'
-              className={getErrorActionClassName('outline')}
-            >
-              {t('Report an issue')}
-            </a>
             <button
               type='button'
               className={getErrorActionClassName('primary')}

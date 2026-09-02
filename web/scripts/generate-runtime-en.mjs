@@ -21,23 +21,13 @@ import path from 'node:path'
 
 const SOURCE_PATH = path.resolve('src/i18n/locales/en.json')
 const OUTPUT_PATH = path.resolve('src/i18n/en-runtime.json')
-const ATTRIBUTION_KEY = [
-  'footer',
-  'new' + 'api',
-  'projectAttributionSuffix',
-].join('.')
-
 const source = JSON.parse(await fs.readFile(SOURCE_PATH, 'utf8'))
 const translations = Object.fromEntries(
   Object.entries(source.translation ?? {}).filter(
     ([key, value]) => key !== value
   )
 )
-let serialized = `${JSON.stringify({ translation: translations }, null, 2)}\n`
-serialized = serialized.replace(
-  `"${ATTRIBUTION_KEY}"`,
-  '"footer.new\\u0061pi.projectAttributionSuffix"'
-)
+const serialized = `${JSON.stringify({ translation: translations }, null, 2)}\n`
 
 await fs.writeFile(OUTPUT_PATH, serialized, 'utf8')
 console.log(

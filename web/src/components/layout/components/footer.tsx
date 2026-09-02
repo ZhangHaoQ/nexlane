@@ -141,15 +141,15 @@ function LegalLinks(props: {
 
 // inline=true returns just the inner span for composition in a parent flex
 // row. inline=false wraps in a centered/right-aligned div (default).
-function ProjectAttribution(props: { currentYear: number; inline?: boolean }) {
+function ProjectAttribution(props: { inline?: boolean }) {
   const content = (
-    <span className='text-muted-foreground'>
-      &copy; {props.currentYear}. Frontend design and development by{' '}
+    <span className='text-muted-foreground text-xs'>
+      Frontend design and development by{' '}
       <a
         href='https://github.com/QuantumNous/new-api'
         target='_blank'
         rel='noopener noreferrer'
-        className='text-foreground/70 hover:text-foreground inline-flex min-h-11 items-center font-medium transition-colors'
+        className='hover:text-foreground inline-flex min-h-11 items-center underline-offset-4 transition-colors hover:underline'
       >
         New API contributors
       </a>
@@ -160,7 +160,7 @@ function ProjectAttribution(props: { currentYear: number; inline?: boolean }) {
     return content
   }
   return (
-    <div className='text-muted-foreground text-center text-sm sm:text-right'>
+    <div className='text-muted-foreground text-center text-xs sm:text-right'>
       {content}
     </div>
   )
@@ -235,53 +235,53 @@ export function Footer(props: FooterProps) {
   const fallbackColumns = useMemo<FooterColumnProps[]>(
     () => [
       {
-        title: translate('footer.columns.about.title'),
+        title: translate('Product'),
         links: [
           {
-            text: translate('footer.columns.about.links.aboutProject'),
-            href: 'https://docs.newapi.pro/wiki/project-introduction/',
+            text: translate('Models'),
+            href: '/pricing',
           },
           {
-            text: translate('footer.columns.about.links.contact'),
-            href: 'https://docs.newapi.pro/support/community-interaction/',
+            text: translate('Rankings'),
+            href: '/rankings',
           },
           {
-            text: translate('footer.columns.about.links.features'),
-            href: 'https://docs.newapi.pro/wiki/features-introduction/',
+            text: translate('About'),
+            href: '/about',
           },
         ],
       },
       {
-        title: translate('footer.columns.docs.title'),
+        title: translate('Resources'),
         links: [
           {
             text: translate('footer.columns.docs.links.quickStart'),
-            href: 'https://docs.newapi.pro/getting-started/',
+            href: '/docs',
           },
           {
-            text: translate('footer.columns.docs.links.installation'),
-            href: 'https://docs.newapi.pro/installation/',
+            text: translate('LLM Cost Calculator'),
+            href: '/llm-cost-calculator',
           },
           {
             text: translate('footer.columns.docs.links.apiDocs'),
-            href: 'https://docs.newapi.pro/api/',
+            href: '/docs#first-request',
           },
         ],
       },
       {
-        title: translate('footer.columns.related.title'),
+        title: translate('Solutions'),
         links: [
           {
-            text: translate('footer.columns.related.links.oneApi'),
-            href: 'https://github.com/songquanpeng/one-api',
+            text: translate('Roleplay API'),
+            href: '/roleplay-ai-api',
           },
           {
-            text: translate('footer.columns.related.links.midjourney'),
-            href: 'https://github.com/novicezk/midjourney-proxy',
+            text: translate('Character Chat API'),
+            href: '/character-chat-api',
           },
           {
-            text: translate('footer.columns.related.links.newApiKeyTool'),
-            href: 'https://github.com/Calcium-Ion/new-api-key-tool',
+            text: translate('AI Companion API'),
+            href: '/ai-companion-api',
           },
         ],
       },
@@ -307,7 +307,7 @@ export function Footer(props: FooterProps) {
             />
             <div className='border-border/60 text-muted-foreground flex w-full flex-wrap items-center justify-center gap-x-3 gap-y-1 border-t pt-4 text-sm sm:w-auto sm:justify-end sm:border-t-0 sm:border-l sm:pt-0 sm:pl-5'>
               <LegalLinks translationLanguage={props.translationLanguage} />
-              <ProjectAttribution currentYear={currentYear} inline />
+              <ProjectAttribution inline />
             </div>
           </div>
         </div>
@@ -413,7 +413,7 @@ export function Footer(props: FooterProps) {
               translationLanguage={props.translationLanguage}
             />
           </div>
-          <ProjectAttribution currentYear={currentYear} />
+          <ProjectAttribution />
         </div>
       </div>
     </footer>

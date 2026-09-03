@@ -36,6 +36,7 @@ import { GeneralError } from '@/features/errors/general-error'
 import { NotFoundError } from '@/features/errors/not-found-error'
 import { getSetupStatus } from '@/features/setup/api'
 import { useSystemConfig } from '@/hooks/use-system-config'
+import { PublicEnglishBoundary } from '@/i18n/public-english'
 import {
   bootstrapAuthentication,
   clearAuthenticatedClientState,
@@ -43,6 +44,7 @@ import {
 } from '@/lib/auth-session'
 import { subscribeAuthSessionEvents } from '@/lib/auth-session-sync'
 import { resolveLegacyRoute } from '@/lib/legacy-route'
+import { isEnglishMarketingPath } from '@/lib/seo-routes'
 import {
   shouldMountToastHostByDefault,
   TOAST_HOST_REQUESTED_EVENT,
@@ -130,7 +132,13 @@ function RootComponent() {
       <SeoMetadata />
       <NavigationProgress />
       <PublicRouteFocus />
-      <Outlet />
+      {isEnglishMarketingPath(pathname) ? (
+        <PublicEnglishBoundary>
+          <Outlet />
+        </PublicEnglishBoundary>
+      ) : (
+        <Outlet />
+      )}
       {showToastHost ? (
         <Suspense fallback={null}>
           <Toaster

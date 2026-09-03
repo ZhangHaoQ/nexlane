@@ -31,8 +31,21 @@ const publicPageSources = [
   '../../../features/cost-calculator/index.tsx',
 ] as const
 
-describe('public navigation language consistency', () => {
-  test('keeps the shared public chrome on the selected interface language', () => {
+describe('public language and header consistency', () => {
+  test('keeps every public surface inside the shared English language boundary', () => {
+    const rootRouteSource = readFileSync(
+      new URL('../../../routes/__root.tsx', import.meta.url),
+      'utf8'
+    )
+    const layoutSource = readFileSync(
+      new URL('../components/public-layout.tsx', import.meta.url),
+      'utf8'
+    )
+
+    assert.match(rootRouteSource, /PublicEnglishBoundary/)
+    assert.match(rootRouteSource, /isEnglishMarketingPath\(pathname\)/)
+    assert.match(layoutSource, /showLanguageSwitcher=\{false\}/)
+
     for (const relativePath of publicPageSources) {
       const source = readFileSync(
         new URL(relativePath, import.meta.url),
@@ -44,23 +57,34 @@ describe('public navigation language consistency', () => {
     }
   })
 
-  test('localizes the home and About bodies with the selected interface language', () => {
-    const homeTranslationSource = readFileSync(
-      new URL(
-        '../../../features/home/use-home-translation.ts',
-        import.meta.url
-      ),
+  test('marks every indexable public product page as English', () => {
+    assert.equal(isEnglishMarketingPath('/'), true)
+    assert.equal(isEnglishMarketingPath('/about'), true)
+    assert.equal(isEnglishMarketingPath('/docs'), true)
+    assert.equal(isEnglishMarketingPath('/pricing'), true)
+    assert.equal(isEnglishMarketingPath('/pricing/example-model'), true)
+    assert.equal(isEnglishMarketingPath('/rankings'), true)
+  })
+
+  test('uses one stable header frame before and after entering Console', () => {
+    const publicHeaderSource = readFileSync(
+      new URL('../components/public-header.tsx', import.meta.url),
       'utf8'
     )
-    const aboutSource = readFileSync(
-      new URL('../../../features/about/index.tsx', import.meta.url),
+    const appHeaderSource = readFileSync(
+      new URL('../components/header.tsx', import.meta.url),
+      'utf8'
+    )
+    const themeSource = readFileSync(
+      new URL('../../../styles/theme.css', import.meta.url),
       'utf8'
     )
 
-    assert.doesNotMatch(homeTranslationSource, /getFixedT/)
-    assert.doesNotMatch(aboutSource, /getFixedT/)
-    assert.equal(isEnglishMarketingPath('/'), false)
-    assert.equal(isEnglishMarketingPath('/about'), false)
-    assert.equal(isEnglishMarketingPath('/docs'), true)
+    assert.doesNotMatch(publicHeaderSource, /setScrolled|window\.scrollY/)
+    assert.match(publicHeaderSource, /h-\[var\(--app-header-height\)\]/)
+    assert.match(publicHeaderSource, /href === '\/dashboard'/)
+    assert.match(publicHeaderSource, /translate\('Go to Dashboard'\)/)
+    assert.match(appHeaderSource, /h-\[var\(--app-header-height\)\]/)
+    assert.match(themeSource, /--app-header-height:\s*4rem/)
   })
 })

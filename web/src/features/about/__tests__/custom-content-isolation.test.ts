@@ -23,15 +23,15 @@ import { describe, test } from 'node:test'
 import { hasContentHeading } from '../about-content'
 
 describe('custom About content isolation', () => {
-  test('keeps the built-in About experience consistently English', () => {
+  test('keeps the built-in About experience on the interface language', () => {
     const source = readFileSync(
       new URL('../index.tsx', import.meta.url),
       'utf8'
     )
 
-    assert.match(source, /ABOUT_MARKETING_LANGUAGE = 'en'/)
-    assert.match(source, /translationLanguage: ABOUT_MARKETING_LANGUAGE/)
-    assert.match(source, /i18n\.getFixedT\(ABOUT_MARKETING_LANGUAGE\)/)
+    assert.doesNotMatch(source, /ABOUT_MARKETING_LANGUAGE/)
+    assert.doesNotMatch(source, /translationLanguage/)
+    assert.doesNotMatch(source, /getFixedT/)
   })
 
   test('keeps administrator HTML styles inside the isolated renderer', () => {

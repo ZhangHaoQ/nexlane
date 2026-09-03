@@ -32,6 +32,7 @@ import { PublicLayout } from '@/components/layout/components/public-layout'
 import { StructuredData } from '@/components/structured-data'
 import { buttonVariants } from '@/components/ui/button'
 import { usePublicModuleLinkPolicy } from '@/hooks/use-public-module-link-policy'
+import { normalizeInterfaceLanguage, toIntlLocale } from '@/i18n/languages'
 import {
   ABOUT_STRUCTURED_CONTENT,
   createAboutStructuredData,
@@ -52,13 +53,11 @@ const RichContent = lazy(() =>
 )
 
 const ABOUT_HEADING = 'About LakeLM'
-const ABOUT_MARKETING_LANGUAGE = 'en'
 const ABOUT_INTRO =
   'LakeLM is an AI model API and comparison platform for developers and product teams. It combines model discovery, transparent token pricing, API access, usage records, and account controls in one workflow.'
 
 function EmptyAboutState() {
-  const { i18n } = useTranslation()
-  const t = i18n.getFixedT(ABOUT_MARKETING_LANGUAGE)
+  const { t } = useTranslation()
   const pricingLinkPolicy = usePublicModuleLinkPolicy('pricing')
   const capabilities = [
     {
@@ -230,14 +229,13 @@ function EmptyAboutState() {
           )}
         </section>
       </main>
-      <Footer translationLanguage={ABOUT_MARKETING_LANGUAGE} />
+      <Footer />
     </>
   )
 }
 
 export function About() {
-  const { i18n } = useTranslation()
-  const t = i18n.getFixedT(ABOUT_MARKETING_LANGUAGE)
+  const { i18n, t } = useTranslation()
   const { data, isLoading } = useQuery({
     queryKey: ['about-content'],
     queryFn: getAboutContent,
@@ -253,7 +251,10 @@ export function About() {
     rawContent,
     contentIsHtml ? 'html' : 'markdown'
   )
-  const structuredLanguage = SITE_LANGUAGE
+  const structuredLanguage =
+    toIntlLocale(
+      normalizeInterfaceLanguage(i18n.resolvedLanguage || i18n.language)
+    ) || SITE_LANGUAGE
   const structuredData = createAboutStructuredData(
     {
       name: t(ABOUT_STRUCTURED_CONTENT.page.name),
@@ -272,12 +273,7 @@ export function About() {
           data={structuredData}
           preserveExisting={preserveServerStructuredData}
         />
-        <PublicLayout
-          headerProps={{
-            showLanguageSwitcher: false,
-            translationLanguage: ABOUT_MARKETING_LANGUAGE,
-          }}
-        >
+        <PublicLayout>
           <AboutLoadingState
             heading={t(ABOUT_HEADING)}
             intro={t(ABOUT_INTRO)}
@@ -296,13 +292,7 @@ export function About() {
           data={structuredData}
           preserveExisting={preserveServerStructuredData}
         />
-        <PublicLayout
-          showMainContainer={false}
-          headerProps={{
-            showLanguageSwitcher: false,
-            translationLanguage: ABOUT_MARKETING_LANGUAGE,
-          }}
-        >
+        <PublicLayout showMainContainer={false}>
           <EmptyAboutState />
         </PublicLayout>
       </>

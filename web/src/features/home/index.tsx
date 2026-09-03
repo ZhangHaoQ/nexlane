@@ -36,10 +36,7 @@ import {
 } from './components'
 import { HomeLoadingState } from './components/home-loading-state'
 import { useHomePageContent } from './hooks'
-import {
-  HOME_MARKETING_LANGUAGE,
-  useHomeTranslation,
-} from './use-home-translation'
+import { useHomeTranslation } from './use-home-translation'
 
 const RichContent = lazy(() =>
   import('@/components/rich-content').then((module) => ({
@@ -84,13 +81,7 @@ export function Home() {
 
   if (!isLoaded) {
     return (
-      <PublicLayout
-        showMainContainer={false}
-        headerProps={{
-          showLanguageSwitcher: false,
-          translationLanguage: HOME_MARKETING_LANGUAGE,
-        }}
-      >
+      <PublicLayout showMainContainer={false}>
         <HomeLoadingState
           heading={`${t('Reliable AI models.')} ${t('Practical API pricing.')}`}
           intro={t(
@@ -181,13 +172,7 @@ export function Home() {
   }
 
   return (
-    <PublicLayout
-      showMainContainer={false}
-      headerProps={{
-        showLanguageSwitcher: false,
-        translationLanguage: HOME_MARKETING_LANGUAGE,
-      }}
-    >
+    <PublicLayout showMainContainer={false}>
       <main id='main-content' tabIndex={-1} className='outline-none'>
         <Hero
           isAuthenticated={isAuthenticated}
@@ -203,7 +188,7 @@ export function Home() {
           pricingLinkPolicy={pricingLinkPolicy}
         />
       </main>
-      <Footer translationLanguage={HOME_MARKETING_LANGUAGE} />
+      <Footer />
     </PublicLayout>
   )
 }

@@ -20,6 +20,7 @@ import { ChevronDown } from 'lucide-react'
 
 import { AnimateInView } from '@/components/animate-in-view'
 import { StructuredData } from '@/components/structured-data'
+import { normalizeInterfaceLanguage, toIntlLocale } from '@/i18n/languages'
 import { localizeStructuredFAQItems } from '@/lib/core-page-structured-data'
 import {
   createHomeStructuredData,
@@ -28,17 +29,17 @@ import {
 } from '@/lib/home-structured-data'
 import { SITE_LANGUAGE } from '@/lib/site-identity'
 
-import {
-  HOME_MARKETING_LANGUAGE,
-  useHomeTranslation,
-} from '../../use-home-translation'
+import { useHomeTranslation } from '../../use-home-translation'
 
 export function FAQ() {
-  const { t } = useHomeTranslation()
+  const { i18n, t } = useHomeTranslation()
   const faqItems = localizeStructuredFAQItems(HOME_FAQ_ITEMS, (value) =>
     t(value)
   )
-  const faqLanguage = HOME_MARKETING_LANGUAGE
+  const faqLanguage =
+    toIntlLocale(
+      normalizeInterfaceLanguage(i18n.resolvedLanguage || i18n.language)
+    ) || SITE_LANGUAGE
   const structuredData = createHomeStructuredData(faqItems, faqLanguage, {
     name: `${t('Reliable AI models.')} ${t('Practical API pricing.')}`,
     description: t(HOME_STRUCTURED_CONTENT.page.description),

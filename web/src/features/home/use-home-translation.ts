@@ -18,13 +18,6 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { useTranslation } from 'react-i18next'
 
-export const HOME_MARKETING_LANGUAGE = 'en'
-
 export function useHomeTranslation() {
-  const { i18n } = useTranslation()
-
-  return {
-    i18n,
-    t: i18n.getFixedT(HOME_MARKETING_LANGUAGE),
-  }
+  return useTranslation()
 }

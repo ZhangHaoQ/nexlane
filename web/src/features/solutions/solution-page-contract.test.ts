@@ -39,10 +39,8 @@ test('keeps English-only marketing pages semantically English', () => {
     assert.equal(isEnglishMarketingPath(path), true)
   }
   for (const source of [solutionSource, docsSource]) {
-    assert.match(
-      source,
-      /headerProps=\{\{ showLanguageSwitcher: false, translationLanguage: 'en' \}\}/
-    )
+    assert.doesNotMatch(source, /translationLanguage/)
+    assert.doesNotMatch(source, /showLanguageSwitcher:\s*false/)
   }
 })
 

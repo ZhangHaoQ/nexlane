@@ -194,10 +194,7 @@ export function ApiQuickstart() {
   const pricingLinkPolicy = usePublicModuleLinkPolicy('pricing')
 
   return (
-    <PublicLayout
-      showMainContainer={false}
-      headerProps={{ showLanguageSwitcher: false, translationLanguage: 'en' }}
-    >
+    <PublicLayout showMainContainer={false}>
       <StructuredData
         id='lakelm-page-structured-data'
         data={DOCS_STRUCTURED_DATA}
@@ -615,7 +612,7 @@ export function ApiQuickstart() {
           </div>
         </section>
       </main>
-      <Footer translationLanguage='en' />
+      <Footer />
     </PublicLayout>
   )
 }

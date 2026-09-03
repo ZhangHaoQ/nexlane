@@ -287,10 +287,7 @@ export function SolutionPage(props: { config: SolutionPageConfig }) {
   const rankingsLinkPolicy = usePublicModuleLinkPolicy('rankings')
 
   return (
-    <PublicLayout
-      showMainContainer={false}
-      headerProps={{ showLanguageSwitcher: false, translationLanguage: 'en' }}
-    >
+    <PublicLayout showMainContainer={false}>
       <StructuredData
         id='lakelm-page-structured-data'
         data={structuredData}
@@ -569,7 +566,7 @@ export function SolutionPage(props: { config: SolutionPageConfig }) {
           </div>
         </section>
       </main>
-      <Footer translationLanguage='en' />
+      <Footer />
     </PublicLayout>
   )
 }

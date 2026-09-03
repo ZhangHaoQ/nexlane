@@ -309,10 +309,7 @@ export function LlmCostCalculator() {
   }
 
   return (
-    <PublicLayout
-      showMainContainer={false}
-      headerProps={{ showLanguageSwitcher: false, translationLanguage: 'en' }}
-    >
+    <PublicLayout showMainContainer={false}>
       <StructuredData
         id='lakelm-page-structured-data'
         data={createSolutionStructuredData('llm-cost-calculator')}
@@ -571,7 +568,7 @@ export function LlmCostCalculator() {
           </div>
         </section>
       </main>
-      <Footer translationLanguage='en' />
+      <Footer />
     </PublicLayout>
   )
 }

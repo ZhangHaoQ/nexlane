@@ -179,10 +179,7 @@ export function OpenAICompatibleApi() {
   const pricingLinkPolicy = usePublicModuleLinkPolicy('pricing')
 
   return (
-    <PublicLayout
-      showMainContainer={false}
-      headerProps={{ showLanguageSwitcher: false, translationLanguage: 'en' }}
-    >
+    <PublicLayout showMainContainer={false}>
       <StructuredData
         id='lakelm-page-structured-data'
         data={createSolutionStructuredData('openai-compatible-api')}
@@ -431,7 +428,7 @@ export function OpenAICompatibleApi() {
           </div>
         </section>
       </main>
-      <Footer translationLanguage='en' />
+      <Footer />
     </PublicLayout>
   )
 }

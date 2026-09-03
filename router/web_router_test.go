@@ -162,6 +162,9 @@ func TestSEOMetadataForPublicPages(t *testing.T) {
 			t.Parallel()
 			metadata := seoMetadataForPath(test.path)
 			assert.Contains(t, metadata.title, test.titleContains)
+			if test.path == "/" {
+				assert.Equal(t, "LakeLM | Affordable AI Model API with Transparent Pricing", metadata.title)
+			}
 			assert.NotEmpty(t, metadata.description)
 			assert.Contains(t, metadata.keywords, test.keyword)
 			assert.Equal(t, test.canonical, metadata.canonical)

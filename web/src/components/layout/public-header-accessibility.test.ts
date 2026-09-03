@@ -37,9 +37,10 @@ test('removes the closed mobile navigation from keyboard focus order', () => {
 })
 
 test('keeps brand home links outside route current-page semantics', () => {
-  assert.match(
+  assert.match(headerSource, /<a\s+href=\{homeUrl\}/)
+  assert.doesNotMatch(
     headerSource,
-    /<a[\s\S]*?href=\{homeUrl\}[\s\S]*?className='group flex min-h-11 shrink-0 items-center gap-2\.5'/
+    /<a\s+href=\{homeUrl\}[\s\S]*?aria-current=/
   )
   assert.match(
     footerSource,

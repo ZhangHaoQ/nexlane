@@ -132,9 +132,13 @@ export function getPublicAppLinkRel(
     : undefined
 }
 
-function withBrand(pageTitle: string, brand: string): string {
+function withBrand(
+  pageTitle: string,
+  brand: string,
+  brandFirst = false
+): string {
   if (pageTitle.startsWith(`${brand}:`)) return pageTitle
-  return `${pageTitle} | ${brand}`
+  return brandFirst ? `${brand} | ${pageTitle}` : `${pageTitle} | ${brand}`
 }
 
 function applyBrandName(value: string, brand: string): string {
@@ -237,7 +241,7 @@ function buildSeoMetadata(
     : page.keywords
 
   return {
-    title: withBrand(pageTitle, brand),
+    title: withBrand(pageTitle, brand, pathname === '/'),
     description,
     keywords,
     canonical: pathname

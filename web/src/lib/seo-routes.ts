@@ -21,7 +21,11 @@ export type LegalDocumentPath = '/privacy-policy' | '/user-agreement'
 export const PROMOTE_RANKINGS_IN_PUBLIC_NAVIGATION = false
 
 const ENGLISH_MARKETING_PATHS = new Set([
+  '/',
+  '/about',
   '/docs',
+  '/pricing',
+  '/rankings',
   '/roleplay-ai-api',
   '/character-chat-api',
   '/ai-companion-api',
@@ -40,7 +44,11 @@ export function normalizeSeoPathname(pathname: string): string {
 }
 
 export function isEnglishMarketingPath(pathname: string): boolean {
-  return ENGLISH_MARKETING_PATHS.has(normalizeSeoPathname(pathname))
+  const normalizedPath = normalizeSeoPathname(pathname)
+  return (
+    ENGLISH_MARKETING_PATHS.has(normalizedPath) ||
+    normalizedPath.startsWith('/pricing/')
+  )
 }
 
 export function isLegalDocumentPath(pathname: string): boolean {

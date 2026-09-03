@@ -69,7 +69,7 @@ function getMetaContent(attribute, value) {
   return null
 }
 
-const expectedTitle = `${home.title} | ${identity.brand}`
+const expectedTitle = `${identity.brand} | ${home.title}`
 const socialImageUrl = `${identity.origin}${identity.socialImage.path}`
 const socialImageAlt = `${identity.brand}: ${identity.socialImage.alt}`
 const titleMatch = html.match(/<title>([\s\S]*?)<\/title>/i)

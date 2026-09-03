@@ -33,6 +33,7 @@ import { useSystemConfig } from '@/hooks/use-system-config'
 import { useTopNavLinks } from '@/hooks/use-top-nav-links'
 import { DEFAULT_LOGO } from '@/lib/constants'
 import { getPublicAppLinkRel } from '@/lib/seo'
+import { isEnglishMarketingPath } from '@/lib/seo-routes'
 import { cn } from '@/lib/utils'
 import { useAuthStore } from '@/stores/auth-store'
 
@@ -53,7 +54,7 @@ const Dialog = lazy(() =>
 
 const AUTH_PROMPT_SECONDS = 5
 const MOBILE_NAVIGATION_ID = 'public-mobile-navigation'
-const DESKTOP_NAVIGATION_QUERY = '(min-width: 832px)'
+const DESKTOP_NAVIGATION_QUERY = '(min-width: 1024px)'
 const FOCUSABLE_SELECTOR = [
   'a[href]',
   'button:not([disabled])',
@@ -98,7 +99,6 @@ export function PublicHeader(props: PublicHeaderProps) {
 
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const [scrolled, setScrolled] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
   const [authPromptTarget, setAuthPromptTarget] =
     useState<AuthPromptTarget | null>(null)
@@ -118,6 +118,8 @@ export function PublicHeader(props: PublicHeaderProps) {
   const notifications = useNotifications()
   const routerState = useRouterState()
   const pathname = routerState.location.pathname
+  const displayLanguageSwitcher =
+    showLanguageSwitcher && !isEnglishMarketingPath(pathname)
   const translate = useCallback(
     (key: string, options?: Record<string, string | number>) =>
       translationLanguage
@@ -135,13 +137,6 @@ export function PublicHeader(props: PublicHeaderProps) {
     if (restoreFocus) {
       window.requestAnimationFrame(() => mobileMenuToggleRef.current?.focus())
     }
-  }, [])
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 20)
-    onScroll()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
   useEffect(() => {
@@ -339,89 +334,83 @@ export function PublicHeader(props: PublicHeaderProps) {
     <>
       <header
         data-public-header
-        className='pointer-events-none fixed inset-x-0 top-0 z-50'
+        className='bg-background/80 border-border/40 pointer-events-none fixed inset-x-0 top-0 z-50 h-[var(--app-header-height,3rem)] border-b backdrop-blur-md'
       >
-        <div
-          className={cn(
-            'pointer-events-auto mx-auto transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]',
-            scrolled ? 'max-w-[52rem] px-3 pt-3' : 'max-w-7xl px-4 pt-0 md:px-6'
-          )}
-        >
-          <nav
-            className={cn(
-              'flex items-center justify-between transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]',
-              scrolled
-                ? 'bg-background/60 ring-border/50 h-12 rounded-2xl pr-1.5 pl-4 shadow-[0_2px_16px_-6px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.02)] ring-[0.5px] backdrop-blur-2xl dark:shadow-[0_2px_16px_-6px_rgba(0,0,0,0.4)]'
-                : 'h-16 px-2'
-            )}
-          >
+        <div className='pointer-events-auto h-full'>
+          <nav className='relative flex h-full items-center gap-1.5 px-2 sm:gap-2 sm:px-3'>
+            <div aria-hidden='true' className='size-8 shrink-0' />
+
             {/* Logo */}
             <a
               href={homeUrl}
-              className='group flex min-h-11 shrink-0 items-center gap-2.5'
+              className='group text-foreground hover:bg-accent focus-visible:ring-ring/40 inline-flex h-7 shrink-0 items-center gap-1.5 rounded-md px-1.5 text-sm font-medium transition-colors outline-none select-none focus-visible:ring-2'
             >
-              <div className='flex size-7 shrink-0 items-center justify-center transition-all duration-300 group-hover:scale-105'>
+              <div className='flex size-5 shrink-0 items-center justify-center overflow-hidden rounded-md'>
                 {logoContent}
               </div>
-              <span className='text-sm font-semibold tracking-tight'>
+              <span className='max-w-[12rem] truncate'>
                 {loading ? <Skeleton className='h-4 w-16' /> : displaySiteName}
               </span>
             </a>
 
             {/* Desktop nav */}
-            <div className='hidden items-center gap-0.5 min-[832px]:flex'>
-              {links.map((link) => {
-                const isActive = pathname === link.href
-                if (link.external) {
+            <div className='pointer-events-none absolute inset-0 hidden items-center justify-center lg:flex'>
+              <div className='pointer-events-auto flex items-center space-x-4 xl:space-x-6'>
+                {links.map((link) => {
+                  const isActive = pathname === link.href
+                  if (link.external) {
+                    return (
+                      <a
+                        key={`${link.href}-${link.title}`}
+                        href={link.href}
+                        target='_blank'
+                        rel={
+                          link.nofollow
+                            ? 'noopener noreferrer nofollow'
+                            : 'noopener noreferrer'
+                        }
+                        aria-disabled={link.disabled}
+                        tabIndex={link.disabled ? -1 : undefined}
+                        onClick={(event) => handleNavLinkClick(event, link)}
+                        className={cn(
+                          'text-muted-foreground hover:text-primary text-sm font-medium transition-colors',
+                          link.disabled && 'pointer-events-none opacity-50'
+                        )}
+                      >
+                        {translate(link.title)}
+                      </a>
+                    )
+                  }
                   return (
-                    <a
+                    <Link
                       key={`${link.href}-${link.title}`}
-                      href={link.href}
-                      target='_blank'
-                      rel={
-                        link.nofollow
-                          ? 'noopener noreferrer nofollow'
-                          : 'noopener noreferrer'
-                      }
-                      aria-disabled={link.disabled}
-                      tabIndex={link.disabled ? -1 : undefined}
+                      to={link.href}
+                      rel={link.nofollow ? 'nofollow' : undefined}
+                      disabled={link.disabled}
                       onClick={(event) => handleNavLinkClick(event, link)}
                       className={cn(
-                        'text-muted-foreground hover:text-foreground inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-medium transition-colors duration-200',
+                        'text-sm font-medium transition-colors',
+                        isActive
+                          ? 'text-foreground'
+                          : 'text-muted-foreground hover:text-primary',
                         link.disabled && 'pointer-events-none opacity-50'
                       )}
                     >
                       {translate(link.title)}
-                    </a>
+                    </Link>
                   )
-                }
-                return (
-                  <Link
-                    key={`${link.href}-${link.title}`}
-                    to={link.href}
-                    rel={link.nofollow ? 'nofollow' : undefined}
-                    disabled={link.disabled}
-                    onClick={(event) => handleNavLinkClick(event, link)}
-                    className={cn(
-                      'inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-medium transition-colors duration-200',
-                      isActive
-                        ? 'text-foreground'
-                        : 'text-muted-foreground hover:text-foreground',
-                      link.disabled && 'pointer-events-none opacity-50'
-                    )}
-                  >
-                    {translate(link.title)}
-                  </Link>
-                )
-              })}
+                })}
+              </div>
+            </div>
 
-              {(showLanguageSwitcher ||
+            <div className='ms-auto hidden items-center gap-1 sm:gap-2 lg:flex'>
+              {(displayLanguageSwitcher ||
                 showThemeSwitch ||
                 showNotifications) && (
                 <div className='bg-border/40 mx-2 h-4 w-px' />
               )}
 
-              {showLanguageSwitcher && (
+              {displayLanguageSwitcher && (
                 <DeferredPublicLanguageSwitcher
                   translationLanguage={translationLanguage}
                 />
@@ -454,8 +443,8 @@ export function PublicHeader(props: PublicHeaderProps) {
             </div>
 
             {/* Mobile: compact actions + hamburger */}
-            <div className='flex items-center gap-2 min-[832px]:hidden'>
-              {showLanguageSwitcher && (
+            <div className='ms-auto flex items-center gap-2 lg:hidden'>
+              {displayLanguageSwitcher && (
                 <DeferredPublicLanguageSwitcher
                   translationLanguage={translationLanguage}
                 />
@@ -526,7 +515,7 @@ export function PublicHeader(props: PublicHeaderProps) {
             ?.focus()
         }}
         className={cn(
-          'bg-background/98 fixed inset-0 z-50 backdrop-blur-2xl transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] min-[832px]:pointer-events-none min-[832px]:hidden',
+          'bg-background/98 fixed inset-0 z-50 backdrop-blur-2xl transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] lg:pointer-events-none lg:hidden',
           mobileOpen
             ? 'visible pointer-events-auto opacity-100'
             : 'invisible pointer-events-none opacity-0'

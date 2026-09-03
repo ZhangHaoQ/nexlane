@@ -58,6 +58,17 @@ describe('resolveSeoMetadata', () => {
     assert.equal(readMeta('keywords'), home.keywords)
   })
 
+  test('puts the brand before the homepage value proposition', () => {
+    assert.equal(
+      resolveSeoMetadata('/').title,
+      'LakeLM | Affordable AI Model API with Transparent Pricing'
+    )
+    assert.equal(
+      resolveSeoMetadata('/', 'Example API').title,
+      'Example API | Affordable AI Model API with Transparent Pricing'
+    )
+  })
+
   test('provides distinct title, description, and keyword metadata for every indexable landing page', () => {
     const paths = [
       '/',
@@ -226,10 +237,10 @@ describe('resolveSeoMetadata', () => {
     assert.notEqual(roleplay.description, characterChat.description)
     assert.equal(companion.indexable, true)
     assert.equal(roleplay.locale, 'en_US')
-    assert.equal(isEnglishMarketingPath('/'), false)
-    assert.equal(isEnglishMarketingPath('/about'), false)
+    assert.equal(isEnglishMarketingPath('/'), true)
+    assert.equal(isEnglishMarketingPath('/about'), true)
     assert.equal(isEnglishMarketingPath('/character-chat-api/'), true)
-    assert.equal(isEnglishMarketingPath('/pricing'), false)
+    assert.equal(isEnglishMarketingPath('/pricing'), true)
   })
 
   test('returns indexable English metadata for the API quickstart', () => {
@@ -257,7 +268,7 @@ describe('resolveSeoMetadata', () => {
     )
     assert.equal(
       customHome.title,
-      'Affordable AI Model API with Transparent Pricing | Example API'
+      'Example API | Affordable AI Model API with Transparent Pricing'
     )
     assert.doesNotMatch(customDocs.title, /LakeLM/)
   })

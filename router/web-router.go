@@ -1219,7 +1219,11 @@ func seoMetadataForPathWithLookups(requestPath string, findModel seoModelLookup,
 	}
 
 	if page, ok := publicPageSEOMetadataByPath[path]; ok {
-		metadata.title = page.Title + " | " + seoBrand
+		if path == "/" {
+			metadata.title = seoBrand + " | " + page.Title
+		} else {
+			metadata.title = page.Title + " | " + seoBrand
+		}
 		metadata.description = page.Description
 		metadata.keywords = page.Keywords
 		metadata.canonical = seoOrigin + path

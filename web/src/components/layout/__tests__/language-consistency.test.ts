@@ -31,8 +31,16 @@ const publicPageSources = [
   '../../../features/cost-calculator/index.tsx',
 ] as const
 
-describe('public navigation language consistency', () => {
-  test('keeps the shared public chrome on the selected interface language', () => {
+describe('public language and header consistency', () => {
+  test('keeps marketing pages inside one English language boundary', () => {
+    const rootRouteSource = readFileSync(
+      new URL('../../../routes/__root.tsx', import.meta.url),
+      'utf8'
+    )
+
+    assert.match(rootRouteSource, /PublicEnglishBoundary/)
+    assert.match(rootRouteSource, /isEnglishMarketingPath\(pathname\)/)
+
     for (const relativePath of publicPageSources) {
       const source = readFileSync(
         new URL(relativePath, import.meta.url),
@@ -44,23 +52,60 @@ describe('public navigation language consistency', () => {
     }
   })
 
-  test('localizes the home and About bodies with the selected interface language', () => {
-    const homeTranslationSource = readFileSync(
-      new URL(
-        '../../../features/home/use-home-translation.ts',
-        import.meta.url
-      ),
+  test('marks every public product route as English', () => {
+    for (const pathname of [
+      '/',
+      '/about',
+      '/docs',
+      '/pricing',
+      '/pricing/example-model',
+      '/rankings',
+      '/roleplay-ai-api',
+      '/character-chat-api',
+      '/ai-companion-api',
+      '/openai-compatible-api',
+      '/llm-cost-calculator',
+    ]) {
+      assert.equal(isEnglishMarketingPath(pathname), true, pathname)
+    }
+  })
+
+  test('keeps the public header on the native console frame and coordinates', () => {
+    const publicHeaderSource = readFileSync(
+      new URL('../components/public-header.tsx', import.meta.url),
       'utf8'
     )
-    const aboutSource = readFileSync(
-      new URL('../../../features/about/index.tsx', import.meta.url),
+    const headerFrameSource = readFileSync(
+      new URL('../components/header.tsx', import.meta.url),
+      'utf8'
+    )
+    const appHeaderSource = readFileSync(
+      new URL('../components/app-header.tsx', import.meta.url),
+      'utf8'
+    )
+    const themeSource = readFileSync(
+      new URL('../../../styles/theme.css', import.meta.url),
       'utf8'
     )
 
-    assert.doesNotMatch(homeTranslationSource, /getFixedT/)
-    assert.doesNotMatch(aboutSource, /getFixedT/)
-    assert.equal(isEnglishMarketingPath('/'), false)
-    assert.equal(isEnglishMarketingPath('/about'), false)
-    assert.equal(isEnglishMarketingPath('/docs'), true)
+    assert.doesNotMatch(publicHeaderSource, /setScrolled|window\.scrollY/)
+    assert.doesNotMatch(publicHeaderSource, /availableLinks|consoleLink/)
+    assert.match(publicHeaderSource, /isEnglishMarketingPath\(pathname\)/)
+    assert.match(publicHeaderSource, /h-\[var\(--app-header-height,3rem\)\]/)
+    assert.match(publicHeaderSource, /size-8 shrink-0/)
+    assert.match(
+      publicHeaderSource,
+      /absolute inset-0 hidden items-center justify-center lg:flex/
+    )
+    assert.match(
+      appHeaderSource,
+      /absolute inset-0 hidden items-center justify-center lg:flex/
+    )
+    assert.match(
+      headerFrameSource,
+      /relative flex h-full items-center gap-1\.5 px-2 sm:gap-2 sm:px-3/
+    )
+    assert.match(headerFrameSource, /h-\[var\(--app-header-height,3rem\)\]/)
+    assert.match(themeSource, /--app-header-height:\s*3rem/)
   })
 })

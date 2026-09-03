@@ -40,19 +40,6 @@ describe('resolveSeoMetadata', () => {
     assert.equal(isModelDetailSeoPath('/pricing/'), false)
   })
 
-  test('keeps every indexable public product route semantically English', () => {
-    for (const path of [
-      '/',
-      '/about',
-      '/docs',
-      '/pricing',
-      '/pricing/vendor%2Fmodel',
-      '/rankings',
-    ]) {
-      assert.equal(isEnglishMarketingPath(path), true, path)
-    }
-  })
-
   test('keeps the static homepage fallback aligned with the shared manifest', () => {
     const html = readFileSync(
       new URL('../../../index.html', import.meta.url),
@@ -239,10 +226,10 @@ describe('resolveSeoMetadata', () => {
     assert.notEqual(roleplay.description, characterChat.description)
     assert.equal(companion.indexable, true)
     assert.equal(roleplay.locale, 'en_US')
-    assert.equal(isEnglishMarketingPath('/'), true)
-    assert.equal(isEnglishMarketingPath('/about'), true)
+    assert.equal(isEnglishMarketingPath('/'), false)
+    assert.equal(isEnglishMarketingPath('/about'), false)
     assert.equal(isEnglishMarketingPath('/character-chat-api/'), true)
-    assert.equal(isEnglishMarketingPath('/pricing'), true)
+    assert.equal(isEnglishMarketingPath('/pricing'), false)
   })
 
   test('returns indexable English metadata for the API quickstart', () => {

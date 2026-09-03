@@ -59,7 +59,6 @@ export function PublicLayout(props: PublicLayoutProps) {
       <PublicHeader
         navContent={props.navContent}
         navLinks={props.navLinks}
-        showLanguageSwitcher={false}
         showThemeSwitch={props.showThemeSwitch}
         showAuthButtons={props.showAuthButtons}
         showNotifications={props.showNotifications}

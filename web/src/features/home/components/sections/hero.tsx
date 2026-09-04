@@ -98,30 +98,6 @@ function LakeDepthBackdrop() {
   )
 }
 
-function CherryStudioMark() {
-  return (
-    <svg
-      aria-hidden='true'
-      focusable='false'
-      viewBox='0 0 24 24'
-      className='size-[18px] shrink-0'
-    >
-      <path
-        fill='#EA5E5D'
-        d='M6.513 18.419c-1.6 0-3.107-.64-4.247-1.802A6.146 6.146 0 0 1 .5 12.287c0-1.63.626-3.168 1.766-4.33 1.14-1.162 2.647-1.802 4.247-1.802s3.132.655 4.25 1.795c.835.849.835 2.23 0 3.078a2.11 2.11 0 0 1-3.02 0 1.737 1.737 0 0 0-1.234-.521c-.945 0-1.744.813-1.744 1.776 0 .964.799 1.777 1.744 1.777.46 0 .907-.19 1.234-.522a2.11 2.11 0 0 1 3.02 0c.835.85.835 2.23 0 3.079a5.997 5.997 0 0 1-4.25 1.794v.008Z'
-      />
-      <path
-        fill='#EA5E5D'
-        d='M12.026 24c-1.6 0-3.107-.64-4.247-1.802a6.146 6.146 0 0 1-1.766-4.33c0-1.63.644-3.193 1.762-4.337a2.11 2.11 0 0 1 3.021 0c.834.849.834 2.23 0 3.078-.324.331-.51.788-.51 1.255 0 .964.798 1.777 1.744 1.777.945 0 1.744-.813 1.744-1.777 0-.341-.083-.83-.475-1.233a6.255 6.255 0 0 1-1.77-4.348c0-1.615.627-3.168 1.767-4.33s2.646-1.802 4.247-1.802c1.6 0 3.107.64 4.247 1.802a6.146 6.146 0 0 1 1.766 4.33c0 1.63-.644 3.194-1.762 4.337a2.11 2.11 0 0 1-3.021 0 2.206 2.206 0 0 1 0-3.078c.323-.331.51-.788.51-1.255 0-.964-.798-1.777-1.744-1.777s-1.744.813-1.744 1.777c0 .47.19.935.521 1.27 1.115 1.136 1.727 2.667 1.727 4.311a6.122 6.122 0 0 1-1.766 4.33C15.137 23.36 13.63 24 12.03 24h-.004Z'
-      />
-      <path
-        fill='#23AF69'
-        d='M12.026 6.867 8.53 3.587a1.336 1.336 0 1 1 1.827-1.949l1.4 1.313L13.744.495a1.336 1.336 0 0 1 2.075 1.68l-3.798 4.692h.004Z'
-      />
-    </svg>
-  )
-}
-
 export function Hero(props: HeroProps) {
   const { t } = useHomeTranslation()
   const { status } = useStatus()
@@ -252,46 +228,6 @@ export function Hero(props: HeroProps) {
                 {renderDocsButton()}
               </>
             )}
-          </div>
-
-          {/* Supported Apps */}
-          <div
-            className='landing-animate-fade-up mt-10 w-full max-w-md'
-            style={{ animationDelay: '240ms' }}
-          >
-            <div className='mb-4 flex flex-col gap-1'>
-              <span className='text-muted-foreground text-sm font-semibold'>
-                {t('Connect the clients you already use')}
-              </span>
-              <p className='text-muted-foreground text-sm leading-relaxed'>
-                {t(
-                  'Use familiar request formats, then choose models by quality, latency, and price.'
-                )}
-              </p>
-            </div>
-            <div className='flex flex-wrap items-center gap-3'>
-              <a
-                href='https://cherry-ai.com'
-                target='_blank'
-                rel='noopener noreferrer'
-                className='group border-border/40 bg-muted/30 text-foreground/70 hover:border-border hover:bg-muted hover:text-foreground inline-flex min-h-11 items-center gap-2 rounded-md border px-3 py-1.5 text-sm font-medium transition-colors'
-              >
-                <CherryStudioMark />
-                <span>Cherry Studio</span>
-              </a>
-              <a
-                href='https://ccswitch.io'
-                target='_blank'
-                rel='noopener noreferrer'
-                className='group border-border/40 bg-muted/30 text-foreground/70 hover:border-border hover:bg-muted hover:text-foreground inline-flex min-h-11 items-center gap-2 rounded-md border px-3 py-1.5 text-sm font-medium transition-colors'
-              >
-                <span
-                  aria-hidden='true'
-                  className="bg-primary/10 text-primary flex size-[18px] shrink-0 items-center justify-center rounded-sm text-[8px] font-bold before:content-['CC']"
-                />
-                <span>CC Switch</span>
-              </a>
-            </div>
           </div>
         </div>
 

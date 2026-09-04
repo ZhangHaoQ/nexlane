@@ -67,6 +67,11 @@ test('marks account and console destinations from public marketing pages', () =>
   }
 })
 
+test('keeps homepage conversion links away from third-party client sites', () => {
+  assert.doesNotMatch(heroSource, /cherry-ai\.com/)
+  assert.doesNotMatch(heroSource, /ccswitch\.io/)
+})
+
 test('keeps rankings promotion disabled and preserves a docs fallback on solution pages', () => {
   assert.match(solutionsSource, /PROMOTE_RANKINGS_IN_PUBLIC_NAVIGATION/)
   assert.match(solutionsSource, /usePublicModuleLinkPolicy\('rankings'\)/)

@@ -101,6 +101,7 @@ describe('public language and header consistency', () => {
       appHeaderSource,
       /absolute inset-0 hidden items-center justify-center lg:flex/
     )
+    assert.match(appHeaderSource, /<Search className='lg:w-32 xl:w-64' \/>/)
     assert.match(
       headerFrameSource,
       /relative flex h-full items-center gap-1\.5 px-2 sm:gap-2 sm:px-3/

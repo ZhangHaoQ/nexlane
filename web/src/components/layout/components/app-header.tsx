@@ -114,21 +114,20 @@ export function AppHeader({
     <Header>
       <SystemBrand variant='inline' />
 
-      {showTopNav && (
-        <div className='pointer-events-none absolute inset-0 hidden items-center justify-center lg:flex'>
-          <div className='pointer-events-auto'>
-            <TopNav links={links} />
-          </div>
-        </div>
-      )}
-
       {leftContent ? (
         <div className='ms-2 flex items-center'>{leftContent}</div>
       ) : null}
 
       {rightContent ?? (
         <div className='ms-auto flex items-center gap-1 sm:gap-2'>
-          {showSearch && <Search />}
+          {showTopNav && (
+            <div className='pointer-events-none absolute inset-0 hidden items-center justify-center lg:flex'>
+              <div className='pointer-events-auto'>
+                <TopNav links={links} />
+              </div>
+            </div>
+          )}
+          {showSearch && <Search className='lg:w-32 xl:w-64' />}
           {showNotifications && (
             <NotificationPopover
               open={notifications.popoverOpen}

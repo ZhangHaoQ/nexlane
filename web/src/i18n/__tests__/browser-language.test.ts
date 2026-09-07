@@ -26,11 +26,28 @@ import {
   writeStoredInterfaceLanguage,
 } from '../browser-language'
 import {
+  INTERFACE_LANGUAGE_OPTIONS,
   matchInterfaceLanguage,
   normalizeInterfaceLanguage,
 } from '../languages'
 
 describe('browser interface language preference', () => {
+  test('lists English first and both Chinese variants last', () => {
+    assert.deepEqual(
+      INTERFACE_LANGUAGE_OPTIONS.map(({ code }) => code),
+      ['en', 'fr', 'ru', 'ja', 'vi', 'zhCN', 'zhTW']
+    )
+  })
+
+  test('keeps saved Chinese preferences regardless of menu order', () => {
+    for (const language of ['zhCN', 'zhTW']) {
+      assert.equal(
+        resolveInterfaceLanguagePreference(language, ['en-US']),
+        language
+      )
+    }
+  })
+
   test('prefers a stored language over browser languages', () => {
     assert.equal(
       resolveInterfaceLanguagePreference('fr-FR', ['ja-JP', 'en-US']),

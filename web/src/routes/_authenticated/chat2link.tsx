@@ -24,7 +24,11 @@ import { toast } from 'sonner'
 
 import { useActiveChatKey } from '@/features/chat/hooks/use-active-chat-key'
 import { useChatPresets } from '@/features/chat/hooks/use-chat-presets'
-import { resolveChatUrl } from '@/features/chat/lib/chat-links'
+import {
+  chatLinkRequiresApiKey,
+  resolveChatUrl,
+} from '@/features/chat/lib/chat-links'
+import { useStatus } from '@/hooks/use-status'
 
 export const Route = createFileRoute('/_authenticated/chat2link')({
   component: Chat2LinkPage,
@@ -34,27 +38,29 @@ function Chat2LinkPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const { chatPresets, serverAddress } = useChatPresets()
+  const { loading: statusLoading } = useStatus()
 
   const firstWebPreset = useMemo(
     () => chatPresets.find((p) => p.type === 'web'),
     [chatPresets]
   )
 
-  const { data: activeKey, error: keyError } = useActiveChatKey(
-    Boolean(firstWebPreset)
+  const requiresKey = Boolean(
+    firstWebPreset && chatLinkRequiresApiKey(firstWebPreset.url)
   )
+  const { data: activeKey, error: keyError } = useActiveChatKey(requiresKey)
 
   useEffect(() => {
+    if (statusLoading) return
     if (!firstWebPreset) {
-      if (chatPresets.length > 0) {
-        toast.error(t('No available Web chat links'))
-      }
+      toast.error(t('No available Web chat links'))
+      navigate({ to: '/dashboard', replace: true })
       return
     }
 
-    if (activeKey === undefined && !keyError) return
+    if (requiresKey && activeKey === undefined && !keyError) return
 
-    if (keyError || !activeKey) {
+    if (requiresKey && (keyError || !activeKey)) {
       const message =
         keyError instanceof Error
           ? keyError.message
@@ -72,9 +78,14 @@ function Chat2LinkPage() {
 
     if (url) {
       window.location.href = url
+    } else {
+      toast.error(t('Invalid chat link. Please contact your administrator.'))
+      navigate({ to: '/dashboard', replace: true })
     }
   }, [
     firstWebPreset,
+    statusLoading,
+    requiresKey,
     activeKey,
     keyError,
     serverAddress,

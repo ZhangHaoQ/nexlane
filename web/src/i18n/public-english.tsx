@@ -17,13 +17,14 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { createInstance } from 'i18next'
-import { I18nextProvider, initReactI18next } from 'react-i18next'
+import { I18nextProvider } from 'react-i18next'
 
 import en from './en-runtime.json'
 
 const publicEnglishI18n = createInstance()
 
-void publicEnglishI18n.use(initReactI18next).init({
+// The page-scoped provider must not register itself as React's global instance.
+void publicEnglishI18n.init({
   lng: 'en',
   resources: { en },
   fallbackLng: 'en',

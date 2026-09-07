@@ -31,9 +31,9 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { useNotifications } from '@/hooks/use-notifications'
 import { useSystemConfig } from '@/hooks/use-system-config'
 import { useTopNavLinks } from '@/hooks/use-top-nav-links'
+import { toIntlLocale } from '@/i18n/languages'
 import { DEFAULT_LOGO } from '@/lib/constants'
 import { getPublicAppLinkRel } from '@/lib/seo'
-import { isEnglishMarketingPath } from '@/lib/seo-routes'
 import { cn } from '@/lib/utils'
 import { useAuthStore } from '@/stores/auth-store'
 
@@ -97,7 +97,7 @@ export function PublicHeader(props: PublicHeaderProps) {
     translationLanguage,
   } = props
 
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const navigate = useNavigate()
   const [mobileOpen, setMobileOpen] = useState(false)
   const [authPromptTarget, setAuthPromptTarget] =
@@ -118,8 +118,7 @@ export function PublicHeader(props: PublicHeaderProps) {
   const notifications = useNotifications()
   const routerState = useRouterState()
   const pathname = routerState.location.pathname
-  const displayLanguageSwitcher =
-    showLanguageSwitcher && !isEnglishMarketingPath(pathname)
+  const displayLanguageSwitcher = showLanguageSwitcher
   const translate = useCallback(
     (key: string, options?: Record<string, string | number>) =>
       translationLanguage
@@ -334,6 +333,9 @@ export function PublicHeader(props: PublicHeaderProps) {
     <>
       <header
         data-public-header
+        lang={toIntlLocale(
+          translationLanguage || i18n.resolvedLanguage || i18n.language
+        )}
         className='bg-background/80 border-border/40 pointer-events-none fixed inset-x-0 top-0 z-50 h-[var(--app-header-height,3rem)] border-b backdrop-blur-md'
       >
         <div className='pointer-events-auto h-full'>
@@ -503,6 +505,9 @@ export function PublicHeader(props: PublicHeaderProps) {
       <div
         ref={mobileMenuRef}
         id={MOBILE_NAVIGATION_ID}
+        lang={toIntlLocale(
+          translationLanguage || i18n.resolvedLanguage || i18n.language
+        )}
         role='dialog'
         aria-modal={mobileOpen ? true : undefined}
         aria-label={translate('Navigation menu')}

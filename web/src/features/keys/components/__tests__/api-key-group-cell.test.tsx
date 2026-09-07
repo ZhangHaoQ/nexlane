@@ -199,6 +199,7 @@ describe('API key group table cell', () => {
       null
     )
     assert.equal(container.textContent?.includes('Auto'), true)
+    assert.equal(container.textContent?.includes('Cross-group'), false)
     assert.equal(container.textContent?.includes('Ratio'), false)
 
     await act(async () => root.unmount())

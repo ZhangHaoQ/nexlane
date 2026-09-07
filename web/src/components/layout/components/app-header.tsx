@@ -127,7 +127,7 @@ export function AppHeader({
               </div>
             </div>
           )}
-          {showSearch && <Search className='lg:w-32 xl:w-64' />}
+          {showSearch && <Search compact />}
           {showNotifications && (
             <NotificationPopover
               open={notifications.popoverOpen}

@@ -44,6 +44,7 @@ const localeLoaders: Partial<
 }
 
 const languageLoads = new Map<string, Promise<void>>()
+let languageRequest = 0
 
 export const resources = { en } as const
 
@@ -88,9 +89,19 @@ async function ensureLanguageResource(
 }
 
 export async function changeInterfaceLanguage(language: string) {
-  const normalized = await ensureLanguageResource(language)
+  const request = ++languageRequest
+  let normalized: InterfaceLanguageCode
+  try {
+    normalized = await ensureLanguageResource(language)
+  } catch (error) {
+    if (request !== languageRequest) return false
+    throw error
+  }
+  if (request !== languageRequest) return false
   await i18n.changeLanguage(normalized)
+  if (request !== languageRequest) return false
   persistBrowserInterfaceLanguage(normalized)
+  return true
 }
 
 const initialization = i18n.use(initReactI18next).init({

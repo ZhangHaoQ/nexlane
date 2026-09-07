@@ -46,7 +46,7 @@ function ChatRouteComponent() {
   const preset = useMemo(() => {
     const index = Number(chatId)
     if (!Number.isInteger(index)) return undefined
-    return chatPresets[index]
+    return chatPresets.find((item) => item.id === String(index))
   }, [chatId, chatPresets])
 
   const isWebLink = preset?.type === 'web'
@@ -159,6 +159,14 @@ function ChatRouteComponent() {
       key={iframeSrc}
       className='h-full w-full border-0'
       allow='camera; microphone'
+      // Only foreign origins keep their own storage. Same-origin scripts must
+      // not be able to remove the sandbox through access to the parent DOM.
+      sandbox={
+        new URL(iframeSrc).origin === window.location.origin
+          ? 'allow-scripts allow-forms allow-popups allow-downloads'
+          : 'allow-scripts allow-same-origin allow-forms allow-popups allow-downloads'
+      }
+      referrerPolicy='no-referrer'
       title={`Chat preset: ${preset.name}`}
     />
   )

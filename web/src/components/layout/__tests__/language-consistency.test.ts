@@ -90,7 +90,10 @@ describe('public language and header consistency', () => {
 
     assert.doesNotMatch(publicHeaderSource, /setScrolled|window\.scrollY/)
     assert.doesNotMatch(publicHeaderSource, /availableLinks|consoleLink/)
-    assert.match(publicHeaderSource, /isEnglishMarketingPath\(pathname\)/)
+    assert.doesNotMatch(
+      publicHeaderSource,
+      /!isEnglishMarketingPath\(pathname\)/
+    )
     assert.match(publicHeaderSource, /h-\[var\(--app-header-height,3rem\)\]/)
     assert.match(publicHeaderSource, /size-8 shrink-0/)
     assert.match(
@@ -101,12 +104,25 @@ describe('public language and header consistency', () => {
       appHeaderSource,
       /absolute inset-0 hidden items-center justify-center lg:flex/
     )
-    assert.match(appHeaderSource, /<Search className='lg:w-32 xl:w-64' \/>/)
+    assert.match(appHeaderSource, /<Search compact \/>/)
     assert.match(
       headerFrameSource,
       /relative flex h-full items-center gap-1\.5 px-2 sm:gap-2 sm:px-3/
     )
     assert.match(headerFrameSource, /h-\[var\(--app-header-height,3rem\)\]/)
     assert.match(themeSource, /--app-header-height:\s*3rem/)
+  })
+
+  test('keeps global navigation language independent of English page content', () => {
+    const layoutSource = readFileSync(
+      new URL('../components/public-layout.tsx', import.meta.url),
+      'utf8'
+    )
+
+    assert.match(
+      layoutSource,
+      /<I18nextProvider i18n=\{interfaceI18n\}>\s*<PublicHeader/
+    )
+    assert.match(layoutSource, /useInterfaceTranslation\(\)/)
   })
 })

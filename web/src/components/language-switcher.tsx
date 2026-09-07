@@ -28,20 +28,18 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { changeInterfaceLanguage } from '@/i18n/config'
 import {
   INTERFACE_LANGUAGE_OPTIONS,
   normalizeInterfaceLanguage,
 } from '@/i18n/languages'
-import { api } from '@/lib/api'
-import { useAuthStore } from '@/stores/auth-store'
+import { setUserInterfaceLanguage } from '@/i18n/user-language-preference'
+import { showErrorToast } from '@/lib/lazy-toast'
 
 export function LanguageSwitcher(props: {
   translationLanguage?: string
   defaultOpen?: boolean
 }) {
   const { i18n, t } = useTranslation()
-  const user = useAuthStore((s) => s.auth.user)
   const currentLanguage = normalizeInterfaceLanguage(i18n.language)
   const changeLanguageLabel = props.translationLanguage
     ? t('Change language', { lng: props.translationLanguage })
@@ -49,16 +47,12 @@ export function LanguageSwitcher(props: {
   const handleChangeLanguage = useCallback(
     async (code: string) => {
       try {
-        await changeInterfaceLanguage(code)
-        if (user) {
-          await api.put('/api/user/self', { language: code })
-        }
+        await setUserInterfaceLanguage(code)
       } catch {
-        // Loading a language is best-effort. Keep the current interface intact
-        // if the translation chunk or preference request is unavailable.
+        void showErrorToast(t('Failed to update settings'))
       }
     },
-    [user]
+    [t]
   )
   const handleLanguageValueChange = useCallback(
     (code: string) => {

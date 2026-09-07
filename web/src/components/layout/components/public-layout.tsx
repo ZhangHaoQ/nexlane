@@ -16,7 +16,11 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { useTranslation } from 'react-i18next'
+import { I18nextProvider } from 'react-i18next'
+
+import interfaceI18n from '@/i18n/config'
+import { toIntlLocale } from '@/i18n/languages'
+import { useInterfaceTranslation } from '@/i18n/use-interface-translation'
 
 import type { TopNavLink } from '../types'
 import { PublicHeader, type PublicHeaderProps } from './public-header'
@@ -35,7 +39,7 @@ type PublicLayoutProps = {
 }
 
 export function PublicLayout(props: PublicLayoutProps) {
-  const { t } = useTranslation()
+  const { t, language } = useInterfaceTranslation()
   const translationLanguage = props.headerProps?.translationLanguage
   const skipLabel = translationLanguage
     ? t('Skip to main content', { lng: translationLanguage })
@@ -45,6 +49,7 @@ export function PublicLayout(props: PublicLayoutProps) {
     <div className='bg-background text-foreground relative min-h-svh overflow-x-clip'>
       <a
         href='#main-content'
+        lang={toIntlLocale(translationLanguage || language)}
         onClick={(event) => {
           event.preventDefault()
           const mainContent =
@@ -56,16 +61,18 @@ export function PublicLayout(props: PublicLayoutProps) {
       >
         {skipLabel}
       </a>
-      <PublicHeader
-        navContent={props.navContent}
-        navLinks={props.navLinks}
-        showThemeSwitch={props.showThemeSwitch}
-        showAuthButtons={props.showAuthButtons}
-        showNotifications={props.showNotifications}
-        logo={props.logo}
-        siteName={props.siteName}
-        {...props.headerProps}
-      />
+      <I18nextProvider i18n={interfaceI18n}>
+        <PublicHeader
+          navContent={props.navContent}
+          navLinks={props.navLinks}
+          showThemeSwitch={props.showThemeSwitch}
+          showAuthButtons={props.showAuthButtons}
+          showNotifications={props.showNotifications}
+          logo={props.logo}
+          siteName={props.siteName}
+          {...props.headerProps}
+        />
+      </I18nextProvider>
 
       {props.showMainContainer !== false ? (
         <main

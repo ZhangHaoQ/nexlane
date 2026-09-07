@@ -17,6 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { BILLING_CACHE_VAR_MAP } from './billing-expr'
+import { evaluatePricingExpression } from './pricing-expression-evaluator'
 
 export const CACHE_MODE_TIMED = 'timed'
 export const CACHE_MODE_GENERIC = 'generic'
@@ -234,7 +235,7 @@ export function tryParseVisualConfig(
 
     const cfg = normalizeVisualConfig({ tiers })
     const regenerated = generateExprFromVisualConfig(cfg)
-    if (regenerated.replace(/\s+/g, '') !== body.replace(/\s+/g, '')) {
+    if (regenerated.replaceAll(/\s+/g, '') !== body.replaceAll(/\s+/g, '')) {
       return null
     }
     return cfg
@@ -279,7 +280,13 @@ export function evalExprLocally(
       return { cost: 0, matchedTier: '', error: null }
     }
     let matchedTier = ''
-    const tierFn = (name: string, value: number) => {
+    const tierFn = (
+      name: number | string | boolean,
+      value: number | string | boolean
+    ) => {
+      if (typeof name !== 'string' || typeof value !== 'number') {
+        throw new Error('Invalid tier arguments')
+      }
       matchedTier = name
       return value
     }
@@ -288,25 +295,38 @@ export function evalExprLocally(
     const cacheCreate1hTokens = extraTokenValues.cacheCreate1hTokens || 0
     const len =
       promptTokens + cacheReadTokens + cacheCreateTokens + cacheCreate1hTokens
-    const env: Record<string, unknown> = {
+    const env: Record<
+      string,
+      number | ((...args: (number | string | boolean)[]) => number)
+    > = {
       p: promptTokens,
       c: completionTokens,
       len,
-      tier: tierFn,
-      max: Math.max,
-      min: Math.min,
-      abs: Math.abs,
-      ceil: Math.ceil,
-      floor: Math.floor,
+      tier: (...args) => {
+        if (args.length !== 2) throw new Error('tier requires two arguments')
+        return tierFn(args[0], args[1])
+      },
+    }
+    for (const name of ['max', 'min', 'abs', 'ceil', 'floor'] as const) {
+      env[name] = (...args) => {
+        const validCount =
+          name === 'max' || name === 'min' ? args.length > 0 : args.length === 1
+        if (
+          !validCount ||
+          args.some((arg) => typeof arg !== 'number' || !Number.isFinite(arg))
+        ) {
+          throw new Error('Invalid pricing function arguments')
+        }
+        return Math[name](...(args as [number]))
+      }
     }
     for (const field of ESTIMATOR_VARS) {
       env[field.var] = extraTokenValues[field.stateKey] || 0
     }
-    const fn = new Function(
-      ...Object.keys(env),
-      `"use strict"; return (${exprStr});`
-    )
-    const cost = Number(fn(...Object.values(env))) || 0
+    const cost = evaluatePricingExpression(exprStr, env)
+    if (cost < 0) {
+      throw new Error('Pricing preview cannot return a negative cost')
+    }
     return { cost, matchedTier, error: null }
   } catch (e) {
     const message = e instanceof Error ? e.message : String(e)

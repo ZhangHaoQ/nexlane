@@ -47,6 +47,53 @@ export type ActiveApiKey = {
 
 const HTTP_REGEX = /^https?:\/\//i
 
+function isSafeChatTemplate(template: string): boolean {
+  if (
+    [...template].some(
+      (char) => char.charCodeAt(0) < 32 || char.charCodeAt(0) === 127
+    )
+  ) {
+    return false
+  }
+  if (/^fluent(?:read)?$/i.test(template)) return true
+  if (!/^[a-z][a-z\d+.-]*:\/\//i.test(template)) return false
+  try {
+    const url = new URL(template)
+    if (
+      [
+        'javascript:',
+        'data:',
+        'file:',
+        'vbscript:',
+        'blob:',
+        'filesystem:',
+        'about:',
+      ].includes(url.protocol)
+    ) {
+      return false
+    }
+    if (
+      !url.hostname ||
+      url.username ||
+      url.password ||
+      /[{}]/.test(url.hostname)
+    ) {
+      return false
+    }
+    const isLocal = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)
+    if (
+      url.protocol === 'http:' &&
+      chatLinkRequiresApiKey(template) &&
+      !isLocal
+    ) {
+      return false
+    }
+    return true
+  } catch {
+    return false
+  }
+}
+
 function toBase64(value: string) {
   if (typeof window !== 'undefined' && typeof window.btoa === 'function') {
     return window.btoa(value)
@@ -125,7 +172,7 @@ export function parseChatConfig(raw: RawChatConfig): ChatPreset[] {
       }
 
       const url = value.trim()
-      if (!url) {
+      if (!url || !isSafeChatTemplate(url)) {
         return null
       }
 
@@ -154,7 +201,8 @@ export function resolveChatUrl({
   apiKey,
   serverAddress,
 }: ResolveChatUrlParams): string {
-  let url = template
+  let url = template.trim()
+  if (!isSafeChatTemplate(url)) return ''
   const safeServerAddress = serverAddress || ''
 
   const safeApiKey = normalizeApiKey(apiKey || '')
@@ -195,7 +243,7 @@ export function resolveChatUrl({
   }
 
   if (safeApiKey) {
-    url = replaceToken(url, '{key}', safeApiKey)
+    url = replaceToken(url, '{key}', encodeURIComponent(safeApiKey))
   }
 
   return url

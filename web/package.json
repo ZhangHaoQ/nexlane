@@ -5,8 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "rsbuild dev",
-    "build": "node scripts/generate-lobe-icon-loaders.mjs --check && node scripts/generate-site-identity.mjs --check && node scripts/verify-static-seo.mjs && node scripts/generate-static-sitemap.mjs --check && rsbuild build",
-    "build:check": "node scripts/generate-lobe-icon-loaders.mjs --check && node scripts/generate-site-identity.mjs --check && node scripts/verify-static-seo.mjs && node scripts/generate-static-sitemap.mjs --check && tsgo -b && rsbuild build",
+    "build": "node scripts/check-product-language.mjs && node scripts/generate-lobe-icon-loaders.mjs --check && node scripts/generate-site-identity.mjs --check && node scripts/verify-static-seo.mjs && node scripts/generate-static-sitemap.mjs --check && rsbuild build",
+    "build:check": "node scripts/check-product-language.mjs && node scripts/generate-lobe-icon-loaders.mjs --check && node scripts/generate-site-identity.mjs --check && node scripts/verify-static-seo.mjs && node scripts/generate-static-sitemap.mjs --check && tsgo -b && rsbuild build",
     "typecheck": "tsgo -b",
     "lint": "oxlint -c .oxlintrc.json .",
     "lint:fix": "oxlint -c .oxlintrc.json . --fix",
@@ -24,7 +24,8 @@
     "seo:identity": "node scripts/generate-site-identity.mjs",
     "seo:identity:check": "node scripts/generate-site-identity.mjs --check",
     "seo:static:check": "node scripts/verify-static-seo.mjs",
-    "knip": "knip"
+    "knip": "knip",
+    "language:check": "node scripts/check-product-language.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.6.0",

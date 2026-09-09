@@ -5,6 +5,20 @@ COPY web/package.json web/bun.lock ./
 RUN bun install --frozen-lockfile
 COPY ./web ./
 COPY ./VERSION /build/VERSION
+# The product-language build check also inspects backend source.
+COPY ./common /build/common
+COPY ./constant /build/constant
+COPY ./controller /build/controller
+COPY ./dto /build/dto
+COPY ./middleware /build/middleware
+COPY ./model /build/model
+COPY ./oauth /build/oauth
+COPY ./relay /build/relay
+COPY ./relaykit /build/relaykit
+COPY ./router /build/router
+COPY ./service /build/service
+COPY ./setting /build/setting
+COPY ./types /build/types
 RUN DISABLE_ESLINT_PLUGIN='true' VITE_REACT_APP_VERSION=$(cat /build/VERSION) bun run build
 
 FROM golang:1.26.1-alpine@sha256:2389ebfa5b7f43eeafbd6be0c3700cc46690ef842ad962f6c5bd6be49ed82039 AS builder2

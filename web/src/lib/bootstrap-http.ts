@@ -16,6 +16,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
+
 export interface BootstrapHttpResponse<T = unknown> {
   status: number
   data?: T
@@ -56,10 +57,13 @@ export async function requestBootstrapJson<T = unknown>(
   request: BootstrapFetch = fetch
 ): Promise<BootstrapHttpResponse<T>> {
   try {
+    const headers = new Headers(init.headers)
+    headers.set('Accept-Language', 'en')
     const response = await request(input, {
       credentials: 'include',
       cache: 'no-store',
       ...init,
+      headers,
     })
     return {
       status: response.status,

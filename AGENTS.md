@@ -32,7 +32,7 @@ common/        — Shared utilities (JSON, crypto, Redis, env, rate-limit, etc.)
 dto/           — Data transfer objects (request/response structs)
 constant/      — Constants (API types, channel types, context keys)
 types/         — Type definitions (relay formats, file sources, errors)
-i18n/          — Backend internationalization (go-i18n, en/zh)
+i18n/          — Backend messages (go-i18n, English standard)
 oauth/         — OAuth provider implementations
 pkg/           — Internal packages (cachex, ionet)
 web/           — Frontend (React 19, Rsbuild, Base UI, Tailwind)
@@ -43,11 +43,12 @@ web/           — Frontend (React 19, Rsbuild, Base UI, Tailwind)
 
 ### Backend (`i18n/`)
 - Library: `nicksnyder/go-i18n/v2`
-- Languages: en, zh
+- Product errors, email and system notifications use English regardless of UI language.
 
 ### Frontend (`web/src/i18n/`)
 - Library: `i18next` + `react-i18next` + `i18next-browser-languagedetector`
-- Languages: en (base), zh (fallback), zh-TW, fr, ru, ja, vi
+- Languages, in priority order: en (default/fallback), fr, ru, ja, vi, zh, zhTW (Traditional Chinese resource: zh-TW.json). Never select Chinese from browser detection; respect explicit saved choices.
+- All errors and validation messages use English. Add new translated error keys to `web/src/i18n/english-errors.json`; locale loading applies their English standard while preserving normal UI translations.
 - Translation files: `web/src/i18n/locales/{lang}.json` — flat JSON, keys are English source strings
 - Usage: `useTranslation()` hook, call `t('English key')` in components
 - CLI tools: `bun run i18n:sync` (from `web/`)

@@ -37,7 +37,7 @@ func IsVendorNameDuplicated(id int, name string) (bool, error) {
 		return false, nil
 	}
 	var cnt int64
-	err := DB.Model(&Vendor{}).Where("name = ? AND id <> ?", name, id).Count(&cnt).Error
+	err := DB.Model(&Vendor{}).Where("name IN ? AND id <> ?", vendorNameAliases(name, true), id).Count(&cnt).Error
 	return cnt > 0, err
 }
 
@@ -74,7 +74,7 @@ func SearchVendors(keyword string, offset int, limit int) ([]*Vendor, int64, err
 	db := DB.Model(&Vendor{})
 	if keyword != "" {
 		like := "%" + keyword + "%"
-		db = db.Where("name LIKE ? OR description LIKE ?", like, like)
+		db = db.Where("name LIKE ? OR description LIKE ? OR name IN ?", like, like, vendorNameAliases(keyword, false))
 	}
 	var total int64
 	if err := db.Count(&total).Error; err != nil {

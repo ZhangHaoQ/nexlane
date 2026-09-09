@@ -18,7 +18,7 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { ChevronDownIcon } from 'lucide-react'
 import * as React from 'react'
-import { enUS, fr, ja, ru, vi, zhCN } from 'react-day-picker/locale'
+import { enUS, fr, ja, ru, vi, zhCN, zhTW } from 'react-day-picker/locale'
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'
@@ -34,11 +34,12 @@ import { cn } from '@/lib/utils'
 
 const calendarLocales = {
   en: enUS,
-  zh: zhCN,
   fr,
   ru,
   ja,
   vi,
+  zh: zhCN,
+  zhTW,
 } as const
 
 interface DateTimePickerProps {
@@ -65,6 +66,8 @@ export function DateTimePicker({
   const [time, setTime] = React.useState<string>('00:00')
 
   React.useEffect(() => {
+    // Synchronize the editable picker draft when the controlled value changes.
+    // eslint-disable-next-line react/set-state-in-effect
     setDate(value)
     setMonth(value)
     if (value) {

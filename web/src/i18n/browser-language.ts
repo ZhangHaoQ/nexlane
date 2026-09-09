@@ -30,14 +30,10 @@ type LanguageStorageWriter = {
 
 export function resolveInterfaceLanguagePreference(
   storedLanguage: string | null | undefined,
-  browserLanguages: readonly string[]
+  _browserLanguages: readonly string[] = []
 ): InterfaceLanguageCode {
-  for (const candidate of [storedLanguage, ...browserLanguages]) {
-    const matchedLanguage = matchInterfaceLanguage(candidate)
-    if (matchedLanguage) return matchedLanguage
-  }
-
-  return 'en'
+  // Browser locale is not an explicit choice: first-time visitors start in English.
+  return matchInterfaceLanguage(storedLanguage) ?? 'en'
 }
 
 export function readStoredInterfaceLanguage(
@@ -63,12 +59,6 @@ export function writeStoredInterfaceLanguage(
   }
 }
 
-function getBrowserLanguageCandidates(): readonly string[] {
-  if (typeof navigator === 'undefined') return []
-  if (navigator.languages?.length) return navigator.languages
-  return navigator.language ? [navigator.language] : []
-}
-
 function getBrowserLanguageStorage(): Storage | null {
   if (typeof window === 'undefined') return null
   try {
@@ -83,10 +73,7 @@ export function detectBrowserInterfaceLanguage(): InterfaceLanguageCode {
     getBrowserLanguageStorage()
   )
 
-  return resolveInterfaceLanguagePreference(
-    storedLanguage,
-    getBrowserLanguageCandidates()
-  )
+  return resolveInterfaceLanguagePreference(storedLanguage)
 }
 
 export function persistBrowserInterfaceLanguage(

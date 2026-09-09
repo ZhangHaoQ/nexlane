@@ -48,5 +48,5 @@ test('identifies the deferred language control as a menu trigger', () => {
   assert.ok(languageTriggerSource)
   assert.match(languageTriggerSource, /aria-haspopup='menu'/)
   assert.match(languageTriggerSource, /aria-expanded=\{loading\}/)
-  assert.match(languageTriggerSource, /<Languages\s+aria-hidden='true'/)
+  assert.match(languageTriggerSource, /<Globe\s+aria-hidden='true'/)
 })

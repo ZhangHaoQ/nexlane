@@ -16,7 +16,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Bell, Languages, Moon, Sun } from 'lucide-react'
+import { Bell, Globe, Moon, Sun } from 'lucide-react'
 import { lazy, Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -68,7 +68,7 @@ function LanguageTrigger({
       aria-expanded={loading}
       onClick={onClick}
     >
-      <Languages aria-hidden='true' className='size-[1.2rem]' />
+      <Globe aria-hidden='true' className='size-[1.2rem]' />
     </Button>
   )
 }

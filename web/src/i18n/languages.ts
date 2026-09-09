@@ -22,7 +22,8 @@ export const INTERFACE_LANGUAGE_OPTIONS = [
   { code: 'ru', label: 'Русский' },
   { code: 'ja', label: '日本語' },
   { code: 'vi', label: 'Tiếng Việt' },
-  { code: 'zhCN', label: '简体中文' },
+  // Chinese is available by explicit choice, always after other languages.
+  { code: 'zh', label: '简体中文' },
   { code: 'zhTW', label: '繁體中文' },
 ] as const
 
@@ -37,23 +38,8 @@ export function matchInterfaceLanguage(
   const normalized = value.trim().replaceAll('_', '-').toLowerCase()
   if (!normalized) return null
 
-  if (
-    normalized === 'zhtw' ||
-    normalized === 'zh-tw' ||
-    normalized === 'zh-hk' ||
-    normalized === 'zh-mo' ||
-    normalized.startsWith('zh-hant')
-  ) {
-    return 'zhTW'
-  }
-
-  if (
-    normalized === 'zhcn' ||
-    normalized === 'zh' ||
-    normalized.startsWith('zh-')
-  ) {
-    return 'zhCN'
-  }
+  if (/^zh(?:tw|-(?:tw|hk|mo|hant)(?:-|$))/.test(normalized)) return 'zhTW'
+  if (/^zh(?:cn|-(?:cn|sg|hans)(?:-|$)|$)/.test(normalized)) return 'zh'
 
   const baseLanguage = normalized.split('-')[0]
   const matchedLanguage = INTERFACE_LANGUAGE_OPTIONS.find(
@@ -68,52 +54,20 @@ export function normalizeInterfaceLanguage(
   return matchInterfaceLanguage(value) ?? 'en'
 }
 
-/**
- * Map a browser-detected locale onto the interface language codes this project
- * uses with i18next (`zhCN` / `zhTW`).
- *
- * Browsers report standard BCP-47 tags (`zh-CN`, `zh-TW`, `zh-Hant`, `zh`, ...),
- * but `supportedLngs`/resources use the non-standard camelCase codes, so without
- * this mapping a Chinese browser would never match and fall back to English.
- * Non-Chinese codes are returned unchanged so i18next's own `supportedLngs`
- * matching still applies (e.g. `fr-FR` -> `fr`, `ja` -> `ja`).
- */
+/** Normalize stored or browser locale values to a supported interface language. */
 export function convertDetectedLanguage(value: string): string {
-  const lower = value.trim().replaceAll('_', '-').toLowerCase()
-  if (!lower.startsWith('zh')) return value
-  if (
-    lower === 'zh-tw' ||
-    lower === 'zh-hk' ||
-    lower === 'zh-mo' ||
-    lower.startsWith('zh-hant')
-  ) {
-    return 'zhTW'
-  }
-  return 'zhCN'
+  return normalizeInterfaceLanguage(value)
 }
 
-/**
- * Convert an interface language code (the values i18next uses, such as `zhCN` /
- * `zhTW`) into a valid BCP-47 locale tag that the `Intl.*` APIs accept.
- *
- * `new Intl.NumberFormat('zhCN')` throws `RangeError: Invalid language tag`, so
- * any locale derived from `i18n.language` / `i18n.resolvedLanguage` MUST be run
- * through this before it reaches an `Intl` constructor. Unknown values fall back
- * to `undefined`, which makes `Intl` use the runtime default locale.
- */
-export function toIntlLocale(value?: string | null): string | undefined {
-  if (!value) return undefined
-  switch (value) {
-    case 'zhCN':
-      return 'zh-CN'
-    case 'zhTW':
-      return 'zh-TW'
-    default:
-      break
-  }
+/** Return a supported locale for date and number formatting. */
+export function toIntlLocale(value?: Intl.LocalesArgument | null): string {
+  const candidate = Array.isArray(value) ? value[0] : value
+  if (!candidate || !matchInterfaceLanguage(candidate)) return 'en'
+  if (candidate === 'zhTW') return 'zh-TW'
+  if (candidate === 'zhCN') return 'zh-CN'
   try {
-    return Intl.getCanonicalLocales(value)[0]
+    return Intl.getCanonicalLocales(candidate)[0] ?? 'en'
   } catch {
-    return undefined
+    return normalizeInterfaceLanguage(candidate)
   }
 }

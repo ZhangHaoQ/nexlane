@@ -24,6 +24,7 @@ import {
   persistBrowserInterfaceLanguage,
 } from './browser-language'
 import en from './en-runtime.json'
+import englishErrorKeys from './english-errors.json'
 import {
   normalizeInterfaceLanguage,
   type InterfaceLanguageCode,
@@ -35,11 +36,11 @@ type LocaleModule = { default: LocaleResource }
 const localeLoaders: Partial<
   Record<InterfaceLanguageCode, () => Promise<LocaleModule>>
 > = {
-  zhCN: () => import('./locales/zh.json'),
   fr: () => import('./locales/fr.json'),
   ru: () => import('./locales/ru.json'),
   ja: () => import('./locales/ja.json'),
   vi: () => import('./locales/vi.json'),
+  zh: () => import('./locales/zh.json'),
   zhTW: () => import('./locales/zh-TW.json'),
 }
 
@@ -47,6 +48,16 @@ const languageLoads = new Map<string, Promise<void>>()
 let languageRequest = 0
 
 export const resources = { en } as const
+
+// Error copy is an English product contract, independent of UI language.
+// Keep the same keys for validation, toast and inline errors so interpolation
+// remains intact while ordinary page copy follows the selected language.
+const englishErrors = Object.fromEntries(
+  englishErrorKeys.map((key) => [
+    key,
+    (en.translation as Record<string, string>)[key] ?? key,
+  ])
+)
 
 async function ensureLanguageResource(
   language: string
@@ -72,7 +83,7 @@ async function ensureLanguageResource(
     i18n.addResourceBundle(
       normalized,
       'translation',
-      module.default.translation,
+      { ...module.default.translation, ...englishErrors },
       true,
       true
     )
@@ -109,7 +120,7 @@ const initialization = i18n.use(initReactI18next).init({
   resources,
   partialBundledLanguages: true,
   fallbackLng: 'en',
-  supportedLngs: ['en', 'zhCN', 'fr', 'ru', 'ja', 'vi', 'zhTW'],
+  supportedLngs: ['en', 'fr', 'ru', 'ja', 'vi', 'zh', 'zhTW'],
   load: 'currentOnly',
   nsSeparator: false, // Allow literal colons in keys (e.g., URLs, labels)
   debug: import.meta.env.DEV,

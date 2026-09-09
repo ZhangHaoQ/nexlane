@@ -22,7 +22,7 @@ func GetCodexChannelUsage(c *gin.Context) {
 		c,
 		service.FetchCodexWhamUsage,
 		"failed to fetch codex usage",
-		"获取用量信息失败，请稍后重试",
+		"Failed to retrieve usage information. Please try again later.",
 	)
 }
 
@@ -31,7 +31,7 @@ func GetCodexChannelRateLimitResetCredits(c *gin.Context) {
 		c,
 		service.FetchCodexWhamRateLimitResetCredits,
 		"failed to fetch codex reset credits",
-		"获取重置次数详情失败，请稍后重试",
+		"Failed to retrieve reset details. Please try again later.",
 	)
 }
 
@@ -40,7 +40,7 @@ func ResetCodexChannelUsage(c *gin.Context) {
 		c,
 		service.ConsumeCodexWhamRateLimitResetCredit,
 		"failed to reset codex usage",
-		"重置用量失败，请稍后重试",
+		"Failed to reset usage. Please try again later.",
 	)
 }
 
@@ -85,7 +85,7 @@ func fetchCodexChannelWhamData(
 	oauthKey, err := codex.ParseOAuthKey(strings.TrimSpace(ch.Key))
 	if err != nil {
 		common.SysError("failed to parse oauth key: " + err.Error())
-		c.JSON(http.StatusOK, gin.H{"success": false, "message": "解析凭证失败，请检查渠道配置"})
+		c.JSON(http.StatusOK, gin.H{"success": false, "message": "Failed to parse credentials. Please check the channel configuration."})
 		return
 	}
 	accessToken := strings.TrimSpace(oauthKey.AccessToken)

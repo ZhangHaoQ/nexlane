@@ -16,6 +16,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
+import { toIntlLocale } from '@/i18n/languages'
 import { formatCurrencyFromUSD, formatQuotaWithCurrency } from '@/lib/currency'
 import { formatTimestampToDate } from '@/lib/format'
 
@@ -421,7 +422,7 @@ export function formatRelativeTime(
   try {
     const diffSec = timestamp - Date.now() / 1000
     const absSec = Math.abs(diffSec)
-    const rtf = new Intl.RelativeTimeFormat(locale, {
+    const rtf = new Intl.RelativeTimeFormat(toIntlLocale(locale), {
       numeric: 'always',
       style: 'narrow',
     })
@@ -455,11 +456,6 @@ export function formatRelativeTime(
     }
 
     const formatted = rtf.format(value, unit)
-    const primaryLocale = Array.isArray(locale) ? locale[0] : locale
-    const language = primaryLocale?.toString()
-    if (language?.startsWith('zh')) {
-      return formatted.replaceAll(/(\d)([\u4e00-\u9fff])/g, '$1 $2')
-    }
     return formatted
   } catch {
     return 'Unknown'

@@ -115,11 +115,9 @@ export function UserAuthForm({
     passkeyLoginEnabled || hasWeChatLogin || hasOAuthLogin
 
   useEffect(() => {
-    if (requiresLegalConsent) {
-      setAgreedToLegal(false)
-    } else {
-      setAgreedToLegal(true)
-    }
+    // Reset consent when asynchronously loaded site requirements change.
+    // eslint-disable-next-line react/set-state-in-effect
+    setAgreedToLegal(!requiresLegalConsent)
   }, [requiresLegalConsent])
 
   useEffect(() => {
@@ -432,7 +430,7 @@ export function UserAuthForm({
           onOpenChange={handleWeChatDialogChange}
           title={t('WeChat sign in')}
           description={t(
-            'Scan the QR code to follow the official account and reply with “验证码” to receive your verification code.'
+            'Scan the QR code to follow the official account and request a verification code.'
           )}
           contentClassName='max-w-sm'
           headerClassName='text-left'

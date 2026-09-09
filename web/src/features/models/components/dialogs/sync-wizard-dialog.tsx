@@ -54,7 +54,7 @@ export function SyncWizardDialog({
     syncWizardOptions,
   } = useModels()
   const isMobile = useIsMobile()
-  const [locale, setLocale] = useState<SyncLocale>('zh')
+  const [locale, setLocale] = useState<SyncLocale>('en')
   const [source, setSource] = useState<SyncSource>('official')
   const [isSyncing, setIsSyncing] = useState(false)
 
@@ -64,7 +64,9 @@ export function SyncWizardDialog({
 
   useEffect(() => {
     if (open) {
-      setLocale(syncWizardOptions.locale || 'zh')
+      // Reset the draft when the externally controlled dialog is reopened.
+      // eslint-disable-next-line react/set-state-in-effect
+      setLocale(syncWizardOptions.locale || 'en')
       const preferredSource = SYNC_SOURCE_OPTIONS.find(
         (option) => option.value === syncWizardOptions.source
       )

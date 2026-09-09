@@ -29,25 +29,10 @@ import {
   INTERFACE_LANGUAGE_OPTIONS,
   matchInterfaceLanguage,
   normalizeInterfaceLanguage,
+  toIntlLocale,
 } from '../languages'
 
 describe('browser interface language preference', () => {
-  test('lists English first and both Chinese variants last', () => {
-    assert.deepEqual(
-      INTERFACE_LANGUAGE_OPTIONS.map(({ code }) => code),
-      ['en', 'fr', 'ru', 'ja', 'vi', 'zhCN', 'zhTW']
-    )
-  })
-
-  test('keeps saved Chinese preferences regardless of menu order', () => {
-    for (const language of ['zhCN', 'zhTW']) {
-      assert.equal(
-        resolveInterfaceLanguagePreference(language, ['en-US']),
-        language
-      )
-    }
-  })
-
   test('prefers a stored language over browser languages', () => {
     assert.equal(
       resolveInterfaceLanguagePreference('fr-FR', ['ja-JP', 'en-US']),
@@ -55,19 +40,19 @@ describe('browser interface language preference', () => {
     )
   })
 
-  test('uses the first supported browser language', () => {
+  test('defaults to English even when the browser prefers Chinese', () => {
     assert.equal(
-      resolveInterfaceLanguagePreference(null, ['de-DE', 'zh-Hant-HK']),
-      'zhTW'
+      resolveInterfaceLanguagePreference(null, ['zh-CN', 'zh-Hant-HK']),
+      'en'
     )
   })
 
-  test('normalizes supported region tags and Chinese variants', () => {
+  test('normalizes supported regions and both Chinese variants', () => {
     assert.equal(matchInterfaceLanguage('en-GB'), 'en')
     assert.equal(matchInterfaceLanguage('ru-RU'), 'ru')
     assert.equal(matchInterfaceLanguage('ja-JP'), 'ja')
     assert.equal(matchInterfaceLanguage('vi-VN'), 'vi')
-    assert.equal(matchInterfaceLanguage('zh-Hans-CN'), 'zhCN')
+    assert.equal(matchInterfaceLanguage('zh-Hans-CN'), 'zh')
     assert.equal(matchInterfaceLanguage('zh-hant-hk'), 'zhTW')
     assert.equal(matchInterfaceLanguage('zhTW'), 'zhTW')
   })
@@ -75,6 +60,8 @@ describe('browser interface language preference', () => {
   test('falls back to English when no supported preference exists', () => {
     assert.equal(resolveInterfaceLanguagePreference('de-DE', ['es-MX']), 'en')
     assert.equal(normalizeInterfaceLanguage('unsupported'), 'en')
+    assert.equal(resolveInterfaceLanguagePreference('zhCN', ['zh-CN']), 'zh')
+    assert.equal(resolveInterfaceLanguagePreference('zhTW', ['en-US']), 'zhTW')
   })
 
   test('contains unavailable browser storage', () => {
@@ -98,8 +85,23 @@ describe('browser interface language preference', () => {
       setItem: (key: string, value: string) => values.set(key, value),
     }
 
-    assert.equal(writeStoredInterfaceLanguage(storage, 'zhTW'), true)
-    assert.equal(values.get(INTERFACE_LANGUAGE_STORAGE_KEY), 'zhTW')
-    assert.equal(readStoredInterfaceLanguage(storage), 'zhTW')
+    assert.equal(writeStoredInterfaceLanguage(storage, 'fr'), true)
+    assert.equal(values.get(INTERFACE_LANGUAGE_STORAGE_KEY), 'fr')
+    assert.equal(readStoredInterfaceLanguage(storage), 'fr')
   })
+})
+
+test('explicit Chinese formatting preferences are respected; missing preferences use English', () => {
+  assert.equal(toIntlLocale('zh-CN'), 'zh-CN')
+  assert.equal(toIntlLocale(['zh-TW', 'fr']), 'zh-TW')
+  assert.equal(toIntlLocale(undefined), 'en')
+  assert.equal(toIntlLocale('fr-FR'), 'fr-FR')
+})
+
+test('English is first and both Chinese languages remain last in every menu', () => {
+  assert.deepEqual(
+    INTERFACE_LANGUAGE_OPTIONS.slice(-2).map((option) => option.code),
+    ['zh', 'zhTW']
+  )
+  assert.equal(INTERFACE_LANGUAGE_OPTIONS[0].code, 'en')
 })

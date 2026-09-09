@@ -76,7 +76,7 @@ export function WeChatBindDialog(props: WeChatBindDialogProps) {
       onOpenChange={handleOpenChange}
       title={t('Bind WeChat Account')}
       description={t(
-        'Scan the QR code to follow the official account and reply with “验证码” to receive your verification code.'
+        'Scan the QR code to follow the official account and request a verification code.'
       )}
       contentClassName='max-w-sm'
       contentHeight='auto'

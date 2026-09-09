@@ -16,7 +16,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Languages } from 'lucide-react'
+import { Globe } from 'lucide-react'
 import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -66,7 +66,7 @@ export function LanguageSwitcher(props: {
       <DropdownMenuTrigger
         render={<Button variant='ghost' size='icon' className='size-11' />}
       >
-        <Languages aria-hidden='true' className='size-[1.2rem]' />
+        <Globe aria-hidden='true' className='size-[1.2rem]' />
         <span className='sr-only'>{changeLanguageLabel}</span>
       </DropdownMenuTrigger>
       <DropdownMenuContent align='end'>

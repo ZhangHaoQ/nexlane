@@ -18,6 +18,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
+import { FeishuOperationsPanel } from '../integrations/feishu-operations'
 import { GrowthReportPanel } from '../integrations/growth-report'
 import { MonitoringSettingsSection } from '../integrations/monitoring-settings-section'
 import { WorkerSettingsSection } from '../integrations/worker-settings-section'
@@ -48,6 +49,7 @@ const OPERATIONS_SECTIONS = [
     build: (settings: OperationsSettings) => (
       <div className='space-y-6'>
         <GrowthReportPanel />
+        <FeishuOperationsPanel />
         <MonitoringSettingsSection
           defaultValues={{
             QuotaRemindThreshold: settings.QuotaRemindThreshold,

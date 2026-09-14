@@ -50,3 +50,41 @@ Four additional issues were fixed after the first acceptance pass:
 - SPA query/filter changes, hash navigation, and revalidation no longer inflate page views. Path changes and back navigation count normally; tracking remains in-memory and anonymous.
 
 Regression checks cover stalled plain/TLS SMTP greetings, an accepted message followed by a lost QUIT reply, and page-view counting across repeated route resolution and back navigation. Relevant Go packages, relaykit independent build, frontend typecheck/build, three analytics tests and changed-file lint passed. No production mail was sent and no release was triggered.
+
+## Feishu operations notifications
+
+The `feishu_operations` leased task runs every minute when a bot destination is configured. It writes notifications to the primary database before sending. It supports an official Feishu or Lark custom bot, with optional signing. Credentials are never returned by the status API or copied into notification bodies.
+
+Configuration precedence:
+
+1. Set `LAKELM_FEISHU_WEBHOOK_URL` and optional `LAKELM_FEISHU_SIGNING_SECRET` in the deployment's secret settings. This adds Feishu alongside the root account's existing email notification method.
+2. Otherwise reuse the root account's notification settings if its selected method is Webhook and the URL is an official Feishu/Lark bot URL. Existing generic webhooks remain supported. The legacy commerce poll avoids duplicating the new incident notices to the root Feishu destination.
+
+Use HTTPS on `open.feishu.cn` or `open.larksuite.com`, with `/open-apis/bot/v2/hook/<bot-id>`. Configure any bot keyword rule to accept `LakeLM`. Requests go directly through the protected HTTP client, have an eight-second deadline, refuse redirects and check the Feishu result code as well as HTTP status. Generic Worker proxy settings do not route the dedicated operations sender. Changing environment settings requires a restart; changing the root preference takes effect on subsequent checks. Removing both configurations pauses collection and delivery; unsent rows remain stored.
+
+| Notification | Trigger and limits |
+| --- | --- |
+| API credit top-up completed | Reconciles committed successful top-up records with valid completion timestamps, across providers. The first activation starts at that time, avoiding a historical flood; later runs catch up up to seven days, 250 new rows per pass. Shows the internal order ID and recorded amount without guessing currency. This excludes subscription orders. |
+| Stripe payment failure | Verified `payment_intent.payment_failed` or `checkout.session.async_payment_failed` associated with a local Stripe top-up. |
+| Stripe refund / dispute | Verified `charge.refunded`, `charge.dispute.created`, `charge.dispute.closed`, associated through a known PaymentIntent link. Reports a need for review; never changes credits or refunds automatically. |
+| Stripe paid but local order incomplete | A verified paid Checkout completion or asynchronous success event still has a non-successful local top-up record after the existing fulfillment handler. |
+| Orders overdue / inconsistent | Pending orders exceed the configured threshold, or status and completion timestamps disagree. Abandoned checkout can cause pending warnings. |
+| Upstream balances low / stale | Uses recorded provider balances and the existing commerce thresholds; it does not fetch fresh balances. Untracked balances appear in the digest, not as assumed zero balances. |
+| No enabled channels | At least one channel is configured and all channels are disabled. Does not prove individual models or groups are routable. |
+| Recorded API error rate | At least 20 consumption/error log records in 15 minutes, with at least 20% errors. Includes client errors and retry records; not a pure upstream outage metric. Recovery also needs at least 20 records. Suspended while consumption logging is disabled, with a separate visibility warning. |
+| Background task failures | Failed task runs in the last 30 minutes, excluding the Feishu task itself. Recovery means the window is clear. |
+| Monitoring incomplete | Collection failed; queued messages still attempt delivery. The alert clears after a successful check. |
+| Daily digest | Once per UTC date, rolling 24-hour order totals, channel counts, and recent API log counts. Not a profitability report or external uptime probe. |
+
+Stripe must be configured to deliver the listed event types to the existing webhook endpoint. Checkout session creation now attaches the local order reference to session and PaymentIntent metadata. Older payments without that metadata or an observed Checkout-to-PaymentIntent link may not produce refund/dispute notices. Unrelated payments in a shared Stripe account are ignored. A verified event whose notice cannot be persisted returns 503 for retry. There is no new payment processor setup and this feature does not replace the existing Stripe fulfillment logic. See [Stripe event types](https://docs.stripe.com/api/events/types), [Stripe webhook delivery](https://docs.stripe.com/webhooks), and [Feishu custom bots](https://open.feishu.cn/document/client-docs/bot-v3/add-custom-bot).
+
+Reliability and acceptance:
+
+- Stable event keys deduplicate repeated reconciliation and Stripe callbacks. Persistent incident state suppresses unchanged alerts for one hour and sends recovery notices. Each incident's pending transitions retain their order so an old recovery cannot overtake a newer alert.
+- Each run sends up to 10 notifications, prioritizing severity while retaining incident order and pacing requests. Failures back off from one minute up to one hour and remain queued indefinitely. Sent rows are purged after 30 days; pending rows are retained. Sustained traffic above this dispatch capacity needs capacity tuning before growth.
+- Delivery is at least once: a crash after Feishu accepts a message but before recording success can duplicate it. Cards show the observation time and stable event reference. Acceptance does not prove a person read it.
+- On delivery failure, the task attempts an independent email to the root notification email or account email, at most once per hour after successful email submission. SMTP must already work. Database failure or total application downtime requires an external monitor.
+- Root-only `GET /api/operations/feishu` exposes only configuration presence and aggregate queue status. Root-only `POST /api/operations/feishu/test` queues a deduplicated test and requests a task run; cookie-origin checks and rate limits apply. The operations settings panel refreshes every 15 seconds and distinguishes configured, queued and accepted states.
+- Deploy the backend and frontend together, including the three automatic model migrations. Then configure/reuse the bot, queue a test and confirm it arrives in the intended group. Inspect task status and retry counts. SMTP fallback also needs a controlled acceptance test. No production bot delivery or deployment is implied by local tests.
+
+Local Feishu verification (2026-09-14): root-module Go tests passed; after final notification refinements, model/service/controller/router tests passed again. Regression coverage includes duplicate and unrelated Stripe events, invalid signatures, paid-but-pending orders, first-activation reconciliation, durable retry, queue statistics, low-traffic recovery, incident ordering, official bot URL restrictions, redirect refusal and HTTP-200 business rejection. Three frontend interaction/status tests, typecheck, changed-file lint and production build passed. Tests use isolated SQLite and mocked HTTP boundaries; real Feishu receipt, SMTP fallback receipt, MySQL/PostgreSQL deployment migrations and external uptime monitoring remain unverified. This branch has not been deployed.

@@ -368,6 +368,8 @@
   "Turnstile is enabled but site key is empty.",
   "URL is required",
   "Unable to build Passkey assertion",
+  "Unable to load Feishu status",
+  "Unable to queue Feishu test. Check bot configuration and task status.",
   "Unable to read clipboard",
   "Unauthorized Access",
   "Unbind failed",

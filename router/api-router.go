@@ -25,6 +25,8 @@ func SetApiRouter(router *gin.Engine) {
 		apiRouter.GET("/setup", controller.GetSetup)
 		apiRouter.POST("/setup", anonymousRequestBodyLimit, controller.PostSetup)
 		apiRouter.POST("/growth/events", middleware.GrowthEventRateLimit(), controller.RecordGrowthEvent)
+		apiRouter.GET("/operations/feishu", middleware.RootAuth(), middleware.DisableCache(), controller.GetFeishuOperationsStatus)
+		apiRouter.POST("/operations/feishu/test", middleware.RootAuth(), middleware.SessionCookieOriginGuard(), middleware.CriticalRateLimit(), controller.TestFeishuOperations)
 		apiRouter.GET("/growth/report", middleware.RootAuth(), middleware.DisableCache(), controller.GetGrowthReport)
 		apiRouter.POST("/growth/test-alert", middleware.RootAuth(), middleware.SessionCookieOriginGuard(), middleware.CriticalRateLimit(), controller.TestOperationalAlert)
 		apiRouter.GET("/status", controller.GetStatus)

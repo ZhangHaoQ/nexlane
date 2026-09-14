@@ -23,6 +23,7 @@ func RegisterScheduledSystemTasks() {
 	service.RegisterSystemTaskHandler(modelUpdateHandler{})
 	service.RegisterSystemTaskHandler(commerceMonitorHandler{})
 	service.RegisterSystemTaskHandler(growthCleanupHandler{})
+	service.RegisterSystemTaskHandler(feishuOperationsHandler{})
 	service.RegisterSystemTaskHandler(midjourneyPollHandler{})
 	service.RegisterSystemTaskHandler(asyncTaskPollHandler{})
 }
@@ -132,7 +133,7 @@ func (commerceMonitorHandler) Run(ctx context.Context, task *model.SystemTask, r
 	if payload.Notify != nil {
 		notify = *payload.Notify
 	}
-	if notify && (ctx == nil || ctx.Err() == nil) {
+	if notify && !service.RootUsesFeishuNotifications(ctx) && (ctx == nil || ctx.Err() == nil) {
 		signal := 0
 		if snapshot.Orders.StalePending > 0 {
 			signal |= 1

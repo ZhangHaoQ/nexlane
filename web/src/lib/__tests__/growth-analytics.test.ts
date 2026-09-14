@@ -19,7 +19,11 @@ For commercial licensing, please contact support@quantumnous.com
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 
-import { analyticsPath, analyticsSource } from '../growth-analytics'
+import {
+  analyticsPath,
+  analyticsSource,
+  createPageViewTracker,
+} from '../growth-analytics'
 
 describe('anonymous analytics dimensions', () => {
   it('canonicalizes model paths and excludes private routes', () => {
@@ -40,4 +44,18 @@ describe('anonymous analytics dimensions', () => {
     )
     assert.equal(analyticsSource('?key=secret'), 'unattributed')
   })
+})
+
+it('counts navigation but not filter, anchor or revalidation updates', () => {
+  const recorded: string[] = []
+  const visit = createPageViewTracker((name) => {
+    recorded.push(name)
+  })
+  visit('/pricing')
+  visit('/pricing') // A filter or anchor updates the route, not the pathname.
+  visit('/pricing/')
+  assert.equal(recorded.length, 1)
+  visit('/docs')
+  visit('/pricing') // Back navigation is another visit.
+  assert.deepEqual(recorded, ['page_view', 'page_view', 'page_view'])
 })

@@ -109,3 +109,15 @@ export function installGrowthClicks() {
     if (name) trackGrowthEvent(name)
   })
 }
+
+// Query filters, hash navigation and route revalidation do not represent a new
+// page. Keep only the last pathname in memory; back/forward visits still count.
+export function createPageViewTracker(record = trackGrowthEvent) {
+  let previousPath: string | undefined
+  return (pathname: string) => {
+    const path = pathname.replace(/\/+$/, '') || '/'
+    if (path === previousPath) return
+    previousPath = path
+    record('page_view')
+  }
+}

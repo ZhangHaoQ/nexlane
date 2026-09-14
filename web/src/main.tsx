@@ -26,11 +26,14 @@ import i18next from 'i18next'
 import { StrictMode } from 'react'
 import ReactDOM from 'react-dom/client'
 
-import { trackGrowthEvent, installGrowthClicks } from '@/lib/growth-analytics'
 import { installBuildMetadata } from '@/lib/build-metadata'
 import { resolveLogo, resolveSystemName } from '@/lib/constants'
 import { applyFaviconToDom } from '@/lib/dom-utils'
 import { initializeFrontendCache } from '@/lib/frontend-cache'
+import {
+  createPageViewTracker,
+  installGrowthClicks,
+} from '@/lib/growth-analytics'
 import { handleServerError } from '@/lib/handle-server-error'
 import { showErrorToast } from '@/lib/lazy-toast'
 import { getHttpErrorStatus } from '@/lib/server-error-message'
@@ -97,7 +100,8 @@ const router = createRouter({
   defaultPreloadStaleTime: 0,
 })
 
-router.subscribe('onResolved', () => trackGrowthEvent('page_view'))
+const trackPageView = createPageViewTracker()
+router.subscribe('onResolved', () => trackPageView(window.location.pathname))
 installGrowthClicks()
 
 // Register the router instance for type safety

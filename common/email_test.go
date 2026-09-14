@@ -14,6 +14,7 @@ import (
 	"net/smtp"
 	"strconv"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -21,6 +22,7 @@ import (
 )
 
 type fakeSMTPServer struct {
+	dropQuitReply     atomic.Bool
 	listener          net.Listener
 	host              string
 	port              int
@@ -194,6 +196,9 @@ func (s *fakeSMTPServer) serve() {
 				return
 			}
 		case upperCommand == "QUIT":
+			if s.dropQuitReply.Load() {
+				return
+			}
 			_ = writeSMTPLine(rw, "221 2.0.0 Bye")
 			return
 		default:
@@ -560,4 +565,45 @@ func TestSendEmailExplicitStartTLSRejectsUntrustedCertificateByDefault(t *testin
 	err := SendEmail("Verification", "receiver@example.com", "<p>123456</p>")
 	require.Error(t, err)
 	require.Contains(t, fmt.Sprint(err), "certificate")
+}
+
+func TestSendEmailDoesNotRetryAcceptedMessageWhenQuitReplyIsLost(t *testing.T) {
+	server := newFakeSMTPServerWithSTARTTLSAdvertisement(t, false)
+	defer server.close()
+	server.dropQuitReply.Store(true)
+	withSMTPSettings(t)
+	SMTPServer, SMTPPort = server.host, server.port
+	SMTPSSLEnabled, SMTPStartTLSEnabled = false, false
+	SMTPAccount, SMTPToken, SMTPFrom = "", "", "sender@example.com"
+	require.NoError(t, SendEmail("Operational alert", "receiver@example.com", "Alert accepted"))
+	require.Contains(t, <-server.messages, "Alert accepted")
+}
+
+func TestSMTPExchangeTimesOutWhenGreetingOrTLSStalls(t *testing.T) {
+	for _, implicitTLS := range []bool{false, true} {
+		t.Run(fmt.Sprintf("implicitTLS=%t", implicitTLS), func(t *testing.T) {
+			withSMTPSettings(t)
+			listener, err := net.Listen("tcp", "127.0.0.1:0")
+			require.NoError(t, err)
+			defer listener.Close()
+			SMTPServer, SMTPPort = "127.0.0.1", 0
+			SMTPSSLEnabled, SMTPStartTLSEnabled = implicitTLS, false
+			release := make(chan struct{})
+			defer close(release)
+			go func() {
+				conn, err := listener.Accept()
+				if err != nil {
+					return
+				}
+				defer conn.Close()
+				<-release // Deliberately withhold the server greeting / TLS response.
+			}()
+			client, err := newSMTPClientWithTimeout(listener.Addr().String(), 100*time.Millisecond)
+			require.Error(t, err)
+			require.Nil(t, client)
+			var timeoutError net.Error
+			require.ErrorAs(t, err, &timeoutError)
+			require.True(t, timeoutError.Timeout())
+		})
+	}
 }

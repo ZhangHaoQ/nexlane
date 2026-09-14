@@ -14,6 +14,7 @@ const (
 	NotifyTypeChannelUpdate   = "channel_update"
 	NotifyTypeChannelTest     = "channel_test"
 	NotifyTypeCommerceMonitor = "commerce_monitor"
+	NotifyTypeOperationalTest = "operational_test"
 )
 
 func NewNotify(t string, title string, content string, values []interface{}) Notify {

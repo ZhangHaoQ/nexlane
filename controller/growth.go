@@ -62,7 +62,7 @@ func GetGrowthReport(c *gin.Context) {
 	c.JSON(200, gin.H{"success": true, "data": report})
 }
 func TestOperationalAlert(c *gin.Context) {
-	err := service.DeliverRootNotification(dto.NotifyTypeCommerceMonitor, "[LakeLM] Alert delivery test", "This is a test of the LakeLM operational alert delivery channel. No customer data is included.")
+	err := service.DeliverRootNotification(dto.NotifyTypeOperationalTest, "[LakeLM] Alert delivery test", "This is a test of the LakeLM operational alert delivery channel. No customer data is included.")
 	if err != nil {
 		c.JSON(200, gin.H{"success": false, "message": "Alert delivery failed. Check the notification destination and SMTP configuration."})
 		return

@@ -39,3 +39,14 @@ Model/controller tests cover event validation, cross-origin rejection, payload c
 - An isolated SQLite service on localhost verified migrations, browser event ingestion, retry deduplication, root-only reporting, completed manual commerce tasks, and rejection of missing notification configuration.
 - Browser checks verified public footer and Wallet mailto links, the analytics table, default-enabled commerce settings and test failure feedback. A duplicate error toast discovered in QA was fixed by disabling the shared HTTP toast for the component's own error handling.
 - Production SMTP acceptance and inbox delivery have not been tested. This code has not been deployed.
+
+### Follow-up reliability review (2026-09-14)
+
+Four additional issues were fixed after the first acceptance pass:
+
+- SMTP now has a 30-second deadline covering TCP, TLS, the greeting, authentication, and message transfer. A silent mail server can no longer leave the monitor stuck indefinitely.
+- After SMTP accepts DATA, a failed QUIT reply does not mark the message failed or provoke another alert. SMTP acceptance still does not prove inbox delivery.
+- Test notifications use a separate notification-limit category, so repeated delivery tests cannot spend the operational-alert quota.
+- SPA query/filter changes, hash navigation, and revalidation no longer inflate page views. Path changes and back navigation count normally; tracking remains in-memory and anonymous.
+
+Regression checks cover stalled plain/TLS SMTP greetings, an accepted message followed by a lost QUIT reply, and page-view counting across repeated route resolution and back navigation. Relevant Go packages, relaykit independent build, frontend typecheck/build, three analytics tests and changed-file lint passed. No production mail was sent and no release was triggered.

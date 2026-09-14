@@ -24,6 +24,7 @@ import type {
   LogCleanupTask,
   PayloadLogsRecentResponse,
   SystemOptionsResponse,
+  SystemTask,
   SystemTaskListResponse,
   SystemTaskResponse,
   UpdateOptionRequest,
@@ -65,6 +66,13 @@ export async function startLogCleanupTask(targetTimestamp: number) {
       params: { target_timestamp: targetTimestamp },
     }
   )
+  return res.data
+}
+
+export async function startCommerceMonitorTask() {
+  const res = await api.post<
+    SystemTaskResponse<{ created: boolean; task: SystemTask }>
+  >('/api/system-task/commerce-monitor')
   return res.data
 }
 

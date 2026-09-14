@@ -8,9 +8,15 @@ import (
 )
 
 type MonitorSetting struct {
-	AutoTestChannelEnabled bool    `json:"auto_test_channel_enabled"`
-	AutoTestChannelMinutes float64 `json:"auto_test_channel_minutes"`
-	ChannelTestMode        string  `json:"channel_test_mode"`
+	AutoTestChannelEnabled      bool    `json:"auto_test_channel_enabled"`
+	AutoTestChannelMinutes      float64 `json:"auto_test_channel_minutes"`
+	ChannelTestMode             string  `json:"channel_test_mode"`
+	CommerceMonitorEnabled      bool    `json:"commerce_monitor_enabled"`
+	CommerceMonitorMinutes      float64 `json:"commerce_monitor_minutes"`
+	CommercePendingOrderMinutes float64 `json:"commerce_pending_order_minutes"`
+	CommerceLowBalanceThreshold float64 `json:"commerce_low_balance_threshold"`
+	CommerceBalanceStaleMinutes float64 `json:"commerce_balance_stale_minutes"`
+	CommerceMonitorNotify       bool    `json:"commerce_monitor_notify"`
 }
 
 const (
@@ -20,9 +26,15 @@ const (
 
 // 默认配置
 var monitorSetting = MonitorSetting{
-	AutoTestChannelEnabled: false,
-	AutoTestChannelMinutes: 10,
-	ChannelTestMode:        ChannelTestModeScheduledAll,
+	AutoTestChannelEnabled:      false,
+	AutoTestChannelMinutes:      10,
+	ChannelTestMode:             ChannelTestModeScheduledAll,
+	CommerceMonitorEnabled:      true,
+	CommerceMonitorMinutes:      10,
+	CommercePendingOrderMinutes: 30,
+	CommerceLowBalanceThreshold: 10,
+	CommerceBalanceStaleMinutes: 24 * 60,
+	CommerceMonitorNotify:       true,
 }
 
 func init() {

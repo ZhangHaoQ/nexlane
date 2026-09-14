@@ -29,6 +29,7 @@ import {
 } from '@/lib/nav-modules'
 import { PROMOTE_RANKINGS_IN_PUBLIC_NAVIGATION } from '@/lib/seo-routes'
 import { SITE_SOCIAL_PROFILE } from '@/lib/site-identity'
+import { SUPPORT_HREF } from '@/lib/support'
 import { cn } from '@/lib/utils'
 
 const HtmlContent = lazy(() =>
@@ -66,6 +67,17 @@ function FooterLinkItem(props: {
   const label = props.translationLanguage
     ? t(props.link.text, { lng: props.translationLanguage })
     : t(props.link.text)
+
+  if (props.link.href.startsWith('mailto:')) {
+    return (
+      <a
+        href={props.link.href}
+        className='text-muted-foreground hover:text-foreground inline-flex min-h-11 items-center text-sm'
+      >
+        {label}
+      </a>
+    )
+  }
 
   if (isExternal) {
     return (
@@ -199,7 +211,9 @@ export function Footer(props: FooterProps) {
   )
   const pricingLinkPolicy = getModuleLinkPolicy(modules.pricing)
   const rankingsLinkPolicy = getModuleLinkPolicy(modules.rankings)
-  const brandLinks: FooterLink[] = []
+  const brandLinks: FooterLink[] = [
+    { text: 'Contact support', href: SUPPORT_HREF },
+  ]
   if (pricingLinkPolicy.available) {
     brandLinks.push({
       text: 'Models',

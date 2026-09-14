@@ -178,6 +178,10 @@ func CriticalRateLimit() func(c *gin.Context) {
 	return defNext
 }
 
+func GrowthEventRateLimit() func(c *gin.Context) {
+	return rateLimitFactory(60, 60, "GE")
+}
+
 func DownloadRateLimit() func(c *gin.Context) {
 	return rateLimitFactory(common.DownloadRateLimitNum, common.DownloadRateLimitDuration, "DW")
 }

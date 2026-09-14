@@ -397,6 +397,12 @@ export type OperationsSettings = {
   'perf_metrics_setting.flush_interval': number
   'perf_metrics_setting.bucket_time': 'hour' | 'minute' | '5min'
   'perf_metrics_setting.retention_days': number
+  'monitor_setting.commerce_monitor_enabled': boolean
+  'monitor_setting.commerce_monitor_minutes': number
+  'monitor_setting.commerce_pending_order_minutes': number
+  'monitor_setting.commerce_low_balance_threshold': number
+  'monitor_setting.commerce_balance_stale_minutes': number
+  'monitor_setting.commerce_monitor_notify': boolean
 }
 
 export type SecuritySettings = {

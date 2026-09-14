@@ -3,23 +3,26 @@ package controller
 import (
 	"context"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/QuantumNous/new-api/common"
 	"github.com/QuantumNous/new-api/constant"
 	"github.com/QuantumNous/new-api/model"
+	"github.com/QuantumNous/new-api/relaykit/dto"
 	"github.com/QuantumNous/new-api/service"
 	"github.com/QuantumNous/new-api/setting/operation_setting"
 )
 
-// RegisterScheduledSystemTasks wires the periodic channel test, upstream model
-// update, and async task polling (Midjourney / Suno / video) jobs into the
-// system task framework so a DB lease dedups execution across multiple master
-// instances and each run is recorded as one task row. Call this before
-// service.StartSystemTaskRunner.
+// RegisterScheduledSystemTasks wires periodic channel, upstream model,
+// commerce, and async task checks into the system task framework so a DB lease
+// dedups execution across multiple master instances and each run is recorded as
+// one task row. Call this before service.StartSystemTaskRunner.
 func RegisterScheduledSystemTasks() {
 	service.RegisterSystemTaskHandler(channelTestHandler{})
 	service.RegisterSystemTaskHandler(modelUpdateHandler{})
+	service.RegisterSystemTaskHandler(commerceMonitorHandler{})
+	service.RegisterSystemTaskHandler(growthCleanupHandler{})
 	service.RegisterSystemTaskHandler(midjourneyPollHandler{})
 	service.RegisterSystemTaskHandler(asyncTaskPollHandler{})
 }
@@ -67,6 +70,136 @@ func (channelTestHandler) Run(ctx context.Context, task *model.SystemTask, runne
 		return
 	}
 	finishSystemTaskHandler(task, runnerID, model.SystemTaskStatusSucceeded, summary, nil)
+}
+
+type commerceMonitorHandler struct{}
+
+func (commerceMonitorHandler) Type() string { return model.SystemTaskTypeCommerceMonitor }
+
+func (commerceMonitorHandler) Enabled() bool {
+	return operation_setting.GetMonitorSetting().CommerceMonitorEnabled
+}
+
+func (commerceMonitorHandler) Interval() time.Duration {
+	minutes := operation_setting.GetMonitorSetting().CommerceMonitorMinutes
+	if minutes <= 0 {
+		minutes = 10
+	}
+	return time.Duration(minutes * float64(time.Minute))
+}
+
+func (commerceMonitorHandler) NewPayload() any { return nil }
+
+type commerceMonitorTaskPayload struct {
+	Notify *bool `json:"notify,omitempty"`
+}
+
+func (commerceMonitorHandler) Run(ctx context.Context, task *model.SystemTask, runnerID string) {
+	payload := commerceMonitorTaskPayload{}
+	if err := task.DecodePayload(&payload); err != nil {
+		finishSystemTaskHandler(task, runnerID, model.SystemTaskStatusFailed, nil, err)
+		return
+	}
+
+	settings := operation_setting.GetMonitorSetting()
+	pendingMinutes := settings.CommercePendingOrderMinutes
+	if pendingMinutes <= 0 {
+		pendingMinutes = 30
+	}
+	balanceStaleMinutes := settings.CommerceBalanceStaleMinutes
+	if balanceStaleMinutes <= 0 {
+		balanceStaleMinutes = 24 * 60
+	}
+	lowBalanceThreshold := settings.CommerceLowBalanceThreshold
+	if lowBalanceThreshold < 0 {
+		lowBalanceThreshold = 0
+	}
+
+	snapshot, err := model.GetCommerceMonitorSnapshot(
+		ctx,
+		common.GetTimestamp(),
+		24*60*60,
+		int64(pendingMinutes*60),
+		int64(balanceStaleMinutes*60),
+		lowBalanceThreshold,
+	)
+	if err != nil {
+		finishSystemTaskHandler(task, runnerID, model.SystemTaskStatusFailed, nil, err)
+		return
+	}
+
+	notify := settings.CommerceMonitorNotify
+	if payload.Notify != nil {
+		notify = *payload.Notify
+	}
+	if notify && (ctx == nil || ctx.Err() == nil) {
+		signal := 0
+		if snapshot.Orders.StalePending > 0 {
+			signal |= 1
+		}
+		if snapshot.Orders.InconsistentStateCount > 0 {
+			signal |= 2
+		}
+		if len(snapshot.Balances.LowChannels) > 0 {
+			signal |= 4
+		}
+		if len(snapshot.Balances.StaleChannels) > 0 {
+			signal |= 8
+		}
+		previous, stateErr := model.GetOperationalAlertState(ctx, "commerce")
+		if stateErr != nil {
+			finishSystemTaskHandler(task, runnerID, model.SystemTaskStatusFailed, snapshot, stateErr)
+			return
+		}
+		if model.ShouldDeliverOperationalAlert(previous, signal, snapshot.CheckedAt) {
+			subject := "[LakeLM] Order and balance alert"
+			content := buildCommerceMonitorNotificationContent(snapshot)
+			if signal == 0 {
+				subject = "[LakeLM] Order and balance checks recovered"
+				content = "The previously reported order and stored-balance checks are now clear."
+			}
+			if err := service.DeliverRootNotification(dto.NotifyTypeCommerceMonitor, subject, content); err != nil {
+				finishSystemTaskHandler(task, runnerID, model.SystemTaskStatusFailed, snapshot, fmt.Errorf("operational notification delivery failed; check notification and SMTP settings"))
+				return
+			}
+			if err := model.SaveOperationalAlertState(ctx, model.OperationalAlertState{Name: "commerce", Signal: signal, SentAt: snapshot.CheckedAt}); err != nil {
+				finishSystemTaskHandler(task, runnerID, model.SystemTaskStatusFailed, snapshot, err)
+				return
+			}
+		}
+	}
+	finishSystemTaskHandler(task, runnerID, model.SystemTaskStatusSucceeded, snapshot, nil)
+}
+
+func buildCommerceMonitorNotificationContent(snapshot model.CommerceMonitorSnapshot) string {
+	lines := []string{
+		fmt.Sprintf("Commerce monitoring found %d issues requiring attention.", snapshot.AlertCount),
+		fmt.Sprintf(
+			"Top-up orders in the past 24 hours: %d total, %d successful, %d pending, %d failed, %d expired; recorded top-up amount $%.2f.",
+			snapshot.Orders.Total,
+			snapshot.Orders.Success,
+			snapshot.Orders.Pending,
+			snapshot.Orders.Failed,
+			snapshot.Orders.Expired,
+			snapshot.Orders.SuccessMoney,
+		),
+		fmt.Sprintf(
+			"Order issues: %d overdue pending orders, %d inconsistent statuses.",
+			snapshot.Orders.StalePending,
+			snapshot.Orders.InconsistentStateCount,
+		),
+		fmt.Sprintf(
+			"Funds overview: user balance liability $%.2f; %d enabled channels, %d with recorded balances, %d without balances, %d with low balances, %d with outdated balance data.",
+			snapshot.Balances.UserLiabilityUSD,
+			snapshot.Balances.EnabledChannels,
+			snapshot.Balances.TrackedChannels,
+			snapshot.Balances.UntrackedChannels,
+			len(snapshot.Balances.LowChannels),
+			len(snapshot.Balances.StaleChannels),
+		),
+		"Provider balance units may differ. Verify amounts against the upstream billing pages.",
+	}
+	return strings.Join(lines, "\n")
 }
 
 // modelUpdateHandler runs the scheduled upstream model update detection job.
@@ -160,4 +293,20 @@ func finishSystemTaskHandler(task *model.SystemTask, runnerID string, status mod
 	if err := model.FinishSystemTask(task.TaskID, runnerID, status, result, errorMessage); err != nil {
 		common.SysLog(fmt.Sprintf("system task %s failed to persist result: %v", task.TaskID, err))
 	}
+}
+
+// Daily retention runs independently of whether commerce alerts are enabled.
+type growthCleanupHandler struct{}
+
+func (growthCleanupHandler) Type() string            { return "growth_cleanup" }
+func (growthCleanupHandler) Enabled() bool           { return true }
+func (growthCleanupHandler) Interval() time.Duration { return 24 * time.Hour }
+func (growthCleanupHandler) NewPayload() any         { return nil }
+func (growthCleanupHandler) Run(ctx context.Context, task *model.SystemTask, runnerID string) {
+	result := model.DB.WithContext(ctx).Where("created_at < ?", common.GetTimestamp()-90*86400).Delete(&model.GrowthEvent{})
+	status := model.SystemTaskStatusSucceeded
+	if result.Error != nil {
+		status = model.SystemTaskStatusFailed
+	}
+	finishSystemTaskHandler(task, runnerID, status, map[string]int64{"deleted_events": result.RowsAffected}, result.Error)
 }

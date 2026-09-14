@@ -1,3 +1,5 @@
+import { SystemBehaviorSection } from '../general/system-behavior-section'
+import { EmailSettingsSection } from '../integrations/email-settings-section'
 /*
 Copyright (C) 2023-2026 QuantumNous
 
@@ -16,8 +18,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { SystemBehaviorSection } from '../general/system-behavior-section'
-import { EmailSettingsSection } from '../integrations/email-settings-section'
+import { GrowthReportPanel } from '../integrations/growth-report'
 import { MonitoringSettingsSection } from '../integrations/monitoring-settings-section'
 import { WorkerSettingsSection } from '../integrations/worker-settings-section'
 import { LogSettingsSection } from '../maintenance/log-settings-section'
@@ -45,19 +46,35 @@ const OPERATIONS_SECTIONS = [
     id: 'alerts',
     titleKey: 'Monitoring & Alerts',
     build: (settings: OperationsSettings) => (
-      <MonitoringSettingsSection
-        defaultValues={{
-          QuotaRemindThreshold: settings.QuotaRemindThreshold,
-          'perf_metrics_setting.enabled':
-            settings['perf_metrics_setting.enabled'] ?? true,
-          'perf_metrics_setting.flush_interval':
-            settings['perf_metrics_setting.flush_interval'] ?? 5,
-          'perf_metrics_setting.bucket_time':
-            settings['perf_metrics_setting.bucket_time'] ?? 'hour',
-          'perf_metrics_setting.retention_days':
-            settings['perf_metrics_setting.retention_days'] ?? 0,
-        }}
-      />
+      <div className='space-y-6'>
+        <GrowthReportPanel />
+        <MonitoringSettingsSection
+          defaultValues={{
+            QuotaRemindThreshold: settings.QuotaRemindThreshold,
+            'perf_metrics_setting.enabled':
+              settings['perf_metrics_setting.enabled'] ?? true,
+            'perf_metrics_setting.flush_interval':
+              settings['perf_metrics_setting.flush_interval'] ?? 5,
+            'perf_metrics_setting.bucket_time':
+              settings['perf_metrics_setting.bucket_time'] ?? 'hour',
+            'perf_metrics_setting.retention_days':
+              settings['perf_metrics_setting.retention_days'] ?? 0,
+            'monitor_setting.commerce_monitor_enabled':
+              settings['monitor_setting.commerce_monitor_enabled'] ?? true,
+            'monitor_setting.commerce_monitor_minutes':
+              settings['monitor_setting.commerce_monitor_minutes'] ?? 10,
+            'monitor_setting.commerce_pending_order_minutes':
+              settings['monitor_setting.commerce_pending_order_minutes'] ?? 30,
+            'monitor_setting.commerce_low_balance_threshold':
+              settings['monitor_setting.commerce_low_balance_threshold'] ?? 10,
+            'monitor_setting.commerce_balance_stale_minutes':
+              settings['monitor_setting.commerce_balance_stale_minutes'] ??
+              1440,
+            'monitor_setting.commerce_monitor_notify':
+              settings['monitor_setting.commerce_monitor_notify'] ?? true,
+          }}
+        />
+      </div>
     ),
   },
   {

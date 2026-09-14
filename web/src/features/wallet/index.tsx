@@ -23,6 +23,7 @@ import { SectionPageLayout } from '@/components/layout'
 import { useStatus } from '@/hooks/use-status'
 import { useSystemConfig } from '@/hooks/use-system-config'
 import { getSelf } from '@/lib/api'
+import { SUPPORT_EMAIL, SUPPORT_HREF } from '@/lib/support'
 
 import { AffiliateRewardsCard } from './components/affiliate-rewards-card'
 import { BillingHistoryDialog } from './components/dialogs/billing-history-dialog'
@@ -126,11 +127,15 @@ export function Wallet(props: WalletProps) {
   }, [])
 
   useEffect(() => {
+    // Synchronize wallet state with the server on initial mount.
+    // eslint-disable-next-line react/set-state-in-effect
     fetchUser()
   }, [fetchUser])
 
   useEffect(() => {
     if (props.initialShowHistory) {
+      // Consume the billing-history flag supplied by the return route.
+      // eslint-disable-next-line react/set-state-in-effect
       setBillingDialogOpen(true)
       window.history.replaceState({}, '', window.location.pathname)
     }
@@ -289,6 +294,12 @@ export function Wallet(props: WalletProps) {
         <SectionPageLayout.Content>
           <div className='mx-auto flex w-full max-w-7xl flex-col gap-4 sm:gap-5'>
             <WalletStatsCard user={user} loading={userLoading} />
+            <a
+              href={SUPPORT_HREF}
+              className='text-muted-foreground hover:text-foreground w-fit text-sm underline underline-offset-4'
+            >
+              {t('Billing help')}: {SUPPORT_EMAIL}
+            </a>
 
             <div
               className={

@@ -26,6 +26,7 @@ import i18next from 'i18next'
 import { StrictMode } from 'react'
 import ReactDOM from 'react-dom/client'
 
+import { trackGrowthEvent, installGrowthClicks } from '@/lib/growth-analytics'
 import { installBuildMetadata } from '@/lib/build-metadata'
 import { resolveLogo, resolveSystemName } from '@/lib/constants'
 import { applyFaviconToDom } from '@/lib/dom-utils'
@@ -95,6 +96,9 @@ const router = createRouter({
   defaultPreload: 'intent',
   defaultPreloadStaleTime: 0,
 })
+
+router.subscribe('onResolved', () => trackGrowthEvent('page_view'))
+installGrowthClicks()
 
 // Register the router instance for type safety
 declare module '@tanstack/react-router' {

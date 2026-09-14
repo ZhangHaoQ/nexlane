@@ -34,6 +34,27 @@ func CreateLogCleanupSystemTask(c *gin.Context) {
 	})
 }
 
+func CreateCommerceMonitorSystemTask(c *gin.Context) {
+	notify := false
+	task, created, err := service.EnqueueSystemTask(
+		model.SystemTaskTypeCommerceMonitor,
+		commerceMonitorTaskPayload{Notify: &notify},
+	)
+	if err != nil {
+		common.ApiError(c, err)
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{
+		"success": true,
+		"message": "",
+		"data": gin.H{
+			"created": created,
+			"task":    task.ToResponse(),
+		},
+	})
+}
+
 func GetCurrentSystemTask(c *gin.Context) {
 	taskType := c.Query("type")
 	if taskType == "" {

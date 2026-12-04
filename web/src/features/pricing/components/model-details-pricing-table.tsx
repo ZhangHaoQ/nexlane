@@ -34,10 +34,7 @@ import {
 import { formatFixedPrice, formatGroupPrice } from '../lib/price'
 import type { PriceType } from '../types'
 import { ModelDetailsDynamicGroupPricing } from './model-details-dynamic-group-pricing'
-import {
-  AutoGroupChain,
-  type GroupPricingProps,
-} from './model-details-group-chain'
+import type { GroupPricingProps } from './model-details-group-chain'
 import { ModelDetailsSubheading } from './model-details-section'
 
 const HEAD = tableStyles.compactHeaderCell
@@ -77,19 +74,10 @@ export function ModelDetailsGroupPricing(props: GroupPricingProps) {
     return types
   }, [props.model, t])
 
-  if (availableGroups.length === 0) {
-    return (
-      <div>
-        <ModelDetailsSubheading>{t('Pricing by Group')}</ModelDetailsSubheading>
-        <AutoGroupChain model={props.model} autoGroups={props.autoGroups} />
-        <p className='text-muted-foreground rounded-lg border border-dashed px-3 py-4 text-sm'>
-          {t(
-            'This model is not available in any group, or no group pricing information is configured.'
-          )}
-        </p>
-      </div>
-    )
-  }
+  const distinctRatios = new Set(
+    availableGroups.map((group) => props.groupRatio[group] || 1)
+  )
+  if (distinctRatios.size < 2) return null
 
   if (isDynamicPricingModel(props.model)) {
     return (
@@ -144,7 +132,6 @@ export function ModelDetailsGroupPricing(props: GroupPricingProps) {
   return (
     <div>
       <ModelDetailsSubheading>{t('Pricing by Group')}</ModelDetailsSubheading>
-      <AutoGroupChain model={props.model} autoGroups={props.autoGroups} />
       <StaticDataTable
         className={tableStyles.sectionContainer}
         tableClassName='text-sm'

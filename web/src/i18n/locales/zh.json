@@ -6135,6 +6135,7 @@
     "“That sounds frustrating,” Nia says. “Would it help to choose the smallest unfinished part, or do you want to step away from the plan for tonight?”": "“听起来挺让人沮丧的，”Nia 说。“要不要先挑一件最小的没做完的事？还是今晚先把计划放一放？”",
     "Lowest input price": "最低输入价",
     "{{count}} providers": "{{count}} 家厂商",
-    "Show {{vendor}} models": "查看 {{vendor}} 的模型"
+    "Show {{vendor}} models": "查看 {{vendor}} 的模型",
+    "Base rates for this model.": "该模型的基础价格。"
   }
 }

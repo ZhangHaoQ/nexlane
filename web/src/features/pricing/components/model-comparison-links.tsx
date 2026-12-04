@@ -69,7 +69,7 @@ export function ModelComparisonLinks(props: {
               to='/pricing/$modelId'
               params={{ modelId: model.model_name }}
               preload='intent'
-              className='group bg-card/40 hover:bg-muted/40 focus-visible:ring-ring flex min-h-32 flex-col rounded-xl border p-4 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-offset-2'
+              className='group bg-card focus-visible:ring-ring flex min-h-32 flex-col rounded-2xl p-4 shadow-[0_0_0_0.5px_var(--border)] transition-shadow outline-none hover:shadow-[0_0_0_0.5px_color-mix(in_oklab,var(--foreground)_22%,transparent),0_10px_28px_-14px_rgb(0_0_0/0.25)] focus-visible:ring-2 focus-visible:ring-offset-2'
             >
               <span className='flex min-w-0 items-start justify-between gap-3'>
                 <span className='min-w-0 font-mono text-sm font-semibold break-all'>

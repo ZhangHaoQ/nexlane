@@ -91,7 +91,7 @@ export function ModelDetailsRelated(props: {
                 to='/pricing/$modelId'
                 params={{ modelId: model.model_name }}
                 preload='intent'
-                className='group bg-card hover:border-primary/40 focus-visible:ring-ring flex h-full flex-col rounded-xl border p-4 transition-[border-color,box-shadow] outline-none hover:shadow-md focus-visible:ring-2 focus-visible:ring-offset-2'
+                className='group bg-card focus-visible:ring-ring flex h-full flex-col rounded-2xl p-4 shadow-[0_0_0_0.5px_var(--border)] transition-shadow outline-none hover:shadow-[0_0_0_0.5px_color-mix(in_oklab,var(--foreground)_22%,transparent),0_10px_28px_-14px_rgb(0_0_0/0.25)] focus-visible:ring-2 focus-visible:ring-offset-2'
               >
                 <span className='flex min-w-0 items-center gap-2.5'>
                   <span className='bg-muted/50 flex size-8 shrink-0 items-center justify-center rounded-lg'>

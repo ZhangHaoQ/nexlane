@@ -60,7 +60,6 @@ export function ModelDetailsSpecs(props: { model: PricingModel }) {
   const capabilities = normalizeCatalogItems(model.capabilities)
   const inputModalities = normalizeCatalogItems(model.input_modalities)
   const outputModalities = normalizeCatalogItems(model.output_modalities)
-  const groups = normalizeCatalogItems(model.enable_groups)
   const tags = parseTags(model.tags)
   const contextLength = formatCatalogTokenCount(model.context_length)
   const maxOutput = formatCatalogTokenCount(model.max_output_tokens)
@@ -130,13 +129,6 @@ export function ModelDetailsSpecs(props: { model: PricingModel }) {
           )}
         />
       ),
-    })
-  }
-  if (groups.length > 0) {
-    rows.push({
-      key: 'groups',
-      label: t('Groups'),
-      value: <PillList items={groups} mono />,
     })
   }
   if (tags.length > 0) {

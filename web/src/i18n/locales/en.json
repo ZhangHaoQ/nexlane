@@ -6135,6 +6135,7 @@
     "“That sounds frustrating,” Nia says. “Would it help to choose the smallest unfinished part, or do you want to step away from the plan for tonight?”": "“That sounds frustrating,” Nia says. “Would it help to choose the smallest unfinished part, or do you want to step away from the plan for tonight?”",
     "Lowest input price": "Lowest input price",
     "{{count}} providers": "{{count}} providers",
-    "Show {{vendor}} models": "Show {{vendor}} models"
+    "Show {{vendor}} models": "Show {{vendor}} models",
+    "Base rates for this model.": "Base rates for this model."
   }
 }

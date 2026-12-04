@@ -35,15 +35,15 @@ export function ModelDetailsSection(props: {
       id={props.id}
       aria-labelledby={headingId}
       className={cn(
-        'bg-card scroll-mt-24 overflow-hidden rounded-xl border',
+        'bg-card scroll-mt-24 overflow-hidden rounded-2xl shadow-[0_0_0_0.5px_var(--border),0_1px_2px_rgb(0_0_0/0.04)]',
         props.className
       )}
     >
-      <div className='flex flex-wrap items-start justify-between gap-x-4 gap-y-2 border-b px-4 py-3 sm:px-5'>
+      <div className='flex flex-wrap items-start justify-between gap-x-4 gap-y-2 px-5 pt-5'>
         <div className='min-w-0'>
           <h2
             id={headingId}
-            className='text-foreground text-[15px] font-semibold tracking-tight'
+            className='text-foreground text-base font-semibold tracking-[-0.01em]'
           >
             {props.title}
           </h2>
@@ -55,14 +55,14 @@ export function ModelDetailsSection(props: {
         </div>
         {props.actions}
       </div>
-      <div className={cn('p-4 sm:p-5', props.bodyClassName)}>
+      <div className={cn('p-5 pt-4', props.bodyClassName)}>
         {props.children}
       </div>
     </section>
   )
 }
 
-/** Small uppercase label that introduces a block inside a section panel. */
+/** Small label that introduces a block inside a section panel. */
 export function ModelDetailsSubheading(props: {
   children: React.ReactNode
   className?: string
@@ -70,7 +70,7 @@ export function ModelDetailsSubheading(props: {
   return (
     <h3
       className={cn(
-        'text-muted-foreground mb-2.5 text-[11px] font-semibold tracking-wider uppercase',
+        'text-muted-foreground mb-2.5 text-xs font-medium',
         props.className
       )}
     >

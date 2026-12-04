@@ -43,12 +43,9 @@ function PriceTiles(props: {
   return (
     <div className='grid grid-cols-2 gap-2 @2xl/details:grid-cols-4'>
       {props.primary.map((row) => (
-        <div
-          key={row.key}
-          className='bg-background rounded-lg border px-3.5 py-3'
-        >
+        <div key={row.key} className='bg-muted/50 rounded-xl px-4 py-3.5'>
           <div className='text-muted-foreground text-xs'>{row.label}</div>
-          <div className='text-foreground mt-1 font-mono text-lg font-semibold tabular-nums'>
+          <div className='text-foreground mt-1 text-2xl font-semibold tracking-[-0.02em] tabular-nums'>
             {row.value}
             {unit}
           </div>
@@ -57,10 +54,10 @@ function PriceTiles(props: {
       {props.secondary.map((row) => (
         <div
           key={row.key}
-          className='bg-muted/20 rounded-lg border px-3.5 py-3'
+          className='rounded-xl px-4 py-3.5 shadow-[inset_0_0_0_0.5px_var(--border)]'
         >
           <div className='text-muted-foreground text-xs'>{row.label}</div>
-          <div className='text-foreground/80 mt-1 font-mono text-sm font-medium tabular-nums'>
+          <div className='text-foreground/85 mt-1 text-lg font-medium tracking-[-0.01em] tabular-nums'>
             {row.value}
             {unit}
           </div>

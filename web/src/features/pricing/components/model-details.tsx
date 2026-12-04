@@ -232,7 +232,7 @@ export function ModelDetailsContent(props: ModelDetailsContentProps) {
       <ModelDetailsSection
         id='model-pricing'
         title={t('Pricing')}
-        description={t('Base rates and the price you pay in each group.')}
+        description={t('Base rates for this model.')}
         bodyClassName='space-y-6'
       >
         <ModelDetailsBasePrice

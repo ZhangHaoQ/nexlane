@@ -31,6 +31,7 @@ const LANES = [0.04, 0.08, 0.14, 0.22, 0.14, 0.08, 0.04] as const
 /**
  * Perspective lane field: parallel lanes converging toward a vanishing
  * point. Purely decorative; place it absolutely inside a `relative` box.
+ * The lanes are masked to the outer edge so they never run through text.
  */
 export function LaneField(props: LaneFieldProps) {
   const flip = props.direction === 'left'
@@ -49,7 +50,7 @@ export function LaneField(props: LaneFieldProps) {
         viewBox='0 0 1440 720'
         preserveAspectRatio='xMidYMid slice'
         className={cn(
-          'absolute inset-0 size-full [mask-image:radial-gradient(ellipse_70%_60%_at_50%_45%,black_20%,transparent_80%)]',
+          'absolute inset-0 size-full [mask-image:linear-gradient(to_right,transparent_58%,black_92%)]',
           flip && '-scale-x-100'
         )}
         fill='none'

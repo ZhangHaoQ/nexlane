@@ -43,14 +43,17 @@ export function RankingsHero(props: RankingsHeroProps) {
   const { t } = useTranslation()
 
   return (
-    <section className='space-y-5'>
-      <div className='space-y-2'>
-        <h1 className='text-[clamp(1.75rem,4vw,2.5rem)] leading-[1.15] font-bold tracking-tight'>
-          {t('LakeLM Model Usage Snapshot')}
+    <section className='space-y-6'>
+      <div className='space-y-4'>
+        <p className='text-primary text-xs font-semibold tracking-[0.14em] uppercase'>
+          {t('Rankings')}
+        </p>
+        <h1 className='font-display text-[clamp(2.5rem,6vw,4.25rem)] leading-[1.02] font-bold tracking-tight text-balance'>
+          {t('Nexlane Model Usage Snapshot')}
         </h1>
-        <p className='text-muted-foreground max-w-2xl text-sm leading-6'>
+        <p className='text-muted-foreground max-w-2xl text-lg leading-relaxed'>
           {t(
-            'Review aggregate token usage recorded on LakeLM for the selected period. Treat this platform activity as a discovery signal, not a model quality benchmark or a wider-market ranking.'
+            'Review aggregate token usage recorded on Nexlane for the selected period. Treat this platform activity as a discovery signal, not a model quality benchmark or a wider-market ranking.'
           )}
         </p>
       </div>
@@ -80,7 +83,7 @@ export function RankingsHero(props: RankingsHeroProps) {
               <span
                 aria-hidden
                 className={cn(
-                  'bg-foreground absolute inset-x-3 -bottom-px h-[2px] rounded-full transition-opacity',
+                  'bg-primary absolute inset-x-3 -bottom-px h-0.5 rounded-full transition-opacity',
                   isActive ? 'opacity-100' : 'opacity-0'
                 )}
               />

@@ -44,7 +44,7 @@ describe('robots crawl and indexing policy', () => {
     assert.match(robots, /^User-agent: \*$/m)
     assert.match(robots, /^Allow: \/$/m)
     assert.doesNotMatch(robots, /^Disallow:\s*\S+/m)
-    assert.match(robots, /^Sitemap: https:\/\/lakelm\.com\/sitemap\.xml$/m)
+    assert.match(robots, /^Sitemap: https:\/\/nexlane\.com\/sitemap\.xml$/m)
   })
 
   test('keeps every formerly blocked app page out of the index', () => {

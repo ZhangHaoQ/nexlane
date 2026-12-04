@@ -6,8 +6,8 @@
   },
   "faq": [
     {
-      "question": "What is LakeLM?",
-      "answer": "LakeLM is an AI model API and comparison platform for developers and product teams. It combines model discovery, transparent token pricing, API access, usage records, and account controls in one workflow."
+      "question": "What is Nexlane?",
+      "answer": "Nexlane is an AI model API and comparison platform for developers and product teams. It combines model discovery, transparent token pricing, API access, usage records, and account controls in one workflow."
     },
     {
       "question": "How can I reduce AI API cost without lowering quality?",
@@ -15,15 +15,15 @@
     },
     {
       "question": "How does AI model API pricing work?",
-      "answer": "Text models are commonly priced by input and output tokens, usually per million tokens. Some models also price cached input, images, tools, or other units separately. LakeLM shows the available price components in the model catalog so you can estimate real usage cost."
+      "answer": "Text models are commonly priced by input and output tokens, usually per million tokens. Some models also price cached input, images, tools, or other units separately. Nexlane shows the available price components in the model catalog so you can estimate real usage cost."
     },
     {
       "question": "Can I switch models without rebuilding my integration?",
-      "answer": "LakeLM supports familiar API request formats across its available routes. In many integrations, you can evaluate another model by changing the model identifier while keeping the surrounding request flow. Always review the target model’s supported parameters before switching."
+      "answer": "Nexlane supports familiar API request formats across its available routes. In many integrations, you can evaluate another model by changing the model identifier while keeping the surrounding request flow. Always review the target model’s supported parameters before switching."
     },
     {
-      "question": "Is LakeLM only for roleplay applications?",
-      "answer": "No. LakeLM supports general chat, content, extraction, summarization, support, and other language-model workloads. Separate guides cover roleplay, character chat, companion apps, and long-form conversation when those requirements matter."
+      "question": "Which workloads does Nexlane support?",
+      "answer": "Nexlane supports general chat, agents and tool use, coding, content, extraction, summarization, customer support, embeddings, and other language-model workloads through one API."
     },
     {
       "question": "How should I choose a model for production?",

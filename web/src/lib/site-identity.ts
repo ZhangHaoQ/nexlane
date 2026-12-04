@@ -17,25 +17,25 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 // Generated from site-identity.json. Run `pnpm run seo:identity` after edits.
-export const SITE_ORIGIN = 'https://lakelm.com'
-export const SITE_BRAND = 'LakeLM'
+export const SITE_ORIGIN = 'https://nexlane.com'
+export const SITE_BRAND = 'Nexlane'
 export const SITE_LANGUAGE = 'en'
 export const SITE_LOCALE = 'en_US'
-export const SITE_SOCIAL_ACCOUNT = '@lakelm_api'
-export const SITE_SOCIAL_PROFILE = 'https://x.com/lakelm_api'
-export const SITE_SOCIAL_IMAGE_PATH = '/lakelm-social-card.jpg'
+export const SITE_SOCIAL_ACCOUNT = '@nexlane_api'
+export const SITE_SOCIAL_PROFILE = 'https://x.com/nexlane_api'
+export const SITE_SOCIAL_IMAGE_PATH = '/nexlane-social-card.jpg'
 export const SITE_SOCIAL_IMAGE_TYPE = 'image/jpeg'
 export const SITE_SOCIAL_IMAGE_WIDTH = 1200
 export const SITE_SOCIAL_IMAGE_HEIGHT = 630
 export const SITE_SOCIAL_IMAGE_ALT =
   'reliable AI models with practical API pricing'
 export const SITE_ORGANIZATION_DESCRIPTION =
-  'LakeLM helps developers compare AI model quality and token pricing, access multiple models through one API, and control production usage costs.'
+  'Nexlane helps developers compare AI model quality and token pricing, access multiple models through one API, and control production usage costs.'
 export const SITE_ORGANIZATION_ALTERNATE_NAMES = [
-  'LakeLM API',
-  'lakelm.com',
+  'Nexlane API',
+  'nexlane.com',
 ] as const
-export const SITE_ORGANIZATION_LOGO_PATH = '/lakelm-organization-logo.png'
+export const SITE_ORGANIZATION_LOGO_PATH = '/nexlane-organization-logo.png'
 export const SITE_ORGANIZATION_LOGO_TYPE = 'image/png'
 export const SITE_ORGANIZATION_LOGO_WIDTH = 256
 export const SITE_ORGANIZATION_LOGO_HEIGHT = 256

@@ -30,10 +30,10 @@ export function AboutLoadingState({
   return (
     <div className='mx-auto max-w-6xl py-12 sm:py-16'>
       <header className='max-w-3xl'>
-        <h1 className='text-3xl leading-tight font-bold tracking-tight sm:text-5xl'>
+        <h1 className='font-display text-[clamp(2.5rem,6vw,4.25rem)] leading-[1.02] font-bold tracking-tight text-balance'>
           {heading}
         </h1>
-        <p className='text-muted-foreground mt-6 max-w-2xl text-base leading-8 sm:text-lg'>
+        <p className='text-muted-foreground mt-6 max-w-2xl text-lg leading-relaxed'>
           {intro}
         </p>
       </header>

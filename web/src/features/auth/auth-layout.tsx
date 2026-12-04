@@ -19,56 +19,72 @@ For commercial licensing, please contact support@quantumnous.com
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
-import { Skeleton } from '@/components/ui/skeleton'
-import { useSystemConfig } from '@/hooks/use-system-config'
+import { LaneField, Wordmark } from '@/components/brand'
 
 type AuthLayoutProps = {
   children: React.ReactNode
 }
 
-export function AuthLayout({ children }: AuthLayoutProps) {
+const INK_MUTED = 'text-[oklch(0.95_0.01_270)]/70'
+
+export function AuthLayout(props: AuthLayoutProps) {
   const { t } = useTranslation()
-  const { systemName, logo, loading } = useSystemConfig()
 
   return (
-    <div className='bg-background relative grid h-svh max-w-none'>
-      {/* Subtle dot pattern — extremely restrained */}
-      <div
-        className='pointer-events-none absolute inset-0 opacity-[0.015] dark:opacity-[0.025]'
-        style={{
-          backgroundImage: `radial-gradient(circle, var(--foreground) 0.5px, transparent 0.5px)`,
-          backgroundSize: '24px 24px',
-        }}
-      />
+    <div className='bg-background grid min-h-svh lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]'>
+      <aside className='relative hidden overflow-hidden bg-[oklch(0.16_0.02_275)] text-[oklch(0.95_0.01_270)] lg:flex lg:flex-col lg:justify-between lg:p-12 xl:p-16'>
+        <LaneField direction='right' glow />
+        <Link
+          to='/'
+          className='relative z-10 w-fit transition-opacity hover:opacity-80'
+        >
+          <Wordmark className='[&_span]:text-white' />
+        </Link>
 
-      {/* Logo */}
-      <Link
-        to='/'
-        className='absolute top-6 left-6 z-10 flex items-center gap-2 transition-opacity hover:opacity-70'
-      >
-        <div className='relative h-7 w-7 overflow-hidden rounded-md'>
-          {loading ? (
-            <Skeleton className='absolute inset-0' />
-          ) : (
-            <img
-              src={logo}
-              alt={t('Logo')}
-              className='h-7 w-7 rounded-md object-cover'
-            />
-          )}
+        <div className='relative z-10 max-w-md'>
+          <p className='font-display text-[clamp(2.25rem,3.6vw,3.25rem)] leading-[1.05] font-bold tracking-tight text-balance'>
+            {t('One lane to every model.')}
+          </p>
+          <ul className={`mt-8 space-y-3 text-[15px] leading-6 ${INK_MUTED}`}>
+            <li className='flex gap-3'>
+              <span
+                aria-hidden='true'
+                className='bg-brand-amber mt-2.5 size-1.5 shrink-0 rounded-full'
+              />
+              {t('One API key for OpenAI, Claude, Gemini and more.')}
+            </li>
+            <li className='flex gap-3'>
+              <span
+                aria-hidden='true'
+                className='bg-brand-cyan mt-2.5 size-1.5 shrink-0 rounded-full'
+              />
+              {t('Transparent per-token pricing before you route traffic.')}
+            </li>
+            <li className='flex gap-3'>
+              <span
+                aria-hidden='true'
+                className='bg-primary mt-2.5 size-1.5 shrink-0 rounded-full'
+              />
+              {t('Keys, usage and billing in one console.')}
+            </li>
+          </ul>
         </div>
-        {loading ? (
-          <Skeleton className='h-5 w-20 rounded-sm' />
-        ) : (
-          <span className='text-[13px] font-semibold tracking-tight'>
-            {systemName}
-          </span>
-        )}
-      </Link>
 
-      {/* Main content */}
-      <div className='relative z-10 container flex items-center justify-center'>
-        <div className='mx-auto w-full max-w-[360px] px-4'>{children}</div>
+        <p className='relative z-10 font-mono text-xs tracking-[0.14em] text-[oklch(0.95_0.01_270)]/45 uppercase'>
+          {t('AI model API with transparent pricing')}
+        </p>
+      </aside>
+
+      <div className='relative flex min-h-svh flex-col'>
+        <Link
+          to='/'
+          className='absolute top-6 left-6 z-10 transition-opacity hover:opacity-80 lg:hidden'
+        >
+          <Wordmark tileClassName='size-7' className='[&_span]:text-[15px]' />
+        </Link>
+        <div className='flex flex-1 items-center justify-center px-6 pt-24 pb-12 lg:py-12'>
+          <div className='w-full max-w-md'>{props.children}</div>
+        </div>
       </div>
     </div>
   )

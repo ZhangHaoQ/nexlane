@@ -22,7 +22,7 @@ func QueueVerifiedStripeNotice(ctx context.Context, event stripe.Event) error {
 	object := event.Data.Object
 	reference, _ := object["client_reference_id"].(string)
 	if metadata, ok := object["metadata"].(map[string]interface{}); ok && reference == "" {
-		reference, _ = metadata["lakelm_order_ref"].(string)
+		reference, _ = metadata["nexlane_order_ref"].(string)
 	}
 	intent, _ := object["payment_intent"].(string)
 	if objectType, _ := object["object"].(string); objectType == "payment_intent" {
@@ -58,19 +58,19 @@ func QueueVerifiedStripeNotice(ctx context.Context, event stripe.Event) error {
 		severity := 1
 		switch string(event.Type) {
 		case "payment_intent.payment_failed", "checkout.session.async_payment_failed":
-			title = "LakeLM Stripe payment failed"
+			title = "Nexlane Stripe payment failed"
 		case "charge.refunded":
-			title = "LakeLM Stripe refund reported"
+			title = "Nexlane Stripe refund reported"
 			severity = 2
 		case "charge.dispute.created":
-			title = "LakeLM Stripe payment dispute opened"
+			title = "Nexlane Stripe payment dispute opened"
 			severity = 2
 		case "charge.dispute.closed":
-			title = "LakeLM Stripe payment dispute closed"
+			title = "Nexlane Stripe payment dispute closed"
 		case "checkout.session.completed", "checkout.session.async_payment_succeeded":
 			paid, _ := object["payment_status"].(string)
 			if paid == "paid" && order.Status != common.TopUpStatusSuccess {
-				title = "LakeLM paid checkout needs credit reconciliation"
+				title = "Nexlane paid checkout needs credit reconciliation"
 				severity = 2
 			}
 		}

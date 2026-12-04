@@ -114,6 +114,14 @@ export function useApiKeysColumns(now: number): ColumnDef<ApiKey>[] {
       meta: { mobileTitle: true },
     },
     {
+      id: 'key',
+      accessorKey: 'key',
+      header: t('API Key'),
+      cell: ({ row }) => <ApiKeyCell apiKey={row.original} />,
+      enableSorting: false,
+      size: 260,
+    },
+    {
       accessorKey: 'status',
       header: t('Status'),
       cell: ({ row }) => {
@@ -133,12 +141,22 @@ export function useApiKeysColumns(now: number): ColumnDef<ApiKey>[] {
       meta: { mobileBadge: true },
     },
     {
-      id: 'key',
-      accessorKey: 'key',
-      header: t('API Key'),
-      cell: ({ row }) => <ApiKeyCell apiKey={row.original} />,
-      enableSorting: false,
-      size: 260,
+      accessorKey: 'group',
+      header: t('Group'),
+      cell: ({ row }) => {
+        const apiKey = row.original
+        const group = row.getValue('group') as string
+        return (
+          <ApiKeyGroupCell
+            group={group}
+            ratio={groupRatios[group]}
+            crossGroupRetry={apiKey.cross_group_retry}
+            shouldReduceMotion={shouldReduceMotion}
+          />
+        )
+      },
+      size: 220,
+      meta: { mobileHidden: true },
     },
     {
       id: 'quota',
@@ -191,42 +209,6 @@ export function useApiKeysColumns(now: number): ColumnDef<ApiKey>[] {
       size: 170,
     },
     {
-      accessorKey: 'group',
-      header: t('Group'),
-      cell: ({ row }) => {
-        const apiKey = row.original
-        const group = row.getValue('group') as string
-        return (
-          <ApiKeyGroupCell
-            group={group}
-            ratio={groupRatios[group]}
-            crossGroupRetry={apiKey.cross_group_retry}
-            shouldReduceMotion={shouldReduceMotion}
-          />
-        )
-      },
-      size: 220,
-      meta: { mobileHidden: true },
-    },
-    {
-      id: 'model_limits',
-      accessorKey: 'model_limits',
-      header: t('Models'),
-      cell: ({ row }) => <ModelLimitsCell apiKey={row.original} />,
-      enableSorting: false,
-      size: 160,
-      meta: { mobileHidden: true },
-    },
-    {
-      id: 'allow_ips',
-      accessorKey: 'allow_ips',
-      header: t('IP Restriction'),
-      cell: ({ row }) => <IpRestrictionsCell apiKey={row.original} />,
-      enableSorting: false,
-      size: 160,
-      meta: { mobileHidden: true },
-    },
-    {
       accessorKey: 'created_time',
       header: t('Created'),
       cell: ({ row }) => (
@@ -260,6 +242,24 @@ export function useApiKeysColumns(now: number): ColumnDef<ApiKey>[] {
         )
       },
       size: 180,
+      meta: { mobileHidden: true },
+    },
+    {
+      id: 'model_limits',
+      accessorKey: 'model_limits',
+      header: t('Models'),
+      cell: ({ row }) => <ModelLimitsCell apiKey={row.original} />,
+      enableSorting: false,
+      size: 160,
+      meta: { mobileHidden: true },
+    },
+    {
+      id: 'allow_ips',
+      accessorKey: 'allow_ips',
+      header: t('IP Restriction'),
+      cell: ({ row }) => <IpRestrictionsCell apiKey={row.original} />,
+      enableSorting: false,
+      size: 160,
       meta: { mobileHidden: true },
     },
     {

@@ -146,7 +146,7 @@ export function SystemInfoSection({ defaultValues }: SystemInfoSectionProps) {
                   <FormItem>
                     <FormLabel>{t('System Name')}</FormLabel>
                     <FormControl>
-                      <Input placeholder={t('LakeLM')} {...field} />
+                      <Input placeholder={t('Nexlane')} {...field} />
                     </FormControl>
                     <FormDescription>
                       {t('The name displayed across the application')}
@@ -259,13 +259,13 @@ export function SystemInfoSection({ defaultValues }: SystemInfoSectionProps) {
                         <AlertTitle>{t('Full-page override')}</AlertTitle>
                         <AlertDescription>
                           {t(
-                            'Leave this empty to use the built-in LakeLM homepage. Adding Markdown, HTML, or a URL completely replaces the built-in homepage, including its sections and structured data.'
+                            'Leave this empty to use the built-in Nexlane homepage. Adding Markdown, HTML, or a URL completely replaces the built-in homepage, including its sections and structured data.'
                           )}
                         </AlertDescription>
                       </Alert>
                       <FormControl>
                         <Textarea
-                          placeholder={t('Welcome to LakeLM...')}
+                          placeholder={t('Welcome to Nexlane...')}
                           rows={6}
                           {...field}
                         />

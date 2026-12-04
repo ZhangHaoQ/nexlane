@@ -40,8 +40,8 @@ function runThemeBootstrap(cookie: string, systemPrefersDark: boolean) {
 
   const classes = new Set<string>()
   const themeMetas = [
-    { content: '#ffffff', theme: 'light' },
-    { content: '#09090b', theme: 'dark' },
+    { content: '#f7f7f7', theme: 'light' },
+    { content: '#000000', theme: 'dark' },
   ]
   const colorSchemeMeta = { content: 'light dark' }
   const metaApi = (meta: { content: string }) => ({
@@ -97,14 +97,14 @@ describe('document theme presentation', () => {
 
     assert.deepEqual(getThemePresentation('light'), {
       colorScheme: 'light',
-      themeColor: '#ffffff',
+      themeColor: '#f7f7f7',
     })
     assert.deepEqual(getThemePresentation('dark'), {
       colorScheme: 'dark',
-      themeColor: '#09090b',
+      themeColor: '#000000',
     })
-    assert.match(css, /--background:\s*#ffffff;/)
-    assert.match(css, /--background:\s*#09090b;/)
+    assert.match(css, /--background:\s*oklch\(0\.975 0 0\);/)
+    assert.match(css, /--background:\s*oklch\(0 0 0\);/)
   })
 
   test('provides a pre-hydration theme color for both system schemes', () => {
@@ -140,12 +140,12 @@ describe('document theme presentation', () => {
     assert.deepEqual(runThemeBootstrap('vite-ui-theme=dark', false), {
       classes: ['dark'],
       colorScheme: 'dark',
-      themeColors: ['#09090b', '#09090b'],
+      themeColors: ['#000000', '#000000'],
     })
     assert.deepEqual(runThemeBootstrap('vite-ui-theme=light', true), {
       classes: ['light'],
       colorScheme: 'light',
-      themeColors: ['#ffffff', '#ffffff'],
+      themeColors: ['#f7f7f7', '#f7f7f7'],
     })
   })
 
@@ -153,12 +153,12 @@ describe('document theme presentation', () => {
     assert.deepEqual(runThemeBootstrap('vite-ui-theme=system', true), {
       classes: ['dark'],
       colorScheme: 'dark',
-      themeColors: ['#09090b', '#09090b'],
+      themeColors: ['#000000', '#000000'],
     })
     assert.deepEqual(runThemeBootstrap('vite-ui-theme=unknown', false), {
       classes: ['light'],
       colorScheme: 'light',
-      themeColors: ['#ffffff', '#ffffff'],
+      themeColors: ['#f7f7f7', '#f7f7f7'],
     })
   })
 })

@@ -190,7 +190,7 @@ func createSiteStructuredData() string {
 	if err != nil {
 		return ""
 	}
-	return `<script id="lakelm-site-structured-data" type="application/ld+json">` + string(encoded) + `</script>`
+	return `<script id="nexlane-site-structured-data" type="application/ld+json">` + string(encoded) + `</script>`
 }
 
 var publicPageSEOMetadataByPath = mustLoadPublicPageSEOMetadata()
@@ -408,9 +408,6 @@ func mustLoadSolutionSEOContent() map[string]seoSolutionStructuredContent {
 		panic("invalid embedded solution structured content manifest: " + err.Error())
 	}
 	expectedSlugs := []string{
-		"roleplay-ai-api",
-		"character-chat-api",
-		"ai-companion-api",
 		"openai-compatible-api",
 		"llm-cost-calculator",
 	}
@@ -485,7 +482,7 @@ func homePageStructuredData() string {
 	if err != nil {
 		return ""
 	}
-	return `<script id="lakelm-page-structured-data" type="application/ld+json">` + string(encoded) + `</script>`
+	return `<script id="nexlane-page-structured-data" type="application/ld+json">` + string(encoded) + `</script>`
 }
 
 func corePageStructuredData(path, pageType string, content seoCorePageStructuredContent, primaryEntity map[string]any) string {
@@ -542,7 +539,7 @@ func corePageStructuredData(path, pageType string, content seoCorePageStructured
 	if err != nil {
 		return ""
 	}
-	return `<script id="lakelm-page-structured-data" type="application/ld+json">` + string(encoded) + `</script>`
+	return `<script id="nexlane-page-structured-data" type="application/ld+json">` + string(encoded) + `</script>`
 }
 
 const maxPricingStructuredModels = 100
@@ -739,15 +736,12 @@ var seoPageStructuredData = map[string]string{
 	"/pricing":               pricingPageStructuredData(nil),
 	"/rankings":              rankingsPageStructuredData(),
 	"/docs":                  docsPageStructuredData(),
-	"/roleplay-ai-api":       solutionPageStructuredData("roleplay-ai-api"),
-	"/character-chat-api":    solutionPageStructuredData("character-chat-api"),
-	"/ai-companion-api":      solutionPageStructuredData("ai-companion-api"),
 	"/openai-compatible-api": solutionPageStructuredData("openai-compatible-api"),
 	"/llm-cost-calculator":   solutionPageStructuredData("llm-cost-calculator"),
 }
 
 const (
-	pageStructuredDataPrefix = `<script id="lakelm-page-structured-data" type="application/ld+json">`
+	pageStructuredDataPrefix = `<script id="nexlane-page-structured-data" type="application/ld+json">`
 	pageStructuredDataSuffix = `</script>`
 )
 
@@ -1058,9 +1052,9 @@ func modelPageSEOFields(item seoModelMetadata) (string, string, string) {
 	if providerName != "" {
 		detailFacts = append(detailFacts, providerName+" provider")
 	}
-	description := "Review " + modelName + " API pricing, context, endpoints, and capabilities for roleplay, character chat, and long-form conversations."
+	description := "Review " + modelName + " API pricing, context, endpoints, and capabilities for chat, agents, and production workloads."
 	if len(detailFacts) > 0 {
-		description = modelName + " API pricing and details: " + strings.Join(detailFacts, ", ") + ", endpoints, and capabilities for roleplay, character chat, and long conversations."
+		description = modelName + " API pricing and details: " + strings.Join(detailFacts, ", ") + ", endpoints, and capabilities for chat, agents, and production workloads."
 	}
 
 	keywords := []string{modelName + " API", modelName + " pricing"}
@@ -1076,7 +1070,7 @@ func modelPageSEOFields(item seoModelMetadata) (string, string, string) {
 	for _, capability := range capabilityKeywords {
 		keywords = append(keywords, capability+" model")
 	}
-	keywords = append(keywords, "roleplay model API", "character chat model")
+	keywords = append(keywords, "LLM API pricing")
 
 	return title, description, strings.Join(keywords, ", ")
 }
@@ -1143,7 +1137,7 @@ func modelPageStructuredData(modelName, canonical string) string {
 	if err != nil {
 		return ""
 	}
-	return `<script id="lakelm-page-structured-data" type="application/ld+json">` + string(encoded) + `</script>`
+	return `<script id="nexlane-page-structured-data" type="application/ld+json">` + string(encoded) + `</script>`
 }
 
 func legalPageStructuredData(path, title, description, canonical string) string {
@@ -1175,7 +1169,7 @@ func legalPageStructuredData(path, title, description, canonical string) string 
 	if err != nil {
 		return ""
 	}
-	return `<script id="lakelm-page-structured-data" type="application/ld+json">` + string(encoded) + `</script>`
+	return `<script id="nexlane-page-structured-data" type="application/ld+json">` + string(encoded) + `</script>`
 }
 
 func seoMetadataForPath(requestPath string) routeSEOMetadata {
@@ -1384,15 +1378,12 @@ func applyRouteSEO(indexPage []byte, requestPath string) []byte {
 var knownFrontendPaths = map[string]struct{}{
 	"/":                      {},
 	"/about":                 {},
-	"/ai-companion-api":      {},
-	"/character-chat-api":    {},
 	"/docs":                  {},
 	"/llm-cost-calculator":   {},
 	"/openai-compatible-api": {},
 	"/pricing":               {},
 	"/privacy-policy":        {},
 	"/rankings":              {},
-	"/roleplay-ai-api":       {},
 	"/user-agreement":        {},
 	"/forgot-password":       {},
 	"/oauth":                 {},
@@ -1487,9 +1478,32 @@ func canonicalModelRedirectTarget(requestPath, rawQuery string, metadata routeSE
 	return canonicalPath, true
 }
 
+// retiredPublicPagePaths lists marketing pages that were removed. They keep a
+// permanent redirect to the model catalog so indexed links do not 404.
+var retiredPublicPagePaths = map[string]bool{
+	"/roleplay-ai-api":    true,
+	"/character-chat-api": true,
+	"/ai-companion-api":   true,
+}
+
+func retiredPublicPageRedirectTarget(requestPath string, rawQuery string) (string, bool) {
+	if !retiredPublicPagePaths[strings.TrimRight(requestPath, "/")] {
+		return "", false
+	}
+	if rawQuery != "" {
+		return "/pricing?" + rawQuery, true
+	}
+	return "/pricing", true
+}
+
 func frontendDocumentHandler(indexPage []byte, getMetadata func(string) routeSEOMetadata) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		requestPath := c.Request.URL.EscapedPath()
+		if target, shouldRedirect := retiredPublicPageRedirectTarget(requestPath, c.Request.URL.RawQuery); shouldRedirect {
+			c.Header("Cache-Control", "no-cache")
+			c.Redirect(http.StatusMovedPermanently, target)
+			return
+		}
 		metadata := getMetadata(requestPath)
 		if target, shouldRedirect := canonicalModelRedirectTarget(requestPath, c.Request.URL.RawQuery, metadata); shouldRedirect {
 			c.Header("Cache-Control", "no-cache")

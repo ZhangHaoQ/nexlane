@@ -53,12 +53,12 @@ function readStoredValue(key: string): unknown | null {
   return JSON.parse(saved) as unknown
 }
 
-function readStoredMessagesValue(): unknown | null {
-  const saved = localStorage.getItem(STORAGE_KEYS.MESSAGES)
+function readStoredMessagesValue(key: string): unknown | null {
+  const saved = localStorage.getItem(key)
   if (!saved) return null
 
   if (saved.length > MAX_STORED_MESSAGES_BYTES) {
-    localStorage.removeItem(STORAGE_KEYS.MESSAGES)
+    localStorage.removeItem(key)
     return null
   }
 
@@ -336,11 +336,14 @@ export function saveParameterEnabled(
 }
 
 /**
- * Load messages from localStorage
+ * Load messages from localStorage. `key` selects a conversation; the
+ * default is the original single-conversation key.
  */
-export function loadMessages(): Message[] | null {
+export function loadMessages(
+  key: string = STORAGE_KEYS.MESSAGES
+): Message[] | null {
   try {
-    const saved = readStoredMessagesValue()
+    const saved = readStoredMessagesValue(key)
     if (!saved) return null
 
     const parsed = messagesSchema.parse(unwrapStoredValue(saved)) as Message[]
@@ -358,7 +361,7 @@ export function loadMessages(): Message[] | null {
       sizeTrimmed !== trimmed ||
       sanitized !== sizeTrimmed
     ) {
-      saveMessages(sanitized)
+      saveMessages(sanitized, key)
     }
 
     return sanitized
@@ -370,13 +373,16 @@ export function loadMessages(): Message[] | null {
 }
 
 /**
- * Save messages to localStorage
+ * Save messages to localStorage under a conversation's key.
  */
-export function saveMessages(messages: Message[]): void {
+export function saveMessages(
+  messages: Message[],
+  key: string = STORAGE_KEYS.MESSAGES
+): void {
   try {
     const trimmed = trimMessages(messages)
     const parsed = messagesSchema.parse(trimmed) as Message[]
-    writeStoredValue(STORAGE_KEYS.MESSAGES, parsed)
+    writeStoredValue(key, parsed)
   } catch (error) {
     // eslint-disable-next-line no-console
     console.error('Failed to save messages:', error)

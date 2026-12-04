@@ -40,15 +40,7 @@ const terminalStateSource = readFileSync(
   new URL('./model-details-terminal-state.tsx', import.meta.url),
   'utf8'
 )
-const interfaceLanguages = [
-  'en',
-  'zh',
-  'zh-TW',
-  'fr',
-  'ru',
-  'ja',
-  'vi',
-] as const
+const interfaceLanguages = ['en', 'zh'] as const
 
 test('keeps model detail pages linked from both pricing catalog views', () => {
   assert.match(modelCardSource, /to='\/pricing\/\$modelId'/)

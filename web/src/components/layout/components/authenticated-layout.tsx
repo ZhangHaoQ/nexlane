@@ -16,44 +16,55 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
+import { useLocation } from '@tanstack/react-router'
+
 import { AnimatedOutlet } from '@/components/page-transition'
 import { SkipToMain } from '@/components/skip-to-main'
-import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
-import { LayoutProvider } from '@/context/layout-provider'
 import { SearchProvider } from '@/context/search-provider'
-import { getCookie } from '@/lib/cookies'
-import { cn } from '@/lib/utils'
 
-import { AppHeader } from './app-header'
-import { AppSidebar } from './app-sidebar'
+import { ConsoleSidebar } from './console-sidebar'
+import { PublicHeader } from './public-header'
 
 type AuthenticatedLayoutProps = {
   children?: React.ReactNode
 }
 
+/** Full-height tools keep the sidebar as an icon rail to leave room. */
+const RAIL_PATH_PREFIXES = ['/playground', '/chat']
+
+/**
+ * Console shell: the shared site header, a console sidebar on the page
+ * background, and every page inside one raised panel. Pages own their
+ * secondary navigation (tabs, settings lists).
+ */
 export function AuthenticatedLayout(props: AuthenticatedLayoutProps) {
-  const defaultOpen = getCookie('sidebar_state') !== 'false'
+  const pathname = useLocation({ select: (location) => location.pathname })
+  const collapsed = RAIL_PATH_PREFIXES.some((prefix) =>
+    pathname.startsWith(prefix)
+  )
 
   return (
-    <LayoutProvider>
-      <SearchProvider>
-        <SidebarProvider defaultOpen={defaultOpen} className='flex-col'>
-          <SkipToMain />
-          <AppHeader />
-          <div className='flex min-h-0 w-full flex-1'>
-            <AppSidebar />
-            <SidebarInset
-              className={cn(
-                '@container/content',
-                'h-[calc(100svh-var(--app-header-height,0px))]',
-                'min-h-0 overflow-hidden'
-              )}
+    <SearchProvider>
+      <div className='bg-background text-foreground flex h-svh min-h-0 flex-col'>
+        <SkipToMain />
+        <PublicHeader showSearch showConfigDrawer seamless />
+        {/* The shared header is fixed; this keeps content below it. */}
+        <div
+          aria-hidden='true'
+          className='h-[var(--app-header-height,3.5rem)] shrink-0'
+        />
+        <div className='flex min-h-0 flex-1'>
+          <ConsoleSidebar collapsed={collapsed} className='hidden lg:flex' />
+          <div className='flex min-h-0 min-w-0 flex-1 flex-col lg:pt-3 lg:pr-4 lg:pb-4 lg:pl-1'>
+            <div
+              id='content'
+              className='bg-card @container/content flex min-h-0 flex-1 flex-col overflow-hidden lg:rounded-[18px] lg:shadow-[0_0_0_0.5px_var(--border),0_1px_3px_rgb(0_0_0/0.04)]'
             >
               {props.children ?? <AnimatedOutlet />}
-            </SidebarInset>
+            </div>
           </div>
-        </SidebarProvider>
-      </SearchProvider>
-    </LayoutProvider>
+        </div>
+      </div>
+    </SearchProvider>
   )
 }

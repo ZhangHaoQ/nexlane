@@ -88,14 +88,14 @@ export function LegalDocument({
 
   useEffect(
     () => () => {
-      document.head.querySelector('#lakelm-page-structured-data')?.remove()
+      document.head.querySelector('#nexlane-page-structured-data')?.remove()
     },
     []
   )
 
   useEffect(() => {
     if (isLoading || hasInlineContent) return
-    document.head.querySelector('#lakelm-page-structured-data')?.remove()
+    document.head.querySelector('#nexlane-page-structured-data')?.remove()
   }, [hasInlineContent, isLoading])
 
   if (isLoading) {
@@ -113,13 +113,15 @@ export function LegalDocument({
     return (
       <PublicLayout>
         <div className='mx-auto max-w-2xl py-12'>
-          <Card className='border-dashed'>
+          <Card className='rounded-2xl border-dashed shadow-xs'>
             <CardHeader className='flex flex-row items-center gap-4'>
               <div className='bg-muted rounded-lg p-2'>
                 <FileWarning className='text-muted-foreground h-5 w-5' />
               </div>
               <div className='space-y-1'>
-                <h1 className='text-lg font-semibold'>{title}</h1>
+                <h1 className='font-display text-2xl font-bold tracking-tight'>
+                  {title}
+                </h1>
                 <p className='text-muted-foreground text-sm'>
                   {data?.message || emptyMessage}
                 </p>
@@ -135,9 +137,11 @@ export function LegalDocument({
     return (
       <PublicLayout>
         <div className='mx-auto max-w-2xl py-12'>
-          <Card>
+          <Card className='rounded-2xl shadow-xs'>
             <CardHeader>
-              <h1 className='text-lg font-semibold'>{title}</h1>
+              <h1 className='font-display text-2xl font-bold tracking-tight'>
+                {title}
+              </h1>
             </CardHeader>
             <CardContent className='space-y-4'>
               <p className='text-muted-foreground text-sm'>
@@ -167,7 +171,7 @@ export function LegalDocument({
     <>
       {hasInlineContent ? (
         <StructuredData
-          id='lakelm-page-structured-data'
+          id='nexlane-page-structured-data'
           data={createLegalStructuredData(pathname, systemName)}
         />
       ) : null}
@@ -191,9 +195,11 @@ export function LegalDocument({
             </Suspense>
           </main>
         ) : (
-          <div className='mx-auto max-w-4xl space-y-6 py-12'>
-            <div className='space-y-2'>
-              <h1 className='text-3xl font-semibold tracking-tight'>{title}</h1>
+          <div className='mx-auto max-w-4xl space-y-8 py-12'>
+            <div className='border-border/60 border-b pb-8'>
+              <h1 className='font-display text-[clamp(2.5rem,6vw,4.25rem)] leading-[1.02] font-bold tracking-tight text-balance'>
+                {title}
+              </h1>
             </div>
 
             <Suspense

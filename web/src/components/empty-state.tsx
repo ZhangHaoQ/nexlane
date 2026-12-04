@@ -16,10 +16,14 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Database, type LucideIcon } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import {
+  LaneEmptyIllustration,
+  type LaneEmptyVariant,
+} from '@/components/brand'
 import { FadeIn } from '@/components/page-transition'
 import {
   Empty,
@@ -32,7 +36,10 @@ import {
 import { cn } from '@/lib/utils'
 
 interface EmptyStateProps {
+  /** Kept for call-site compatibility; the lane illustration is always shown. */
   icon?: LucideIcon
+  /** Lane-themed illustration; takes precedence over `icon`. */
+  illustration?: LaneEmptyVariant
   title?: string
   description?: string
   action?: ReactNode
@@ -42,7 +49,6 @@ interface EmptyStateProps {
 
 export function EmptyState(props: EmptyStateProps) {
   const { t } = useTranslation()
-  const Icon = props.icon ?? Database
 
   return (
     <FadeIn>
@@ -54,8 +60,8 @@ export function EmptyState(props: EmptyStateProps) {
         )}
       >
         <EmptyHeader>
-          <EmptyMedia variant='icon'>
-            <Icon className='size-6' />
+          <EmptyMedia variant='default'>
+            <LaneEmptyIllustration variant={props.illustration} />
           </EmptyMedia>
           <EmptyTitle>{props.title ?? t('No Data')}</EmptyTitle>
           {props.description != null && (

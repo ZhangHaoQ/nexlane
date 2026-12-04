@@ -43,6 +43,8 @@ import {
 } from '@/components/ui/input-otp'
 import { login2fa } from '@/features/auth/api'
 import {
+  AUTH_INPUT_CLASS,
+  AUTH_SUBMIT_CLASS,
   otpFormSchema,
   OTP_LENGTH,
   BACKUP_CODE_LENGTH,
@@ -164,7 +166,7 @@ export function OtpForm({ className, ...props }: OtpFormProps) {
                     {...field}
                     maxLength={BACKUP_CODE_LENGTH}
                     autoComplete='off'
-                    className='font-mono uppercase'
+                    className={cn(AUTH_INPUT_CLASS, 'font-mono uppercase')}
                     onChange={(e) => {
                       const formatted = formatBackupCode(e.target.value)
                       field.onChange(formatted)
@@ -205,7 +207,7 @@ export function OtpForm({ className, ...props }: OtpFormProps) {
 
         <Button
           type='submit'
-          className='mt-2 w-full'
+          className={AUTH_SUBMIT_CLASS}
           disabled={!isFormValid || isLoading}
         >
           {isLoading ? <Loader2 className='h-4 w-4 animate-spin' /> : null}

@@ -83,7 +83,7 @@ test('custom footer content preserves product navigation and required attributio
       '/docs',
       '/pricing',
       '/openai-compatible-api',
-      '/roleplay-ai-api',
+      '/llm-cost-calculator',
     ]) {
       assert.ok(html.includes(`href="${href}"`), href)
     }

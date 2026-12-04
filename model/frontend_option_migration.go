@@ -3,6 +3,7 @@ package model
 import (
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/QuantumNous/new-api/common"
@@ -13,12 +14,14 @@ import (
 const retiredThemeOptionKey = "theme.frontend"
 
 const (
-	legacyDefaultDocsLink   = "https://docs.newapi.pro"
-	lakeLMDefaultDocsLink   = "/docs"
-	legacyLakeLMSystemName  = "LakeLM API"
-	lakeLMDefaultSystemName = "LakeLM"
-	legacyLakeLMLogoURL     = "https://pbs.twimg.com/media/HPBd3H0bUAA_upA?format=jpg&name=900x900"
-	lakeLMDefaultLogo       = "/lakelm-interface-logo.png"
+	legacyDefaultDocsLink     = "https://docs.newapi.pro"
+	nexlaneDefaultDocsLink    = "/docs"
+	legacyNexlaneSystemName   = "LakeLM API"
+	previousNexlaneSystemName = "LakeLM"
+	nexlaneDefaultSystemName  = "Nexlane"
+	legacyNexlaneLogoURL      = "https://pbs.twimg.com/media/HPBd3H0bUAA_upA?format=jpg&name=900x900"
+	nexlaneDefaultLogo        = "/nexlane-interface-logo.png"
+	previousNexlaneLogo       = "/lakelm-interface-logo.png"
 )
 
 type legacyOptionTransform func(string) (string, error)
@@ -38,8 +41,8 @@ func MigrateRetiredFrontendOptions() error {
 	if err := normalizeLegacyDocsLink(); err != nil {
 		migrationErrors = append(migrationErrors, fmt.Errorf("normalize documentation link: %w", err))
 	}
-	if err := normalizeLegacyLakeLMBranding(); err != nil {
-		migrationErrors = append(migrationErrors, fmt.Errorf("normalize LakeLM branding: %w", err))
+	if err := normalizeLegacyNexlaneBranding(); err != nil {
+		migrationErrors = append(migrationErrors, fmt.Errorf("normalize Nexlane branding: %w", err))
 	}
 
 	migrations := []struct {
@@ -62,14 +65,14 @@ func MigrateRetiredFrontendOptions() error {
 	return errors.Join(migrationErrors...)
 }
 
-func normalizeLegacyLakeLMBranding() error {
+func normalizeLegacyNexlaneBranding() error {
 	return DB.Transaction(func(tx *gorm.DB) error {
 		legacyValues := map[string]struct {
-			legacy string
+			legacy []string
 			target string
 		}{
-			"SystemName": {legacy: legacyLakeLMSystemName, target: lakeLMDefaultSystemName},
-			"Logo":       {legacy: legacyLakeLMLogoURL, target: lakeLMDefaultLogo},
+			"SystemName": {legacy: []string{legacyNexlaneSystemName, previousNexlaneSystemName}, target: nexlaneDefaultSystemName},
+			"Logo":       {legacy: []string{legacyNexlaneLogoURL, previousNexlaneLogo, "/lakelm-logo.png"}, target: nexlaneDefaultLogo},
 		}
 
 		for key, values := range legacyValues {
@@ -81,7 +84,7 @@ func normalizeLegacyLakeLMBranding() error {
 			if err != nil {
 				return err
 			}
-			if strings.TrimSpace(option.Value) != values.legacy {
+			if !slices.Contains(values.legacy, strings.TrimSpace(option.Value)) {
 				continue
 			}
 			if err := tx.Model(&option).Update("value", values.target).Error; err != nil {
@@ -105,7 +108,7 @@ func normalizeLegacyDocsLink() error {
 		if strings.TrimSpace(option.Value) != legacyDefaultDocsLink {
 			return nil
 		}
-		return tx.Model(&option).Update("value", lakeLMDefaultDocsLink).Error
+		return tx.Model(&option).Update("value", nexlaneDefaultDocsLink).Error
 	})
 }
 

@@ -78,7 +78,7 @@ export function PublicLayout(props: PublicLayoutProps) {
         <main
           id='main-content'
           tabIndex={-1}
-          className='container px-4 py-6 pt-20 outline-none md:px-4'
+          className='container px-4 py-6 pt-24 outline-none md:px-4'
         >
           {props.children}
         </main>

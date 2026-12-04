@@ -61,7 +61,7 @@ describe('resolveSeoMetadata', () => {
   test('puts the brand before the homepage value proposition', () => {
     assert.equal(
       resolveSeoMetadata('/').title,
-      'LakeLM | Affordable AI Model API with Transparent Pricing'
+      'Nexlane | Affordable AI Model API with Transparent Pricing'
     )
     assert.equal(
       resolveSeoMetadata('/', 'Example API').title,
@@ -74,15 +74,14 @@ describe('resolveSeoMetadata', () => {
       '/',
       '/about',
       '/docs',
-      '/roleplay-ai-api',
-      '/character-chat-api',
-      '/ai-companion-api',
+      '/openai-compatible-api',
+      '/llm-cost-calculator',
       '/pricing',
     ]
     const metadata = paths.map((path) => resolveSeoMetadata(path))
 
     for (const [index, page] of metadata.entries()) {
-      assert.equal(page.canonical, `https://lakelm.com${paths[index]}`)
+      assert.equal(page.canonical, `https://nexlane.com${paths[index]}`)
       assert.equal(page.indexable, true)
       assert.ok(page.title.length >= 30, paths[index])
       assert.ok(page.description.length >= 100, paths[index])
@@ -103,9 +102,9 @@ describe('resolveSeoMetadata', () => {
   test('returns indexable metadata for the public pricing page', () => {
     const metadata = resolveSeoMetadata('/pricing/')
 
-    assert.equal(metadata.title, 'AI Model API Pricing & Token Cost | LakeLM')
-    assert.equal(metadata.canonical, 'https://lakelm.com/pricing')
-    assert.equal(metadata.socialAccount, '@lakelm_api')
+    assert.equal(metadata.title, 'AI Model API Pricing & Token Cost | Nexlane')
+    assert.equal(metadata.canonical, 'https://nexlane.com/pricing')
+    assert.equal(metadata.socialAccount, '@nexlane_api')
     assert.match(metadata.keywords, /input token price/)
     assert.match(metadata.keywords, /output token price/)
     assert.doesNotMatch(metadata.keywords, /DeepSeek|Kimi|GLM|MiniMax/)
@@ -116,8 +115,8 @@ describe('resolveSeoMetadata', () => {
     const metadata = resolveSeoMetadata('/pricing/deepseek%2Fdeepseek-v4-flash')
 
     assert.match(metadata.title, /deepseek\/deepseek-v4-flash API Pricing/)
-    assert.match(metadata.description, /roleplay/)
-    assert.equal(metadata.canonical, 'https://lakelm.com/pricing')
+    assert.match(metadata.description, /production workloads/)
+    assert.equal(metadata.canonical, 'https://nexlane.com/pricing')
     assert.equal(metadata.indexable, false)
     assert.equal(metadata.robots, 'noindex, nofollow')
   })
@@ -131,13 +130,13 @@ describe('resolveSeoMetadata', () => {
 
     assert.equal(
       catalogError.title,
-      'Model Catalog Temporarily Unavailable | LakeLM'
+      'Model Catalog Temporarily Unavailable | Nexlane'
     )
     assert.equal(
       catalogError.description,
       'Pricing data could not be loaded. Try again before choosing a model or estimating cost.'
     )
-    assert.equal(catalogError.canonical, 'https://lakelm.com/pricing')
+    assert.equal(catalogError.canonical, 'https://nexlane.com/pricing')
     assert.equal(catalogError.robots, 'noindex, nofollow')
     assert.doesNotMatch(catalogError.keywords, /gpt|claude|gemini/i)
 
@@ -146,7 +145,7 @@ describe('resolveSeoMetadata', () => {
       missingModel.description,
       "The model you're looking for doesn't exist."
     )
-    assert.equal(missingModel.canonical, 'https://lakelm.com/pricing')
+    assert.equal(missingModel.canonical, 'https://nexlane.com/pricing')
     assert.equal(missingModel.robots, 'noindex, nofollow')
   })
 
@@ -156,7 +155,7 @@ describe('resolveSeoMetadata', () => {
     assert.match(metadata.title, /deepseek\/deepseek-v4-flash API Pricing/)
     assert.equal(
       metadata.canonical,
-      'https://lakelm.com/pricing/deepseek%2Fdeepseek-v4-flash'
+      'https://nexlane.com/pricing/deepseek%2Fdeepseek-v4-flash'
     )
     assert.equal(metadata.indexable, true)
     assert.match(metadata.robots, /index/)
@@ -164,10 +163,10 @@ describe('resolveSeoMetadata', () => {
 
   test('uses verified model facts in indexable detail metadata', () => {
     const metadata = resolveModelSeoMetadata(
-      'lakelm/long-dialogue-200k',
-      'LakeLM',
+      'nexlane/long-dialogue-200k',
+      'Nexlane',
       {
-        providerName: ' LakeLM   Labs ',
+        providerName: ' Nexlane   Labs ',
         contextLength: 200_000,
         capabilities: ['streaming', 'system_prompt', 'streaming', 'vision'],
         endpointTypes: ['openai-response', 'anthropic'],
@@ -176,19 +175,19 @@ describe('resolveSeoMetadata', () => {
 
     assert.equal(
       metadata.title,
-      'lakelm/long-dialogue-200k API Pricing & 200K Context | LakeLM'
+      'nexlane/long-dialogue-200k API Pricing & 200K Context | Nexlane'
     )
     assert.match(metadata.description, /200K-token context/)
-    assert.match(metadata.description, /LakeLM Labs provider/)
+    assert.match(metadata.description, /Nexlane Labs provider/)
     assert.match(metadata.keywords, /200K context/)
-    assert.match(metadata.keywords, /LakeLM Labs model API/)
+    assert.match(metadata.keywords, /Nexlane Labs model API/)
     assert.match(
       metadata.keywords,
-      /lakelm\/long-dialogue-200k openai response endpoint/
+      /nexlane\/long-dialogue-200k openai response endpoint/
     )
     assert.match(
       metadata.keywords,
-      /lakelm\/long-dialogue-200k anthropic endpoint/
+      /nexlane\/long-dialogue-200k anthropic endpoint/
     )
     assert.match(metadata.keywords, /streaming model/)
     assert.match(metadata.keywords, /system prompt model/)
@@ -197,22 +196,22 @@ describe('resolveSeoMetadata', () => {
 
   test('preserves catalog facts when a white-label brand is active', () => {
     const metadata = resolveModelSeoMetadata(
-      'LakeLM Research/model-x',
+      'Nexlane Research/model-x',
       'Example API',
       {
-        providerName: 'LakeLM Labs',
+        providerName: 'Nexlane Labs',
         contextLength: 32_000,
       }
     )
 
-    assert.match(metadata.description, /LakeLM Labs provider/)
-    assert.match(metadata.keywords, /LakeLM Labs model API/)
+    assert.match(metadata.description, /Nexlane Labs provider/)
+    assert.match(metadata.keywords, /Nexlane Labs model API/)
     assert.doesNotMatch(metadata.description, /Example API Labs/)
     assert.match(metadata.title, /\| Example API$/)
   })
 
   test('does not invent model facts when catalog metadata is invalid', () => {
-    const metadata = resolveModelSeoMetadata('vendor/example', 'LakeLM', {
+    const metadata = resolveModelSeoMetadata('vendor/example', 'Nexlane', {
       providerName: '   ',
       contextLength: Number.NaN,
       capabilities: [],
@@ -220,34 +219,20 @@ describe('resolveSeoMetadata', () => {
 
     assert.equal(
       metadata.title,
-      'vendor/example API Pricing & Details | LakeLM'
+      'vendor/example API Pricing & Details | Nexlane'
     )
     assert.doesNotMatch(metadata.description, /token context/)
     assert.doesNotMatch(metadata.keywords, /NaN|undefined/)
   })
 
-  test('returns distinct metadata for English solution landing pages', () => {
-    const roleplay = resolveSeoMetadata('/roleplay-ai-api')
-    const characterChat = resolveSeoMetadata('/character-chat-api')
-    const companion = resolveSeoMetadata('/ai-companion-api')
-
-    assert.match(roleplay.title, /Roleplay AI API/)
-    assert.match(characterChat.title, /Character Chat API/)
-    assert.match(companion.title, /AI Companion API/)
-    assert.notEqual(roleplay.description, characterChat.description)
-    assert.equal(companion.indexable, true)
-    assert.equal(roleplay.locale, 'en_US')
-    assert.equal(isEnglishMarketingPath('/'), true)
-    assert.equal(isEnglishMarketingPath('/about'), true)
-    assert.equal(isEnglishMarketingPath('/character-chat-api/'), true)
-    assert.equal(isEnglishMarketingPath('/pricing'), true)
-  })
-
   test('returns indexable English metadata for the API quickstart', () => {
     const metadata = resolveSeoMetadata('/docs/')
 
-    assert.equal(metadata.title, 'API Quickstart for Chat Completions | LakeLM')
-    assert.equal(metadata.canonical, 'https://lakelm.com/docs')
+    assert.equal(
+      metadata.title,
+      'API Quickstart for Chat Completions | Nexlane'
+    )
+    assert.equal(metadata.canonical, 'https://nexlane.com/docs')
     assert.match(metadata.description, /cURL or Python/)
     assert.match(metadata.keywords, /Chat Completions API/)
     assert.equal(metadata.indexable, true)
@@ -260,8 +245,8 @@ describe('resolveSeoMetadata', () => {
     const customDocs = resolveSeoMetadata('/docs', 'Example API')
     const customHome = resolveSeoMetadata('/', 'Example API')
 
-    assert.equal(about.title, 'About LakeLM AI Model API | LakeLM')
-    assert.equal(docs.title, 'API Quickstart for Chat Completions | LakeLM')
+    assert.equal(about.title, 'About Nexlane AI Model API | Nexlane')
+    assert.equal(docs.title, 'API Quickstart for Chat Completions | Nexlane')
     assert.equal(
       customDocs.title,
       'API Quickstart for Chat Completions | Example API'
@@ -270,14 +255,7 @@ describe('resolveSeoMetadata', () => {
       customHome.title,
       'Example API | Affordable AI Model API with Transparent Pricing'
     )
-    assert.doesNotMatch(customDocs.title, /LakeLM/)
-  })
-
-  test('avoids duplicated API wording when the configured brand already ends in API', () => {
-    const metadata = resolveSeoMetadata('/roleplay-ai-api', 'Example API')
-
-    assert.match(metadata.description, /Build with the Example API\./)
-    assert.doesNotMatch(metadata.description, /API API/)
+    assert.doesNotMatch(customDocs.title, /Nexlane/)
   })
 
   test('keeps the rankings preview out of search results', () => {
@@ -285,19 +263,19 @@ describe('resolveSeoMetadata', () => {
 
     assert.equal(metadata.indexable, false)
     assert.equal(metadata.robots, 'noindex, nofollow')
-    assert.equal(metadata.canonical, 'https://lakelm.com/rankings')
+    assert.equal(metadata.canonical, 'https://nexlane.com/rankings')
   })
 
   test('separates authenticated and unknown noindex metadata', () => {
     const dashboard = resolveSeoMetadata('/dashboard')
     const missing = resolveSeoMetadata('/not-a-real-page')
 
-    assert.equal(dashboard.title, 'Developer Dashboard | LakeLM')
-    assert.equal(dashboard.canonical, 'https://lakelm.com/dashboard')
+    assert.equal(dashboard.title, 'Developer Dashboard | Nexlane')
+    assert.equal(dashboard.canonical, 'https://nexlane.com/dashboard')
     assert.equal(dashboard.indexable, false)
     assert.equal(dashboard.robots, 'noindex, nofollow')
 
-    assert.equal(missing.title, 'Page Not Found | LakeLM')
+    assert.equal(missing.title, 'Page Not Found | Nexlane')
     assert.match(missing.description, /could not be found/)
     assert.equal(missing.canonical, '')
     assert.equal(missing.indexable, false)
@@ -309,12 +287,12 @@ describe('resolveSeoMetadata', () => {
     const metadata = pages.map(([path]) => resolveSeoMetadata(path))
 
     for (const [index, [path, page]] of pages.entries()) {
-      assert.equal(metadata[index]?.title, `${page.title} | LakeLM`, path)
+      assert.equal(metadata[index]?.title, `${page.title} | Nexlane`, path)
       assert.equal(metadata[index]?.description, page.description, path)
       assert.equal(metadata[index]?.keywords, page.keywords, path)
       assert.equal(
         metadata[index]?.canonical,
-        `https://lakelm.com${path}`,
+        `https://nexlane.com${path}`,
         path
       )
       assert.equal(metadata[index]?.indexable, false, path)
@@ -332,11 +310,11 @@ describe('resolveSeoMetadata', () => {
     const settingsSection = resolveSeoMetadata('/system-settings/security')
     const unknownKeySubpath = resolveSeoMetadata('/keys/not-a-route')
 
-    assert.equal(dashboardSection.title, 'Developer Dashboard | LakeLM')
-    assert.equal(settingsSection.title, 'System Settings | LakeLM')
+    assert.equal(dashboardSection.title, 'Developer Dashboard | Nexlane')
+    assert.equal(settingsSection.title, 'System Settings | Nexlane')
     assert.equal(dashboardSection.robots, 'noindex, nofollow')
     assert.equal(settingsSection.robots, 'noindex, nofollow')
-    assert.equal(unknownKeySubpath.title, 'Page Not Found | LakeLM')
+    assert.equal(unknownKeySubpath.title, 'Page Not Found | Nexlane')
     assert.equal(unknownKeySubpath.canonical, '')
   })
 
@@ -374,7 +352,7 @@ describe('resolveSeoMetadata', () => {
     )
     assert.equal(
       configuredPrivacy.canonical,
-      'https://lakelm.com/privacy-policy'
+      'https://nexlane.com/privacy-policy'
     )
     assert.equal(externalAgreement.indexable, false)
     assert.equal(externalAgreement.robots, 'noindex, nofollow')

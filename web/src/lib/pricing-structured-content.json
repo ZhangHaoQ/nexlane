@@ -13,8 +13,8 @@
       "answer": "Input token pricing covers the system instructions, conversation history, and new user message sent to the model. Output token pricing covers the reply the model generates. Rates are often shown per million tokens, but you should confirm the unit and any separate cache, image, tool, or request charges."
     },
     {
-      "question": "How do I estimate the cost of a roleplay or character chat session?",
-      "answer": "Estimate every turn, including conversation history sent again as input and the generated output. Add retries and any cache, image, tool, or request charges that apply. Test both typical and long sessions, then compare the estimate with your LakeLM usage records."
+      "question": "How do I estimate the cost of a multi-turn chat session?",
+      "answer": "Estimate every turn, including conversation history sent again as input and the generated output. Add retries and any cache, image, tool, or request charges that apply. Test both typical and long sessions, then compare the estimate with your Nexlane usage records."
     },
     {
       "question": "Is the lowest token price the cheapest model for my product?",

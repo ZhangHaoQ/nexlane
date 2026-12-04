@@ -221,14 +221,6 @@ export interface ApiInfoItem {
   color: string
 }
 
-export interface PingStatus {
-  latency: number | null
-  testing: boolean
-  error: boolean
-}
-
-export type PingStatusMap = Record<string, PingStatus>
-
 // ============================================================================
 // Chart Types
 // ============================================================================

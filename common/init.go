@@ -23,7 +23,7 @@ var (
 )
 
 func printHelp() {
-	fmt.Println("LakeLM " + Version + " - AI model access, pricing, and usage management.")
+	fmt.Println("Nexlane " + Version + " - AI model access, pricing, and usage management.")
 	fmt.Println("Open-source notices: https://github.com/QuantumNous/new-api")
 	fmt.Println("Usage: newapi [--port <port>] [--log-dir <log directory>] [--version] [--help]")
 }

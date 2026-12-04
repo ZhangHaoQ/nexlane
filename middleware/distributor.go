@@ -102,33 +102,45 @@ func Distribute() func(c *gin.Context) {
 					}
 				}
 
-				if preferredChannelID, found := service.GetPreferredChannelByAffinity(c, modelRequest.Model, usingGroup); found {
-					affinityUsable := false
-					preferred, err := model.CacheGetChannel(preferredChannelID)
-					if err == nil && preferred != nil && preferred.Status == common.ChannelStatusEnabled &&
-						channelSupportsRequestPath(preferred, c.Request.URL.Path, modelRequest.Model) {
-						if usingGroup == "auto" {
-							userGroup := common.GetContextKeyString(c, constant.ContextKeyUserGroup)
-							autoGroups := service.GetRequestAutoGroups(c, userGroup)
-							for _, g := range autoGroups {
-								if model.IsChannelEnabledForGroupModel(g, modelRequest.Model, preferred.Id) {
-									selectGroup = g
-									common.SetContextKey(c, constant.ContextKeyAutoGroup, g)
-									channel = preferred
-									affinityUsable = true
-									service.MarkChannelAffinityUsed(c, g, preferred.Id)
-									break
-								}
-							}
-						} else if model.IsChannelEnabledForGroupModel(usingGroup, modelRequest.Model, preferred.Id) {
-							channel = preferred
-							selectGroup = usingGroup
-							affinityUsable = true
-							service.MarkChannelAffinityUsed(c, usingGroup, preferred.Id)
-						}
+				if strings.HasPrefix(c.Request.URL.Path, "/v1/audio/speech") {
+					var voiceErr error
+					channel, selectGroup, voiceErr = selectVoiceCloneChannel(c, modelRequest.Model, usingGroup)
+					if voiceErr != nil {
+						abortWithOpenAiMessage(c, http.StatusBadRequest, voiceErr.Error())
+						return
 					}
-					if !affinityUsable && !service.ShouldKeepChannelAffinityOnChannelDisabled() {
-						service.ClearCurrentChannelAffinityCache(c)
+				}
+
+				// A cloned voice is pinned to its channel; skip affinity for it.
+				if channel == nil {
+					if preferredChannelID, found := service.GetPreferredChannelByAffinity(c, modelRequest.Model, usingGroup); found {
+						affinityUsable := false
+						preferred, err := model.CacheGetChannel(preferredChannelID)
+						if err == nil && preferred != nil && preferred.Status == common.ChannelStatusEnabled &&
+							channelSupportsRequestPath(preferred, c.Request.URL.Path, modelRequest.Model) {
+							if usingGroup == "auto" {
+								userGroup := common.GetContextKeyString(c, constant.ContextKeyUserGroup)
+								autoGroups := service.GetRequestAutoGroups(c, userGroup)
+								for _, g := range autoGroups {
+									if model.IsChannelEnabledForGroupModel(g, modelRequest.Model, preferred.Id) {
+										selectGroup = g
+										common.SetContextKey(c, constant.ContextKeyAutoGroup, g)
+										channel = preferred
+										affinityUsable = true
+										service.MarkChannelAffinityUsed(c, g, preferred.Id)
+										break
+									}
+								}
+							} else if model.IsChannelEnabledForGroupModel(usingGroup, modelRequest.Model, preferred.Id) {
+								channel = preferred
+								selectGroup = usingGroup
+								affinityUsable = true
+								service.MarkChannelAffinityUsed(c, usingGroup, preferred.Id)
+							}
+						}
+						if !affinityUsable && !service.ShouldKeepChannelAffinityOnChannelDisabled() {
+							service.ClearCurrentChannelAffinityCache(c)
+						}
 					}
 				}
 
@@ -168,6 +180,60 @@ func Distribute() func(c *gin.Context) {
 			service.RecordChannelAffinity(c, channel.Id)
 		}
 	}
+}
+
+// selectVoiceCloneChannel pins a speech request that uses a cloned voice to the
+// channel the voice was cloned on, because the voice exists only on that upstream
+// account. It returns a nil channel for built-in voices.
+func selectVoiceCloneChannel(c *gin.Context, modelName string, usingGroup string) (*model.Channel, string, error) {
+	storage, err := common.GetBodyStorage(c)
+	if err != nil {
+		return nil, "", err
+	}
+	body, err := storage.Bytes()
+	if err != nil {
+		return nil, "", err
+	}
+	if _, err = storage.Seek(0, io.SeekStart); err != nil {
+		return nil, "", err
+	}
+	c.Request.Body = io.NopCloser(storage)
+
+	voiceId := gjson.GetBytes(body, "voice").String()
+	if voiceId == "" {
+		return nil, "", nil
+	}
+	voice, err := model.GetVoiceCloneByVoiceId(voiceId)
+	if err != nil {
+		return nil, "", err
+	}
+	if voice == nil {
+		return nil, "", nil
+	}
+	if voice.UserId != c.GetInt("id") {
+		return nil, "", errors.New("voice not found")
+	}
+	channel, err := model.CacheGetChannel(voice.ChannelId)
+	if err != nil || channel == nil || channel.Status != common.ChannelStatusEnabled {
+		return nil, "", errors.New("the channel this voice was cloned on is unavailable")
+	}
+
+	groups := []string{usingGroup}
+	if usingGroup == "auto" {
+		groups = service.GetRequestAutoGroups(c, common.GetContextKeyString(c, constant.ContextKeyUserGroup))
+	}
+	for _, group := range groups {
+		if !model.IsChannelEnabledForGroupModel(group, modelName, channel.Id) {
+			continue
+		}
+		if usingGroup == "auto" {
+			common.SetContextKey(c, constant.ContextKeyAutoGroup, group)
+		}
+		// Keeps retries from moving the request to a channel that lacks the voice.
+		common.SetContextKey(c, constant.ContextKeyTokenSpecificChannelId, strconv.Itoa(channel.Id))
+		return channel, group, nil
+	}
+	return nil, "", fmt.Errorf("model %s is not available for this voice", modelName)
 }
 
 // channelSupportsRequestPath reports whether a channel can serve the request path.
@@ -377,7 +443,9 @@ func getModelRequest(c *gin.Context) (*ModelRequest, bool, error) {
 			}
 		}
 	}
-	if strings.HasPrefix(c.Request.URL.Path, "/v1/audio") {
+	if strings.HasPrefix(c.Request.URL.Path, "/v1/audio/voices") {
+		modelRequest.Model = constant.VoiceCloneModelName
+	} else if strings.HasPrefix(c.Request.URL.Path, "/v1/audio") {
 		relayMode := relayconstant.RelayModeAudioSpeech
 		if strings.HasPrefix(c.Request.URL.Path, "/v1/audio/speech") {
 

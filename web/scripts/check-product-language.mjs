@@ -41,7 +41,7 @@ function inspect(file) {
     if (literal.startsWith('/') || !han.test(literal)) continue
     if (
       relative === 'web/src/i18n/languages.ts' &&
-      ["'日本語'", "'简体中文'", "'繁體中文'"].includes(literal)
+      ["'中文'"].includes(literal)
     ) {
       continue
     }
@@ -91,7 +91,7 @@ for (const root of [
 ]) {
   walk(path.join(repo, root))
 }
-for (const locale of ['en', 'fr', 'ru', 'vi']) {
+for (const locale of ['en']) {
   const file = `web/src/i18n/locales/${locale}.json`
   const translations = JSON.parse(
     fs.readFileSync(path.join(repo, file), 'utf8')

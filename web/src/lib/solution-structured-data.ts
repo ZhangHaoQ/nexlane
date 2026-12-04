@@ -19,12 +19,7 @@ For commercial licensing, please contact support@quantumnous.com
 import { SITE_BRAND, SITE_LANGUAGE, SITE_ORIGIN } from './site-identity'
 import solutionStructuredContent from './solution-structured-content.json'
 
-export type SolutionSlug =
-  | 'roleplay-ai-api'
-  | 'character-chat-api'
-  | 'ai-companion-api'
-  | 'openai-compatible-api'
-  | 'llm-cost-calculator'
+export type SolutionSlug = 'openai-compatible-api' | 'llm-cost-calculator'
 
 export type SolutionStructuredContent = {
   label: string

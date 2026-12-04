@@ -16,59 +16,42 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { ChevronDown, RotateCcw } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { RotateCcw } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from '@/components/ui/collapsible'
 import { getLobeIcon } from '@/lib/lobe-icon'
 import { cn } from '@/lib/utils'
 
-import {
-  ENDPOINT_TYPES,
-  FILTER_ALL,
-  QUOTA_TYPES,
-  getEndpointTypeLabels,
-  getQuotaTypeLabels,
-} from '../constants'
+import { ENDPOINT_TYPES, FILTER_ALL, QUOTA_TYPES } from '../constants'
+import { isDynamicPricingModel } from '../lib/dynamic-price'
 import { parseTags } from '../lib/filters'
 import type { PricingModel, PricingVendor } from '../types'
+import {
+  CONTEXT_PRESETS,
+  collectEndpointTypes,
+  collectInputModalities,
+  getEndpointProtocolLabel,
+  getModalityLabel,
+  type CatalogFacets,
+} from './catalog-facets'
+import { FilterGroup, type FilterOption } from './filter-group'
 
-type FilterOption = {
-  value: string
-  label: string
-  count?: number
-  suffix?: string
-  icon?: ReactNode
-}
-
-type FilterSectionProps = {
-  title: string
-  value: string
-  options: FilterOption[]
-  onChange: (value: string) => void
-}
+const DYNAMIC_BILLING = 'dynamic'
+const VISIBLE_PROVIDERS = 4
+const VISIBLE_TAGS = 8
 
 export interface PricingSidebarProps {
   quotaTypeFilter: string
   endpointTypeFilter: string
   vendorFilter: string
-  groupFilter: string
   tagFilter: string
   onQuotaTypeChange: (value: string) => void
   onEndpointTypeChange: (value: string) => void
   onVendorChange: (value: string) => void
-  onGroupChange: (value: string) => void
   onTagChange: (value: string) => void
+  facets: CatalogFacets
+  onFacetsChange: (facets: CatalogFacets) => void
   vendors: PricingVendor[]
-  groups: string[]
-  groupRatios?: Record<string, number>
   tags: string[]
   models: PricingModel[]
   hasActiveFilters: boolean
@@ -83,90 +66,37 @@ function countBy(
   return models.reduce((count, model) => count + (predicate(model) ? 1 : 0), 0)
 }
 
-function formatGroupRatio(ratio: number | undefined): string | undefined {
-  if (ratio == null) return undefined
-  const formatted = Number.isInteger(ratio)
-    ? ratio.toString()
-    : ratio.toFixed(3).replace(/0+$/, '').replace(/\.$/, '')
-  return `x${formatted}`
-}
-
-function FilterChip(props: {
-  option: FilterOption
-  active: boolean
-  onClick: () => void
-}) {
-  return (
-    <button
-      type='button'
-      onClick={props.onClick}
-      className={cn(
-        'group inline-flex max-w-full items-center gap-1.5 rounded-md border px-2 py-1 text-xs font-medium transition-all',
-        props.active
-          ? 'border-foreground/30 bg-foreground/5 text-foreground shadow-sm'
-          : 'border-border/70 bg-background text-muted-foreground hover:border-border hover:bg-muted/50 hover:text-foreground'
-      )}
-      title={props.option.label}
-    >
-      {props.option.icon && (
-        <span className='shrink-0'>{props.option.icon}</span>
-      )}
-      <span className='truncate'>{props.option.label}</span>
-      {(props.option.suffix || props.option.count != null) && (
-        <span
-          className={cn(
-            'rounded-md px-1.5 py-0.5 text-[12px]',
-            props.active
-              ? 'bg-background text-foreground'
-              : 'bg-muted text-muted-foreground'
-          )}
-        >
-          {props.option.suffix ?? props.option.count}
-        </span>
-      )}
-    </button>
-  )
-}
-
-function FilterSection(props: FilterSectionProps) {
-  return (
-    <Collapsible
-      defaultOpen
-      className='border-border/70 border-b pb-3 last:border-b-0'
-    >
-      <CollapsibleTrigger className='group flex w-full items-center justify-between py-2.5 text-left'>
-        <span className='text-foreground text-sm font-semibold'>
-          {props.title}
-        </span>
-        <ChevronDown className='text-muted-foreground size-4 transition-transform group-data-[panel-open]:rotate-180' />
-      </CollapsibleTrigger>
-      <CollapsibleContent>
-        <div className='flex flex-wrap gap-1.5'>
-          {props.options.map((option) => (
-            <FilterChip
-              key={option.value}
-              option={option}
-              active={props.value === option.value}
-              onClick={() => props.onChange(option.value)}
-            />
-          ))}
-        </div>
-      </CollapsibleContent>
-    </Collapsible>
-  )
-}
-
 export function PricingSidebar(props: PricingSidebarProps) {
   const { t } = useTranslation()
-  const quotaTypeLabels = getQuotaTypeLabels(t)
-  const endpointTypeLabels = getEndpointTypeLabels(t)
+  const total = props.models.length
+  const modalities = collectInputModalities(props.models)
+  const hasContextData = props.models.some(
+    (model) => (model.context_length ?? 0) > 0
+  )
+  const dynamicCount = countBy(props.models, isDynamicPricingModel)
+
+  const modalityOptions: FilterOption[] = [
+    { value: FILTER_ALL, label: t('All'), count: total },
+    ...modalities.map((modality) => ({
+      value: modality,
+      label: getModalityLabel(t, modality),
+      count: countBy(
+        props.models,
+        (model) => model.input_modalities?.includes(modality) ?? false
+      ),
+    })),
+  ]
+
+  const contextOptions: FilterOption[] = [
+    { value: '0', label: t('Any') },
+    ...CONTEXT_PRESETS.map((preset) => ({
+      value: String(preset.value),
+      label: preset.label,
+    })),
+  ]
 
   const vendorOptions: FilterOption[] = [
-    {
-      value: FILTER_ALL,
-      label: t('All Vendors'),
-      count: props.models.length,
-    },
+    { value: FILTER_ALL, label: t('All providers'), count: total },
     ...props.vendors
       .map((vendor) => ({
         value: vendor.name,
@@ -177,45 +107,45 @@ export function PricingSidebar(props: PricingSidebarProps) {
         ),
         icon: vendor.icon ? getLobeIcon(vendor.icon, 14) : undefined,
       }))
-      .filter((vendor) => vendor.count > 0),
+      .filter((vendor) => vendor.count > 0)
+      .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label)),
   ]
 
-  const groupOptions: FilterOption[] = [
-    {
-      value: FILTER_ALL,
-      label: t('All Groups'),
-    },
-    ...props.groups.map((group) => ({
-      value: group,
-      label: group,
-      suffix: formatGroupRatio(props.groupRatios?.[group]),
+  const endpointOptions: FilterOption[] = [
+    { value: ENDPOINT_TYPES.ALL, label: t('All'), count: total },
+    ...collectEndpointTypes(props.models).map((value) => ({
+      value,
+      label: getEndpointProtocolLabel(t, value),
+      count: countBy(
+        props.models,
+        (model) => model.supported_endpoint_types?.includes(value) ?? false
+      ),
     })),
   ]
 
-  const quotaOptions: FilterOption[] = [
-    {
-      value: QUOTA_TYPES.ALL,
-      label: quotaTypeLabels[QUOTA_TYPES.ALL],
-      count: props.models.length,
-    },
+  const billingOptions: FilterOption[] = [
+    { value: QUOTA_TYPES.ALL, label: t('All'), count: total },
     {
       value: QUOTA_TYPES.TOKEN,
-      label: quotaTypeLabels[QUOTA_TYPES.TOKEN],
+      label: t('Per token'),
       count: countBy(props.models, (model) => model.quota_type === 0),
     },
     {
       value: QUOTA_TYPES.REQUEST,
-      label: quotaTypeLabels[QUOTA_TYPES.REQUEST],
+      label: t('Per Request'),
       count: countBy(props.models, (model) => model.quota_type === 1),
     },
-  ]
+  ].filter((option) => option.value === QUOTA_TYPES.ALL || option.count > 0)
+  if (dynamicCount > 0) {
+    billingOptions.push({
+      value: DYNAMIC_BILLING,
+      label: t('Dynamic Pricing'),
+      count: dynamicCount,
+    })
+  }
 
   const tagOptions: FilterOption[] = [
-    {
-      value: FILTER_ALL,
-      label: t('All Tags'),
-      count: props.models.length,
-    },
+    { value: FILTER_ALL, label: t('All Tags'), count: total },
     ...props.tags.map((tag) => ({
       value: tag,
       label: tag,
@@ -227,84 +157,88 @@ export function PricingSidebar(props: PricingSidebarProps) {
     })),
   ]
 
-  const endpointOptions: FilterOption[] = [
-    {
-      value: ENDPOINT_TYPES.ALL,
-      label: endpointTypeLabels[ENDPOINT_TYPES.ALL],
-      count: props.models.length,
-    },
-    ...Object.entries(endpointTypeLabels)
-      .filter(([value]) => value !== ENDPOINT_TYPES.ALL)
-      .map(([value, label]) => ({
-        value,
-        label,
-        count: countBy(
-          props.models,
-          (model) => model.supported_endpoint_types?.includes(value) ?? false
-        ),
-      })),
-  ]
+  const handleBillingChange = (value: string) => {
+    if (value === DYNAMIC_BILLING) {
+      props.onQuotaTypeChange(QUOTA_TYPES.ALL)
+      props.onFacetsChange({ ...props.facets, dynamicOnly: true })
+      return
+    }
+    if (props.facets.dynamicOnly) {
+      props.onFacetsChange({ ...props.facets, dynamicOnly: false })
+    }
+    props.onQuotaTypeChange(value)
+  }
 
   return (
-    <aside className={cn('rounded-xl border p-3', props.className)}>
-      <div className='mb-2.5 flex items-center justify-between gap-2'>
-        <div>
-          <h2 className='text-foreground text-sm font-bold'>{t('Filter')}</h2>
-          <p className='text-muted-foreground mt-1 text-xs'>
-            {t('Refine models by provider, group, type, and tags.')}
-          </p>
-        </div>
-        <Button
-          type='button'
-          variant='ghost'
-          size='sm'
-          onClick={props.onClearFilters}
-          disabled={!props.hasActiveFilters}
-          className='h-7 gap-1.5 px-2 text-xs'
-        >
-          <RotateCcw className='size-3.5' />
-          {t('Reset')}
-        </Button>
+    <aside
+      aria-label={t('Filter')}
+      className={cn('flex flex-col', props.className)}
+    >
+      <div className='border-border/60 flex min-h-10 items-center justify-between gap-2 border-b pb-2'>
+        <h2 className='text-foreground text-sm font-semibold'>{t('Filter')}</h2>
+        {props.hasActiveFilters ? (
+          <button
+            type='button'
+            onClick={props.onClearFilters}
+            className='text-muted-foreground hover:text-foreground focus-visible:ring-ring/40 inline-flex min-h-11 items-center gap-1.5 rounded-md px-1.5 text-xs transition-colors outline-none focus-visible:ring-2 sm:min-h-7'
+          >
+            <RotateCcw aria-hidden='true' className='size-3.5' />
+            {t('Reset')}
+          </button>
+        ) : null}
       </div>
 
-      {props.hasActiveFilters && (
-        <Badge variant='secondary' className='mb-3'>
-          {t('Filters active')}
-        </Badge>
+      {modalities.length > 0 && (
+        <FilterGroup
+          title={t('Input modalities')}
+          value={props.facets.inputModality}
+          options={modalityOptions}
+          onChange={(value) =>
+            props.onFacetsChange({ ...props.facets, inputModality: value })
+          }
+        />
       )}
-
-      <div className='space-y-1'>
-        <FilterSection
-          title={t('Groups')}
-          value={props.groupFilter}
-          options={groupOptions}
-          onChange={props.onGroupChange}
+      {hasContextData && (
+        <FilterGroup
+          title={t('Context length')}
+          layout='chips'
+          value={String(props.facets.minContext)}
+          options={contextOptions}
+          onChange={(value) =>
+            props.onFacetsChange({ ...props.facets, minContext: Number(value) })
+          }
         />
-        <FilterSection
-          title={t('All Vendors')}
-          value={props.vendorFilter}
-          options={vendorOptions}
-          onChange={props.onVendorChange}
-        />
-        <FilterSection
+      )}
+      <FilterGroup
+        title={t('Provider')}
+        value={props.vendorFilter}
+        options={vendorOptions}
+        onChange={props.onVendorChange}
+        visibleCount={VISIBLE_PROVIDERS + 1}
+      />
+      <FilterGroup
+        title={t('Endpoint / protocol')}
+        value={props.endpointTypeFilter}
+        options={endpointOptions}
+        onChange={props.onEndpointTypeChange}
+      />
+      <FilterGroup
+        title={t('Billing')}
+        value={
+          props.facets.dynamicOnly ? DYNAMIC_BILLING : props.quotaTypeFilter
+        }
+        options={billingOptions}
+        onChange={handleBillingChange}
+      />
+      {props.tags.length > 0 && (
+        <FilterGroup
           title={t('Model Tags')}
           value={props.tagFilter}
           options={tagOptions}
           onChange={props.onTagChange}
+          visibleCount={VISIBLE_TAGS + 1}
         />
-        <FilterSection
-          title={t('Pricing Type')}
-          value={props.quotaTypeFilter}
-          options={quotaOptions}
-          onChange={props.onQuotaTypeChange}
-        />
-        <FilterSection
-          title={t('Endpoint Type')}
-          value={props.endpointTypeFilter}
-          options={endpointOptions}
-          onChange={props.onEndpointTypeChange}
-        />
-      </div>
+      )}
     </aside>
   )
 }

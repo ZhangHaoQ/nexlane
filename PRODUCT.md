@@ -6,17 +6,17 @@ brand
 
 ## Users
 
-LakeLM primarily serves overseas developers and small product teams that need reliable model access at practical prices. They need to compare model quality and token cost, control production spend, switch models as workloads change, and integrate without operating a full GPU or MLOps stack. Roleplay, character chat, AI companion, and long-form conversation remain important specialist workloads, but they do not define the whole platform.
+Nexlane primarily serves overseas developers and small product teams that need reliable model access at practical prices. They need to compare model quality and token cost, control production spend, switch models as workloads change, and integrate without operating a full GPU or MLOps stack. Roleplay, character chat, AI companion, and long-form conversation remain important specialist workloads, but they do not define the whole platform.
 
 ## Product Purpose
 
-LakeLM provides a curated model API and developer console for general and conversation-heavy products. The public site should first help a developer compare transparent input and output pricing, judge model fit for a workload, control expected cost, and move from evaluation to a first API request with minimal friction. Specialist pages can then explain roleplay, companion, character-chat, and long-form requirements in depth.
+Nexlane provides a curated model API and developer console for general and conversation-heavy products. The public site should first help a developer compare transparent input and output pricing, judge model fit for a workload, control expected cost, and move from evaluation to a first API request with minimal friction. Specialist pages can then explain roleplay, companion, character-chat, and long-form requirements in depth.
 
 Success means the site earns trust through useful model-selection evidence, clear pricing, honest privacy language, and concrete integration guidance. Protocol compatibility is an expected implementation detail, not the central brand promise.
 
 ## Brand Personality
 
-Calm, informed, and character-aware. LakeLM should sound like an experienced technical partner who understands conversation quality and operating cost. It should feel precise without becoming cold, and emotionally literate without using manipulative companion-language.
+Calm, informed, and character-aware. Nexlane should sound like an experienced technical partner who understands conversation quality and operating cost. It should feel precise without becoming cold, and emotionally literate without using manipulative companion-language.
 
 ## Anti-references
 

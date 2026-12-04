@@ -27,12 +27,12 @@ import { useAuthStore } from '@/stores/auth-store'
 
 import {
   CTA,
-  ConversationPlatform,
-  ConversationProof,
   FAQ,
-  Features,
+  FeaturedModels,
   Hero,
   HowItWorks,
+  Providers,
+  Steps,
 } from './components'
 import { HomeLoadingState } from './components/home-loading-state'
 import { useHomePageContent } from './hooks'
@@ -76,7 +76,7 @@ export function Home() {
 
   useEffect(() => {
     if (!content) return
-    document.head.querySelector('#lakelm-page-structured-data')?.remove()
+    document.head.querySelector('#nexlane-page-structured-data')?.remove()
   }, [content])
 
   if (!isLoaded) {
@@ -178,15 +178,12 @@ export function Home() {
           isAuthenticated={isAuthenticated}
           pricingLinkPolicy={pricingLinkPolicy}
         />
-        <ConversationProof />
-        <ConversationPlatform />
-        <Features />
-        <HowItWorks pricingLinkPolicy={pricingLinkPolicy} />
+        <Providers pricingLinkPolicy={pricingLinkPolicy} />
+        <HowItWorks />
+        <FeaturedModels pricingLinkPolicy={pricingLinkPolicy} />
+        <Steps />
         <FAQ />
-        <CTA
-          isAuthenticated={isAuthenticated}
-          pricingLinkPolicy={pricingLinkPolicy}
-        />
+        <CTA isAuthenticated={isAuthenticated} />
       </main>
       <Footer />
     </PublicLayout>

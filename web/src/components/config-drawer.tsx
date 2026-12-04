@@ -23,12 +23,6 @@ import type { SVGProps } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { IconDir } from '@/assets/custom/icon-dir'
-import { IconLayoutCompact } from '@/assets/custom/icon-layout-compact'
-import { IconLayoutDefault } from '@/assets/custom/icon-layout-default'
-import { IconLayoutFull } from '@/assets/custom/icon-layout-full'
-import { IconSidebarFloating } from '@/assets/custom/icon-sidebar-floating'
-import { IconSidebarInset } from '@/assets/custom/icon-sidebar-inset'
-import { IconSidebarSidebar } from '@/assets/custom/icon-sidebar-sidebar'
 import { IconThemeDark } from '@/assets/custom/icon-theme-dark'
 import { IconThemeLight } from '@/assets/custom/icon-theme-light'
 import { IconThemeSystem } from '@/assets/custom/icon-theme-system'
@@ -38,6 +32,10 @@ import {
   sideDrawerFormClassName,
   sideDrawerHeaderClassName,
 } from '@/components/drawer-layout'
+import {
+  HEADER_ICON_BUTTON_CLASS,
+  HEADER_ICON_CLASS,
+} from '@/components/layout/header-controls'
 import { Button } from '@/components/ui/button'
 import {
   Sheet,
@@ -49,7 +47,6 @@ import {
   SheetTrigger,
 } from '@/components/ui/sheet'
 import { useDirection } from '@/context/direction-provider'
-import { type Collapsible, useLayout } from '@/context/layout-provider'
 import { useThemeCustomization } from '@/context/theme-customization-provider'
 import { useTheme } from '@/context/theme-provider'
 import {
@@ -62,23 +59,17 @@ import {
 } from '@/lib/theme-customization'
 import { cn } from '@/lib/utils'
 
-import { useSidebar } from './ui/sidebar'
-
 const Item = RadioPrimitive.Root
 
 export function ConfigDrawer() {
   const { t } = useTranslation()
-  const { setOpen } = useSidebar()
   const { resetDir } = useDirection()
   const { resetTheme } = useTheme()
-  const { resetLayout } = useLayout()
   const { resetCustomization } = useThemeCustomization()
 
   const handleReset = () => {
-    setOpen(true)
     resetDir()
     resetTheme()
-    resetLayout()
     resetCustomization()
   }
 
@@ -91,11 +82,11 @@ export function ConfigDrawer() {
             variant='ghost'
             aria-label={t('Open theme settings')}
             aria-describedby='config-drawer-description'
-            className='max-md:hidden'
+            className={cn('max-md:hidden', HEADER_ICON_BUTTON_CLASS)}
           />
         }
       >
-        <Palette className='size-[1.2rem]' aria-hidden='true' />
+        <Palette className={HEADER_ICON_CLASS} aria-hidden='true' />
       </SheetTrigger>
       <SheetContent className={sideDrawerContentClassName('sm:max-w-md')}>
         <SheetHeader className={sideDrawerHeaderClassName()}>
@@ -110,8 +101,6 @@ export function ConfigDrawer() {
           <FontConfig />
           <RadiusConfig />
           <ScaleConfig />
-          <SidebarConfig />
-          <LayoutConfig />
           <ContentLayoutConfig />
           <DirConfig />
         </div>
@@ -535,94 +524,6 @@ function ScaleConfig() {
           </Item>
         ))}
       </Radio>
-    </div>
-  )
-}
-
-function SidebarConfig() {
-  const { t } = useTranslation()
-  const { defaultVariant, variant, setVariant } = useLayout()
-  return (
-    <div className='max-md:hidden'>
-      <SectionTitle
-        title={t('Sidebar')}
-        showReset={defaultVariant !== variant}
-        onReset={() => setVariant(defaultVariant)}
-      />
-      <Radio
-        value={variant}
-        onValueChange={setVariant}
-        className='grid w-full max-w-md grid-cols-3 gap-4'
-        aria-label={t('Select sidebar style')}
-        aria-describedby='sidebar-description'
-      >
-        {[
-          { value: 'inset', label: t('Inset'), icon: IconSidebarInset },
-          {
-            value: 'floating',
-            label: t('Floating'),
-            icon: IconSidebarFloating,
-          },
-          { value: 'sidebar', label: t('Sidebar'), icon: IconSidebarSidebar },
-        ].map((item) => (
-          <RadioGroupItem key={item.value} item={item} />
-        ))}
-      </Radio>
-      <div id='sidebar-description' className='sr-only'>
-        {t('Choose between inset, floating, or standard sidebar layout')}
-      </div>
-    </div>
-  )
-}
-
-function LayoutConfig() {
-  const { t } = useTranslation()
-  const { open, setOpen } = useSidebar()
-  const { defaultCollapsible, collapsible, setCollapsible } = useLayout()
-
-  const radioState = open ? 'default' : collapsible
-
-  return (
-    <div className='max-md:hidden'>
-      <SectionTitle
-        title={t('Layout')}
-        showReset={radioState !== 'default'}
-        onReset={() => {
-          setOpen(true)
-          setCollapsible(defaultCollapsible)
-        }}
-      />
-      <Radio
-        value={radioState}
-        onValueChange={(v) => {
-          if (v === 'default') {
-            setOpen(true)
-            return
-          }
-          setOpen(false)
-          setCollapsible(v as Collapsible)
-        }}
-        className='grid w-full max-w-md grid-cols-3 gap-4'
-        aria-label={t('Select layout style')}
-        aria-describedby='layout-description'
-      >
-        {[
-          { value: 'default', label: t('Default'), icon: IconLayoutDefault },
-          { value: 'icon', label: t('Compact'), icon: IconLayoutCompact },
-          {
-            value: 'offcanvas',
-            label: t('Full layout'),
-            icon: IconLayoutFull,
-          },
-        ].map((item) => (
-          <RadioGroupItem key={item.value} item={item} />
-        ))}
-      </Radio>
-      <div id='layout-description' className='sr-only'>
-        {t(
-          'Choose between default expanded, compact icon-only, or full layout mode'
-        )}
-      </div>
     </div>
   )
 }

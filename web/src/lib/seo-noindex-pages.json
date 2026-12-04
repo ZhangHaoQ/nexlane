@@ -1,23 +1,23 @@
 {
   "/401": {
     "title": "Authentication Required",
-    "description": "Sign in with an authorized LakeLM account to continue to the requested developer workspace.",
-    "keywords": "LakeLM authentication, account access"
+    "description": "Sign in with an authorized Nexlane account to continue to the requested developer workspace.",
+    "keywords": "Nexlane authentication, account access"
   },
   "/403": {
     "title": "Access Forbidden",
-    "description": "This LakeLM account does not have permission to open the requested developer workspace or operation.",
-    "keywords": "LakeLM permissions, forbidden access"
+    "description": "This Nexlane account does not have permission to open the requested developer workspace or operation.",
+    "keywords": "Nexlane permissions, forbidden access"
   },
   "/500": {
     "title": "Service Error",
-    "description": "LakeLM could not complete this request. Return to the developer console or try the operation again.",
-    "keywords": "LakeLM service error, API console error"
+    "description": "Nexlane could not complete this request. Return to the developer console or try the operation again.",
+    "keywords": "Nexlane service error, API console error"
   },
   "/503": {
     "title": "Service Temporarily Unavailable",
-    "description": "LakeLM is temporarily unavailable. Try again later or return to the public API documentation.",
-    "keywords": "LakeLM unavailable, API service status"
+    "description": "Nexlane is temporarily unavailable. Try again later or return to the public API documentation.",
+    "keywords": "Nexlane unavailable, API service status"
   },
   "/channels": {
     "title": "Provider Channels",
@@ -26,42 +26,42 @@
   },
   "/chat": {
     "title": "Chat Workspace",
-    "description": "Run account-authorized model conversations and review responses inside the LakeLM chat workspace.",
-    "keywords": "LakeLM chat workspace, model conversation test",
+    "description": "Run account-authorized model conversations and review responses inside the Nexlane chat workspace.",
+    "keywords": "Nexlane chat workspace, model conversation test",
     "includeSubpaths": true
   },
   "/chat2link": {
     "title": "Shared Chat Link",
-    "description": "Open a LakeLM conversation shared through an account-controlled chat link.",
-    "keywords": "LakeLM shared chat, conversation link"
+    "description": "Open a Nexlane conversation shared through an account-controlled chat link.",
+    "keywords": "Nexlane shared chat, conversation link"
   },
   "/console": {
     "title": "Developer Console",
-    "description": "Open the LakeLM developer console to manage API access, model usage, billing, and account operations.",
-    "keywords": "LakeLM developer console, API account",
+    "description": "Open the Nexlane developer console to manage API access, model usage, billing, and account operations.",
+    "keywords": "Nexlane developer console, API account",
     "includeSubpaths": true
   },
   "/dashboard": {
     "title": "Developer Dashboard",
-    "description": "Review LakeLM API activity, token usage, account balance, model traffic, and operational summaries.",
-    "keywords": "LakeLM dashboard, API usage overview",
+    "description": "Review Nexlane API activity, token usage, account balance, model traffic, and operational summaries.",
+    "keywords": "Nexlane dashboard, API usage overview",
     "includeSubpaths": true
   },
   "/errors": {
     "title": "Request Error",
-    "description": "Review the LakeLM request error and return to an available public page or developer workspace.",
-    "keywords": "LakeLM request error, API error page",
+    "description": "Review the Nexlane request error and return to an available public page or developer workspace.",
+    "keywords": "Nexlane request error, API error page",
     "includeSubpaths": true
   },
   "/forgot-password": {
     "title": "Reset Password",
-    "description": "Request a secure password reset for an existing LakeLM account.",
-    "keywords": "LakeLM password reset, account recovery"
+    "description": "Request a secure password reset for an existing Nexlane account.",
+    "keywords": "Nexlane password reset, account recovery"
   },
   "/keys": {
     "title": "API Keys",
-    "description": "Create, label, limit, rotate, and revoke LakeLM API keys for development and production environments.",
-    "keywords": "LakeLM API keys, API credential management"
+    "description": "Create, label, limit, rotate, and revoke Nexlane API keys for development and production environments.",
+    "keywords": "Nexlane API keys, API credential management"
   },
   "/models": {
     "title": "Model Management",
@@ -71,90 +71,90 @@
   },
   "/oauth": {
     "title": "Account Authorization",
-    "description": "Complete a secure LakeLM account authorization or provider connection flow.",
-    "keywords": "LakeLM account authorization, OAuth connection",
+    "description": "Complete a secure Nexlane account authorization or provider connection flow.",
+    "keywords": "Nexlane account authorization, OAuth connection",
     "includeSubpaths": true
   },
   "/otp": {
     "title": "Verification Code",
-    "description": "Enter the verification code required to continue a protected LakeLM account operation.",
-    "keywords": "LakeLM verification code, account security"
+    "description": "Enter the verification code required to continue a protected Nexlane account operation.",
+    "keywords": "Nexlane verification code, account security"
   },
   "/playground": {
     "title": "API Playground",
-    "description": "Test account-authorized model requests, prompts, and parameters in the LakeLM API playground.",
-    "keywords": "LakeLM API playground, model request testing"
+    "description": "Test account-authorized model requests, prompts, and parameters in the Nexlane API playground.",
+    "keywords": "Nexlane API playground, model request testing"
   },
   "/profile": {
     "title": "Profile & Security",
-    "description": "Manage LakeLM profile details, language preferences, linked accounts, sessions, and security settings.",
-    "keywords": "LakeLM profile, account security settings"
+    "description": "Manage Nexlane profile details, language preferences, linked accounts, sessions, and security settings.",
+    "keywords": "Nexlane profile, account security settings"
   },
   "/redemption-codes": {
     "title": "Redemption Codes",
-    "description": "Create and manage account-authorized LakeLM redemption codes and review their current status.",
-    "keywords": "LakeLM redemption codes, account credit codes"
+    "description": "Create and manage account-authorized Nexlane redemption codes and review their current status.",
+    "keywords": "Nexlane redemption codes, account credit codes"
   },
   "/register": {
     "title": "Account Registration",
-    "description": "Create a LakeLM developer account to manage API keys, model access, usage, and billing.",
-    "keywords": "LakeLM registration, developer API account"
+    "description": "Create a Nexlane developer account to manage API keys, model access, usage, and billing.",
+    "keywords": "Nexlane registration, developer API account"
   },
   "/reset": {
     "title": "Account Recovery",
-    "description": "Complete a protected LakeLM account recovery or credential reset flow.",
-    "keywords": "LakeLM account recovery, credential reset"
+    "description": "Complete a protected Nexlane account recovery or credential reset flow.",
+    "keywords": "Nexlane account recovery, credential reset"
   },
   "/setup": {
     "title": "Service Setup",
-    "description": "Complete the initial LakeLM service configuration before opening the developer console.",
-    "keywords": "LakeLM setup, API service configuration"
+    "description": "Complete the initial Nexlane service configuration before opening the developer console.",
+    "keywords": "Nexlane setup, API service configuration"
   },
   "/sign-in": {
     "title": "Sign In",
-    "description": "Sign in to LakeLM to manage API keys, model access, usage records, billing, and account settings.",
-    "keywords": "LakeLM sign in, developer account login"
+    "description": "Sign in to Nexlane to manage API keys, model access, usage records, billing, and account settings.",
+    "keywords": "Nexlane sign in, developer account login"
   },
   "/sign-up": {
     "title": "Create Developer Account",
-    "description": "Create a LakeLM developer account for API keys, model access, usage records, and billing controls.",
-    "keywords": "LakeLM sign up, create developer account"
+    "description": "Create a Nexlane developer account for API keys, model access, usage records, and billing controls.",
+    "keywords": "Nexlane sign up, create developer account"
   },
   "/subscriptions": {
     "title": "Subscriptions",
-    "description": "Review and manage the subscriptions available to the current LakeLM account.",
-    "keywords": "LakeLM subscriptions, API account plan"
+    "description": "Review and manage the subscriptions available to the current Nexlane account.",
+    "keywords": "Nexlane subscriptions, API account plan"
   },
   "/system-info": {
     "title": "System Information",
-    "description": "Review account-authorized LakeLM system information and service configuration details.",
-    "keywords": "LakeLM system information, API service details"
+    "description": "Review account-authorized Nexlane system information and service configuration details.",
+    "keywords": "Nexlane system information, API service details"
   },
   "/system-settings": {
     "title": "System Settings",
-    "description": "Configure LakeLM site identity, authentication, billing, models, operations, and security policies.",
-    "keywords": "LakeLM system settings, API platform configuration",
+    "description": "Configure Nexlane site identity, authentication, billing, models, operations, and security policies.",
+    "keywords": "Nexlane system settings, API platform configuration",
     "includeSubpaths": true
   },
   "/usage-logs": {
     "title": "API Usage Records",
-    "description": "Review LakeLM request records, model usage, token counts, cost, timing, and request identifiers.",
-    "keywords": "LakeLM API usage records, token cost logs",
+    "description": "Review Nexlane request records, model usage, token counts, cost, timing, and request identifiers.",
+    "keywords": "Nexlane API usage records, token cost logs",
     "includeSubpaths": true
   },
   "/user/reset": {
     "title": "User Credential Reset",
-    "description": "Complete a protected credential reset for a LakeLM user account.",
-    "keywords": "LakeLM user reset, account credential recovery"
+    "description": "Complete a protected credential reset for a Nexlane user account.",
+    "keywords": "Nexlane user reset, account credential recovery"
   },
   "/users": {
     "title": "User Management",
-    "description": "Manage LakeLM user accounts, roles, status, balances, and administrative access.",
-    "keywords": "LakeLM user management, API account administration"
+    "description": "Manage Nexlane user accounts, roles, status, balances, and administrative access.",
+    "keywords": "Nexlane user management, API account administration"
   },
   "/wallet": {
     "title": "Wallet & Billing",
-    "description": "Review the current LakeLM account balance, billing activity, payment options, and usage costs.",
-    "keywords": "LakeLM wallet, API billing, usage balance"
+    "description": "Review the current Nexlane account balance, billing activity, payment options, and usage costs.",
+    "keywords": "Nexlane wallet, API billing, usage balance"
   }
 }

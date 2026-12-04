@@ -26,7 +26,7 @@ func TestBuildWebhookRequestPayloadForFeishu(t *testing.T) {
 	payloadBytes, isFeishu, err := buildWebhookRequestPayload(
 		"https://open.feishu.cn/open-apis/bot/v2/hook/example",
 		"secret",
-		dto.NewNotify("commerce_monitor", "LakeLM alert", "{{value}} stale order", []interface{}{1}),
+		dto.NewNotify("commerce_monitor", "Nexlane alert", "{{value}} stale order", []interface{}{1}),
 		1_700_000_000,
 	)
 	require.NoError(t, err)
@@ -37,14 +37,14 @@ func TestBuildWebhookRequestPayloadForFeishu(t *testing.T) {
 	assert.Equal(t, "1700000000", payload.Timestamp)
 	assert.Equal(t, "fiWS2+gh28DOydAv7hzONH/mDn9+b1Y4Y5ivXWXy8vA=", payload.Sign)
 	assert.Equal(t, "text", payload.MsgType)
-	assert.Equal(t, "LakeLM alert\n1 stale order", payload.Content.Text)
+	assert.Equal(t, "Nexlane alert\n1 stale order", payload.Content.Text)
 }
 
 func TestBuildWebhookRequestPayloadForFeishuWithoutSecret(t *testing.T) {
 	payloadBytes, isFeishu, err := buildWebhookRequestPayload(
 		"https://open.larksuite.com/open-apis/bot/v2/hook/example",
 		"",
-		dto.NewNotify("commerce_monitor", "LakeLM alert", "check balances", nil),
+		dto.NewNotify("commerce_monitor", "Nexlane alert", "check balances", nil),
 		1_700_000_000,
 	)
 	require.NoError(t, err)
@@ -101,7 +101,7 @@ func TestOperationalFeishuRejectsHTTP200BusinessFailure(t *testing.T) {
 		require.Equal(t, "plain_text", payload.Card.Elements[0].Fields[0].Text.Tag)
 		return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader(`{"code":19021,"msg":"private-secret"}`))}, nil
 	})}
-	err := sendOperationalFeishu(context.Background(), "https://open.feishu.cn/open-apis/bot/v2/hook/test", "test-secret", dto.NewNotify("test", "LakeLM test", "No customer data", nil), 2)
+	err := sendOperationalFeishu(context.Background(), "https://open.feishu.cn/open-apis/bot/v2/hook/test", "test-secret", dto.NewNotify("test", "Nexlane test", "No customer data", nil), 2)
 	require.Error(t, err)
 	require.Contains(t, err.Error(), "19021")
 	require.NotContains(t, err.Error(), "private-secret")
@@ -113,7 +113,7 @@ func TestOperationalFeishuDoesNotFollowRedirects(t *testing.T) {
 		require.Equal(t, "open.feishu.cn", r.URL.Host)
 		return &http.Response{StatusCode: 302, Header: http.Header{"Location": []string{"https://other.example/collect"}}, Body: io.NopCloser(strings.NewReader(""))}, nil
 	})}
-	require.ErrorContains(t, sendOperationalFeishu(context.Background(), "https://open.feishu.cn/open-apis/bot/v2/hook/test", "", dto.NewNotify("test", "LakeLM", "test", nil), 0), "302")
+	require.ErrorContains(t, sendOperationalFeishu(context.Background(), "https://open.feishu.cn/open-apis/bot/v2/hook/test", "", dto.NewNotify("test", "Nexlane", "test", nil), 0), "302")
 }
 func TestFeishuURLRejectsAmbiguousDestinations(t *testing.T) {
 	for _, url := range []string{"https://user@open.feishu.cn/open-apis/bot/v2/hook/test", "https://open.feishu.cn:8443/open-apis/bot/v2/hook/test", "https://open.feishu.cn/open-apis/bot/v2/hook/test?next=1", "https://open.feishu.cn/open-apis/bot/v2/hook/", "https://open.feishu.cn/open-apis/bot/v2/hook/a%2Fb"} {

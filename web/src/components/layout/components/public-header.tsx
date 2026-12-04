@@ -21,16 +21,18 @@ import { X } from 'lucide-react'
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { LogoTile } from '@/assets/logo'
 import {
   DeferredPublicLanguageSwitcher,
   DeferredPublicNotificationPopover,
   DeferredPublicThemeSwitch,
 } from '@/components/deferred-public-controls'
+import { HEADER_CONTROL_GROUP_CLASS } from '@/components/layout/header-controls'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useNotifications } from '@/hooks/use-notifications'
 import { useSystemConfig } from '@/hooks/use-system-config'
-import { useTopNavLinks } from '@/hooks/use-top-nav-links'
+import { useTopNavLinks, useTopNavMenus } from '@/hooks/use-top-nav-links'
 import { toIntlLocale } from '@/i18n/languages'
 import { DEFAULT_LOGO } from '@/lib/constants'
 import { getPublicAppLinkRel } from '@/lib/seo'
@@ -39,10 +41,35 @@ import { useAuthStore } from '@/stores/auth-store'
 
 import type { TopNavLink } from '../types'
 import { HeaderLogo } from './header-logo'
+import { PublicNavMenus } from './public-nav-menus'
 
 const ProfileDropdown = lazy(() =>
   import('@/components/profile-dropdown').then((module) => ({
     default: module.ProfileDropdown,
+  }))
+)
+
+const WorkspaceHeaderMenus = lazy(() =>
+  import('./workspace-header-menus').then((module) => ({
+    default: module.WorkspaceHeaderMenus,
+  }))
+)
+
+const WorkspaceMobileLinks = lazy(() =>
+  import('./workspace-header-menus').then((module) => ({
+    default: module.WorkspaceMobileLinks,
+  }))
+)
+
+const Search = lazy(() =>
+  import('@/components/search').then((module) => ({
+    default: module.Search,
+  }))
+)
+
+const ConfigDrawer = lazy(() =>
+  import('@/components/config-drawer').then((module) => ({
+    default: module.ConfigDrawer,
   }))
 )
 
@@ -60,6 +87,19 @@ const FOCUSABLE_SELECTOR = [
   'button:not([disabled])',
   '[tabindex]:not([tabindex="-1"])',
 ].join(',')
+const NAV_LINK_CLASS = cn(
+  'relative inline-flex h-9 items-center rounded-lg px-3 text-sm font-medium whitespace-nowrap',
+  'text-muted-foreground transition-colors outline-none select-none',
+  'hover:text-foreground hover:bg-accent/60 focus-visible:ring-ring/40 focus-visible:ring-2',
+  'data-active:text-foreground',
+  'after:bg-primary after:absolute after:inset-x-3 after:-bottom-[calc((var(--app-header-height,3.5rem)-2.25rem)/2)] after:h-0.5 after:rounded-full after:opacity-0 after:transition-opacity',
+  'data-active:after:opacity-100'
+)
+const CONSOLE_BUTTON_CLASS =
+  'bg-secondary text-secondary-foreground hover:bg-secondary/80 focus-visible:ring-ring/40 inline-flex h-8 shrink-0 items-center rounded-lg px-3.5 text-[13px] font-semibold whitespace-nowrap transition-colors outline-none focus-visible:ring-2'
+
+const PRIMARY_ACTION_CLASS =
+  'bg-primary text-primary-foreground hover:bg-primary/90 focus-visible:ring-ring/40 inline-flex h-9 shrink-0 items-center justify-center rounded-full px-4 text-sm font-semibold whitespace-nowrap transition-colors outline-none focus-visible:ring-2'
 
 type AuthPromptTarget = {
   title: string
@@ -80,6 +120,14 @@ export interface PublicHeaderProps {
   showNavigation?: boolean
   showAuthButtons?: boolean
   showNotifications?: boolean
+  /** Command search; only inside the console, which provides its context. */
+  showSearch?: boolean
+  /** Theme settings drawer; only inside the console. */
+  showConfigDrawer?: boolean
+  /** Blend into the page with no divider, as the console shell does. */
+  seamless?: boolean
+  /** Span the window, for pages whose own sidebar starts at the left edge. */
+  fullWidth?: boolean
   translationLanguage?: string
   className?: string
 }
@@ -94,6 +142,8 @@ export function PublicHeader(props: PublicHeaderProps) {
     homeUrl = '/',
     showAuthButtons = true,
     showNotifications = true,
+    showSearch = false,
+    showConfigDrawer = false,
     translationLanguage,
   } = props
 
@@ -115,6 +165,7 @@ export function PublicHeader(props: PublicHeaderProps) {
     logoLoaded,
   } = useSystemConfig()
   const dynamicLinks = useTopNavLinks(translationLanguage)
+  const navMenus = useTopNavMenus(translationLanguage)
   const notifications = useNotifications()
   const routerState = useRouterState()
   const pathname = routerState.location.pathname
@@ -130,7 +181,12 @@ export function PublicHeader(props: PublicHeaderProps) {
   const user = auth.user
   const isAuthenticated = !!user
   const displaySiteName = customSiteName || systemName
-  const links = navLinks ?? dynamicLinks
+  // Signed in, the workspace link replaces the plain "Console" link so it can
+  // stay highlighted across every console page.
+  const showWorkspaceMenus = isAuthenticated && !navLinks
+  const links = (navLinks ?? dynamicLinks).filter(
+    (link) => !(showWorkspaceMenus && link.href === '/dashboard')
+  )
   const closeMobileMenu = useCallback((restoreFocus = false) => {
     setMobileOpen(false)
     if (restoreFocus) {
@@ -291,41 +347,46 @@ export function PublicHeader(props: PublicHeaderProps) {
   )
 
   let logoContent: React.ReactNode = (
-    <HeaderLogo
-      src={systemLogo}
-      loading={loading}
-      logoLoaded={logoLoaded}
-      className={cn(
-        'size-full rounded-lg object-contain',
-        systemLogo === DEFAULT_LOGO && 'dark:brightness-0 dark:invert'
-      )}
-    />
+    <LogoTile aria-hidden='true' className='size-[26px]' />
   )
   if (loading) {
-    logoContent = <Skeleton className='size-full rounded-lg' />
+    logoContent = <Skeleton className='size-7 rounded-lg' />
   } else if (customLogo) {
     logoContent = customLogo
+  } else if (systemLogo !== DEFAULT_LOGO) {
+    logoContent = (
+      <HeaderLogo
+        src={systemLogo}
+        loading={loading}
+        logoLoaded={logoLoaded}
+        className='size-7 rounded-lg object-contain'
+      />
+    )
   }
 
   let desktopAuthContent: React.ReactNode = (
     <Link
       to='/sign-in'
       rel={getPublicAppLinkRel('/sign-in')}
-      className={cn(
-        buttonVariants(),
-        'h-11 rounded-lg px-3.5 text-sm font-medium'
-      )}
+      className={PRIMARY_ACTION_CLASS}
     >
       {translate('Sign in')}
     </Link>
   )
   if (loading) {
-    desktopAuthContent = <Skeleton className='h-11 w-20 rounded-lg' />
+    desktopAuthContent = <Skeleton className='h-9 w-20 rounded-full' />
   } else if (isAuthenticated) {
     desktopAuthContent = (
-      <Suspense fallback={<Skeleton className='size-11 rounded-lg' />}>
-        <ProfileDropdown translationLanguage={translationLanguage} />
-      </Suspense>
+      <>
+        {showWorkspaceMenus ? (
+          <Suspense fallback={null}>
+            <WorkspaceHeaderMenus triggerClassName={CONSOLE_BUTTON_CLASS} />
+          </Suspense>
+        ) : null}
+        <Suspense fallback={<Skeleton className='size-9 rounded-full' />}>
+          <ProfileDropdown translationLanguage={translationLanguage} />
+        </Suspense>
+      </>
     )
   }
 
@@ -336,116 +397,141 @@ export function PublicHeader(props: PublicHeaderProps) {
         lang={toIntlLocale(
           translationLanguage || i18n.resolvedLanguage || i18n.language
         )}
-        className='bg-background/80 border-border/40 pointer-events-none fixed inset-x-0 top-0 z-50 h-[var(--app-header-height,3rem)] border-b backdrop-blur-md'
+        className={cn(
+          'fixed inset-x-0 top-0 z-50 h-[var(--app-header-height,3.5rem)]',
+          props.seamless
+            ? 'bg-background'
+            : 'bg-background/85 border-border/60 border-b backdrop-blur-md'
+        )}
       >
-        <div className='pointer-events-auto h-full'>
-          <nav className='relative flex h-full items-center gap-1.5 px-2 sm:gap-2 sm:px-3'>
-            <div aria-hidden='true' className='size-8 shrink-0' />
-
-            {/* Logo */}
+        <div
+          className={cn(
+            'h-full w-full',
+            // The console spans the window, so its header lines up with the sidebar.
+            props.seamless || props.fullWidth
+              ? 'px-3 sm:px-4'
+              : 'mx-auto max-w-(--workspace-max-width) px-4 sm:px-6'
+          )}
+        >
+          <nav className='relative flex h-full items-center gap-3'>
+            {/* Brand */}
             <a
               href={homeUrl}
-              className='group text-foreground hover:bg-accent focus-visible:ring-ring/40 inline-flex h-7 shrink-0 items-center gap-1.5 rounded-md px-1.5 text-sm font-medium transition-colors outline-none select-none focus-visible:ring-2'
+              className='group text-foreground focus-visible:ring-ring/40 inline-flex h-9 shrink-0 items-center gap-2.5 rounded-lg px-1 text-[18px] font-bold tracking-[-0.03em] transition-opacity outline-none select-none hover:opacity-80 focus-visible:ring-2'
             >
-              <div className='flex size-5 shrink-0 items-center justify-center overflow-hidden rounded-md'>
+              <span className='flex size-8 shrink-0 items-center justify-center'>
                 {logoContent}
-              </div>
+              </span>
               <span className='max-w-[12rem] truncate'>
                 {loading ? <Skeleton className='h-4 w-16' /> : displaySiteName}
               </span>
             </a>
 
             {/* Desktop nav */}
-            <div className='pointer-events-none absolute inset-0 hidden items-center justify-center lg:flex'>
-              <div className='pointer-events-auto flex items-center space-x-4 xl:space-x-6'>
-                {links.map((link) => {
-                  const isActive = pathname === link.href
-                  if (link.external) {
+            {navLinks ? (
+              <div className='ms-4 hidden min-w-0 items-center lg:flex'>
+                <div className='flex items-center gap-0.5'>
+                  {links.map((link) => {
+                    const isActive = pathname === link.href
+                    if (link.external) {
+                      return (
+                        <a
+                          key={`${link.href}-${link.title}`}
+                          href={link.href}
+                          target='_blank'
+                          rel={
+                            link.nofollow
+                              ? 'noopener noreferrer nofollow'
+                              : 'noopener noreferrer'
+                          }
+                          aria-disabled={link.disabled}
+                          tabIndex={link.disabled ? -1 : undefined}
+                          onClick={(event) => handleNavLinkClick(event, link)}
+                          className={cn(
+                            NAV_LINK_CLASS,
+                            link.disabled && 'pointer-events-none opacity-50'
+                          )}
+                        >
+                          {translate(link.title)}
+                        </a>
+                      )
+                    }
                     return (
-                      <a
+                      <Link
                         key={`${link.href}-${link.title}`}
-                        href={link.href}
-                        target='_blank'
-                        rel={
-                          link.nofollow
-                            ? 'noopener noreferrer nofollow'
-                            : 'noopener noreferrer'
-                        }
-                        aria-disabled={link.disabled}
-                        tabIndex={link.disabled ? -1 : undefined}
+                        to={link.href}
+                        rel={link.nofollow ? 'nofollow' : undefined}
+                        disabled={link.disabled}
                         onClick={(event) => handleNavLinkClick(event, link)}
+                        data-active={isActive || undefined}
                         className={cn(
-                          'text-muted-foreground hover:text-primary text-sm font-medium transition-colors',
+                          NAV_LINK_CLASS,
                           link.disabled && 'pointer-events-none opacity-50'
                         )}
                       >
                         {translate(link.title)}
-                      </a>
+                      </Link>
                     )
-                  }
-                  return (
-                    <Link
-                      key={`${link.href}-${link.title}`}
-                      to={link.href}
-                      rel={link.nofollow ? 'nofollow' : undefined}
-                      disabled={link.disabled}
-                      onClick={(event) => handleNavLinkClick(event, link)}
-                      className={cn(
-                        'text-sm font-medium transition-colors',
-                        isActive
-                          ? 'text-foreground'
-                          : 'text-muted-foreground hover:text-primary',
-                        link.disabled && 'pointer-events-none opacity-50'
-                      )}
-                    >
-                      {translate(link.title)}
-                    </Link>
-                  )
-                })}
+                  })}
+                </div>
               </div>
-            </div>
+            ) : (
+              <PublicNavMenus
+                menus={navMenus}
+                className='ms-2 hidden lg:flex xl:absolute xl:left-1/2 xl:ms-0 xl:-translate-x-1/2'
+              />
+            )}
 
-            <div className='ms-auto hidden items-center gap-1 sm:gap-2 lg:flex'>
-              {(displayLanguageSwitcher ||
-                showThemeSwitch ||
-                showNotifications) && (
-                <div className='bg-border/40 mx-2 h-4 w-px' />
-              )}
-
-              {displayLanguageSwitcher && (
-                <DeferredPublicLanguageSwitcher
-                  translationLanguage={translationLanguage}
-                />
-              )}
-              {showThemeSwitch && (
-                <DeferredPublicThemeSwitch
-                  translationLanguage={translationLanguage}
-                />
-              )}
-              {showNotifications && (
-                <DeferredPublicNotificationPopover
-                  open={notifications.popoverOpen}
-                  onOpenChange={notifications.setPopoverOpen}
-                  unreadCount={notifications.unreadCount}
-                  activeTab={notifications.activeTab}
-                  onTabChange={notifications.setActiveTab}
-                  notice={notifications.notice}
-                  announcements={notifications.announcements}
-                  loading={notifications.loading}
-                  translationLanguage={translationLanguage}
-                />
-              )}
+            <div className='ms-auto hidden items-center gap-2 lg:flex'>
+              {showSearch ? (
+                <Suspense fallback={null}>
+                  <Search compact />
+                </Suspense>
+              ) : null}
+              {displayLanguageSwitcher ||
+              showThemeSwitch ||
+              showNotifications ? (
+                <div className={HEADER_CONTROL_GROUP_CLASS}>
+                  {displayLanguageSwitcher && (
+                    <DeferredPublicLanguageSwitcher
+                      translationLanguage={translationLanguage}
+                    />
+                  )}
+                  {showThemeSwitch && (
+                    <DeferredPublicThemeSwitch
+                      translationLanguage={translationLanguage}
+                    />
+                  )}
+                  {showNotifications && (
+                    <DeferredPublicNotificationPopover
+                      open={notifications.popoverOpen}
+                      onOpenChange={notifications.setPopoverOpen}
+                      unreadCount={notifications.unreadCount}
+                      activeTab={notifications.activeTab}
+                      onTabChange={notifications.setActiveTab}
+                      notice={notifications.notice}
+                      announcements={notifications.announcements}
+                      loading={notifications.loading}
+                      translationLanguage={translationLanguage}
+                    />
+                  )}
+                  {showConfigDrawer ? (
+                    <Suspense fallback={null}>
+                      <ConfigDrawer />
+                    </Suspense>
+                  ) : null}
+                </div>
+              ) : null}
 
               {showAuthButtons && (
-                <>
-                  <div className='bg-border/40 mx-1 h-4 w-px' />
+                <div className='flex items-center gap-3 ps-1'>
                   {desktopAuthContent}
-                </>
+                </div>
               )}
             </div>
 
             {/* Mobile: compact actions + hamburger */}
-            <div className='ms-auto flex items-center gap-2 lg:hidden'>
+            <div className='ms-auto flex items-center gap-1 lg:hidden'>
               {displayLanguageSwitcher && (
                 <DeferredPublicLanguageSwitcher
                   translationLanguage={translationLanguage}
@@ -458,7 +544,7 @@ export function PublicHeader(props: PublicHeaderProps) {
               )}
               {showAuthButtons && !loading && isAuthenticated && (
                 <Suspense
-                  fallback={<Skeleton className='size-11 rounded-lg' />}
+                  fallback={<Skeleton className='size-9 rounded-full' />}
                 >
                   <ProfileDropdown translationLanguage={translationLanguage} />
                 </Suspense>
@@ -546,7 +632,7 @@ export function PublicHeader(props: PublicHeaderProps) {
               {links.map((link, i) => {
                 const isActive = pathname === link.href
                 const linkClassName = cn(
-                  'flex items-center gap-3 py-3 text-base font-medium tracking-tight transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]',
+                  'font-display flex items-center gap-3 py-3 text-2xl font-bold tracking-tight transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]',
                   mobileOpen
                     ? 'translate-y-0 opacity-100'
                     : 'translate-y-4 opacity-0',
@@ -591,6 +677,13 @@ export function PublicHeader(props: PublicHeaderProps) {
                   </Link>
                 )
               })}
+              {showWorkspaceMenus ? (
+                <Suspense fallback={null}>
+                  <WorkspaceMobileLinks
+                    onNavigate={() => setMobileOpen(false)}
+                  />
+                </Suspense>
+              ) : null}
             </nav>
 
             <div
@@ -609,7 +702,7 @@ export function PublicHeader(props: PublicHeaderProps) {
                     isAuthenticated ? '/dashboard' : '/sign-in'
                   )}
                   onClick={() => setMobileOpen(false)}
-                  className='bg-foreground text-background inline-flex h-11 items-center justify-center rounded-lg text-sm font-medium transition-opacity hover:opacity-90 active:opacity-80'
+                  className={cn(PRIMARY_ACTION_CLASS, 'h-11 w-full text-base')}
                 >
                   {isAuthenticated
                     ? translate('Go to Dashboard')

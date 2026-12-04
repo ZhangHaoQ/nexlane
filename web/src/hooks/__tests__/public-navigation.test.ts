@@ -31,11 +31,11 @@ describe('public navigation', () => {
 
     assert.deepEqual(
       links.map((link) => link.href),
-      ['/', '/dashboard', '/pricing', '/docs', '/about']
+      ['/pricing', '/playground', '/docs', '/about', '/dashboard']
     )
   })
 
-  test('routes the legacy upstream documentation URL to LakeLM docs', () => {
+  test('routes the legacy upstream documentation URL to Nexlane docs', () => {
     const links = buildTopNavLinks({
       status: { docs_link: 'https://docs.newapi.pro' },
       isAuthenticated: false,

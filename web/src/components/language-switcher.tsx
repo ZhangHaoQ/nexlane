@@ -20,6 +20,10 @@ import { Globe } from 'lucide-react'
 import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import {
+  HEADER_ICON_BUTTON_CLASS,
+  HEADER_ICON_CLASS,
+} from '@/components/layout/header-controls'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -64,9 +68,15 @@ export function LanguageSwitcher(props: {
   return (
     <DropdownMenu modal={false} defaultOpen={props.defaultOpen}>
       <DropdownMenuTrigger
-        render={<Button variant='ghost' size='icon' className='size-11' />}
+        render={
+          <Button
+            variant='ghost'
+            size='icon'
+            className={HEADER_ICON_BUTTON_CLASS}
+          />
+        }
       >
-        <Globe aria-hidden='true' className='size-[1.2rem]' />
+        <Globe aria-hidden='true' className={HEADER_ICON_CLASS} />
         <span className='sr-only'>{changeLanguageLabel}</span>
       </DropdownMenuTrigger>
       <DropdownMenuContent align='end'>

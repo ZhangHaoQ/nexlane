@@ -50,6 +50,8 @@ interface PlaygroundInputProps {
   groupValue: string
   onGroupChange: (value: string) => void
   hasMessages?: boolean
+  /** Hide the model selector on desktop when the header shows it. */
+  selectorInHeader?: boolean
   onConfigChange: <K extends keyof PlaygroundConfig>(
     key: K,
     value: PlaygroundConfig[K]
@@ -76,6 +78,7 @@ export function PlaygroundInput({
   groupValue,
   onGroupChange,
   hasMessages = false,
+  selectorInHeader = false,
   onConfigChange,
   onClearMessages,
   onParameterEnabledChange,
@@ -96,7 +99,7 @@ export function PlaygroundInput({
     <div className='grid shrink-0 gap-4 px-1 md:pb-4'>
       <PromptInput
         className='relative'
-        groupClassName='bg-background/95 dark:bg-background/80 border-border/70 shadow-[0_18px_60px_-32px_rgba(0,0,0,0.65)] ring-1 ring-foreground/5 rounded-xl overflow-hidden transition-all duration-200 focus-within:border-primary/45 focus-within:ring-primary/15 focus-within:shadow-[0_22px_70px_-34px_rgba(0,0,0,0.75)]'
+        groupClassName='bg-card border-transparent rounded-2xl overflow-hidden shadow-[0_0_0_0.5px_var(--border),0_8px_28px_-12px_rgb(0_0_0/0.12)] transition-shadow duration-200 focus-within:shadow-[0_0_0_1px_color-mix(in_oklab,var(--primary)_45%,transparent),0_0_0_4px_color-mix(in_oklab,var(--primary)_10%,transparent),0_8px_28px_-12px_rgb(0_0_0/0.14)] dark:bg-muted/40'
         onSubmit={handleSubmit}
       >
         <PromptInputTextarea
@@ -104,14 +107,14 @@ export function PlaygroundInput({
           autoCorrect='off'
           autoCapitalize='off'
           spellCheck={false}
-          className='min-h-20 px-5 pt-4 pb-3 leading-7 md:min-h-24 md:text-base'
+          className='min-h-20 px-5 pt-4 pb-2 text-[15px] leading-7 md:min-h-24'
           disabled={disabled}
           onChange={(event) => setText(event.target.value)}
           placeholder={t('Ask anything')}
           value={text}
         />
 
-        <PromptInputFooter className='border-border/60 bg-muted/20 dark:bg-muted/10 border-t px-3 py-2.5 backdrop-blur'>
+        <PromptInputFooter className='px-3 pt-1 pb-3'>
           <PlaygroundInputControls
             disabled={disabled}
             groups={groups}
@@ -123,6 +126,7 @@ export function PlaygroundInput({
             onGroupChange={onGroupChange}
             onModelChange={onModelChange}
             onStop={onStop}
+            hideDesktopSelector={selectorInHeader}
             text={text}
             tools={
               <PlaygroundInputTools

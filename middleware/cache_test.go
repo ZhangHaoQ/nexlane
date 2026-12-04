@@ -23,7 +23,7 @@ func TestCacheControlForPath(t *testing.T) {
 		{path: "/static/image/hero.1234567890.png", expected: immutableCacheControl},
 		{path: "/static/js/index.deadbeef.js", expected: defaultCacheControl},
 		{path: "/favicon.ico", expected: defaultCacheControl},
-		{path: "/lakelm-social-card.png", expected: defaultCacheControl},
+		{path: "/nexlane-social-card.png", expected: defaultCacheControl},
 		{path: "/robots.txt", expected: defaultCacheControl},
 	}
 

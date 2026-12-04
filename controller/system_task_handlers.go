@@ -153,10 +153,10 @@ func (commerceMonitorHandler) Run(ctx context.Context, task *model.SystemTask, r
 			return
 		}
 		if model.ShouldDeliverOperationalAlert(previous, signal, snapshot.CheckedAt) {
-			subject := "[LakeLM] Order and balance alert"
+			subject := "[Nexlane] Order and balance alert"
 			content := buildCommerceMonitorNotificationContent(snapshot)
 			if signal == 0 {
-				subject = "[LakeLM] Order and balance checks recovered"
+				subject = "[Nexlane] Order and balance checks recovered"
 				content = "The previously reported order and stored-balance checks are now clear."
 			}
 			if err := service.DeliverRootNotification(dto.NotifyTypeCommerceMonitor, subject, content); err != nil {

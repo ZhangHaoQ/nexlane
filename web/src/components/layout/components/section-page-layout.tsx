@@ -81,35 +81,45 @@ export function SectionPageLayout(props: SectionPageLayoutProps) {
   return (
     <PageFooterProvider container={footerContainer}>
       <Main>
-        <div className='shrink-0 px-5 pt-5 pb-3'>
-          {breadcrumb != null && <div className='mb-1.5'>{breadcrumb}</div>}
-          <div className='flex flex-wrap items-center justify-between gap-x-3 gap-y-2'>
-            <div className='min-w-0 flex-1'>
-              <h2 className='text-foreground truncate text-xl font-semibold tracking-tight'>
-                {title}
-              </h2>
-            </div>
-            {actions != null && (
-              <div className='flex shrink-0 flex-wrap items-center justify-end gap-2'>
-                {actions}
+        <div className='shrink-0 px-4 pt-7 sm:px-6 lg:px-10 lg:pt-8'>
+          <div className='mx-auto w-full max-w-(--workspace-max-width) pb-4 lg:pb-5'>
+            {breadcrumb != null && <div className='mb-2'>{breadcrumb}</div>}
+            <div className='flex flex-wrap items-center justify-between gap-x-4 gap-y-3'>
+              <div className='min-w-0 flex-1'>
+                <h1 className='text-foreground truncate text-[1.625rem] leading-tight font-bold tracking-tight sm:text-[1.875rem]'>
+                  {title}
+                </h1>
               </div>
-            )}
+              {actions != null && (
+                <div className='flex shrink-0 flex-wrap items-center justify-end gap-2'>
+                  {actions}
+                </div>
+              )}
+            </div>
           </div>
         </div>
 
         <div
           className={
             props.fixedContent
-              ? 'min-h-0 flex-1 overflow-hidden px-5 pt-0 pb-4'
-              : 'min-h-0 flex-1 overflow-auto px-5 pt-0 pb-4'
+              ? 'flex min-h-0 flex-1 flex-col overflow-hidden px-4 pt-5 pb-6 sm:px-6 lg:px-10 lg:pt-6'
+              : 'min-h-0 flex-1 overflow-auto px-4 pt-5 pb-10 sm:px-6 lg:px-10 lg:pt-6'
           }
         >
-          {content}
+          <div
+            className={
+              props.fixedContent
+                ? 'mx-auto flex min-h-0 w-full max-w-(--workspace-max-width) flex-1 flex-col overflow-hidden'
+                : 'mx-auto w-full max-w-(--workspace-max-width)'
+            }
+          >
+            {content}
+          </div>
         </div>
 
         <div
           ref={setFooterContainer}
-          className='bg-background shrink-0 border-t px-5 py-2 empty:hidden'
+          className='bg-background/85 shrink-0 border-t px-4 py-2 backdrop-blur-md empty:hidden sm:px-6 lg:px-10'
         />
       </Main>
     </PageFooterProvider>

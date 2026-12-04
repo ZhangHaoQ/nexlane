@@ -26,8 +26,8 @@ import {
 
 const defaultSiteSettings: SiteSettings = {
   Notice: '',
-  SystemName: 'LakeLM',
-  Logo: '/lakelm-logo.png',
+  SystemName: 'Nexlane',
+  Logo: '/nexlane-logo.png',
   Footer: '',
   About: '',
   HomePageContent: '',

@@ -23,11 +23,7 @@ import { toIntlLocale } from '@/i18n/languages'
 import { useInterfaceTranslation } from '@/i18n/use-interface-translation'
 import { DEFAULT_SYSTEM_NAME } from '@/lib/constants'
 import { documentSeoNeedsClientUpdate } from '@/lib/seo-bootstrap'
-import {
-  isEnglishMarketingPath,
-  isLegalDocumentPath,
-  isModelDetailSeoPath,
-} from '@/lib/seo-routes'
+import { isLegalDocumentPath, isModelDetailSeoPath } from '@/lib/seo-routes'
 import { useSystemConfigStore } from '@/stores/system-config-store'
 
 const SeoMetadataUpdater = lazy(async () => {
@@ -56,9 +52,7 @@ export function SeoMetadata() {
     }
 
     document.documentElement.dataset.routeSeo = routeSeoSource
-    document.documentElement.lang = isEnglishMarketingPath(location.pathname)
-      ? 'en'
-      : interfaceLanguage
+    document.documentElement.lang = interfaceLanguage
   }, [clientSeoActive, language, location.pathname, routeOwnsSeo])
 
   return clientSeoActive ? (

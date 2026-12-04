@@ -41,7 +41,12 @@ import { Label } from '@/components/ui/label'
 import { register, wechatLoginByCode } from '@/features/auth/api'
 import { LegalConsent } from '@/features/auth/components/legal-consent'
 import { OAuthProviders } from '@/features/auth/components/oauth-providers'
-import { registerFormSchema } from '@/features/auth/constants'
+import {
+  AUTH_INPUT_CLASS,
+  AUTH_PASSWORD_INPUT_CLASS,
+  AUTH_SUBMIT_CLASS,
+  registerFormSchema,
+} from '@/features/auth/constants'
 import { useAuthRedirect } from '@/features/auth/hooks/use-auth-redirect'
 import { useEmailVerification } from '@/features/auth/hooks/use-email-verification'
 import { useTurnstile } from '@/features/auth/hooks/use-turnstile'
@@ -253,7 +258,11 @@ export function SignUpForm({
             <FormItem>
               <FormLabel>{t('Username')}</FormLabel>
               <FormControl>
-                <Input placeholder={t('Enter your username')} {...field} />
+                <Input
+                  className={AUTH_INPUT_CLASS}
+                  placeholder={t('Enter your username')}
+                  {...field}
+                />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -269,6 +278,7 @@ export function SignUpForm({
               <FormLabel>{t('Password')}</FormLabel>
               <FormControl>
                 <PasswordInput
+                  className={AUTH_PASSWORD_INPUT_CLASS}
                   placeholder={t('Enter password (8-20 characters)')}
                   {...field}
                 />
@@ -286,7 +296,11 @@ export function SignUpForm({
             <FormItem>
               <FormLabel>{t('Confirm password')}</FormLabel>
               <FormControl>
-                <PasswordInput placeholder={t('Confirm password')} {...field} />
+                <PasswordInput
+                  className={AUTH_PASSWORD_INPUT_CLASS}
+                  placeholder={t('Confirm password')}
+                  {...field}
+                />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -307,6 +321,7 @@ export function SignUpForm({
                   </FormLabel>
                   <FormControl>
                     <Input
+                      className={AUTH_INPUT_CLASS}
                       placeholder={t('name@example.com')}
                       type='email'
                       {...field}
@@ -321,6 +336,7 @@ export function SignUpForm({
             <div className='flex items-end gap-2'>
               <div className='flex-1'>
                 <Input
+                  className={AUTH_INPUT_CLASS}
                   placeholder={t('Verification code')}
                   value={verificationCode}
                   onChange={(e) => setVerificationCode(e.target.value)}
@@ -329,6 +345,7 @@ export function SignUpForm({
               <Button
                 variant='outline'
                 type='button'
+                className={AUTH_INPUT_CLASS}
                 disabled={
                   isLoading ||
                   isSendingCode ||
@@ -365,7 +382,7 @@ export function SignUpForm({
         {/* Submit Button */}
         <Button
           type='submit'
-          className='mt-2 w-full justify-center gap-2'
+          className={AUTH_SUBMIT_CLASS}
           disabled={
             isLoading ||
             (requiresLegalConsent && !agreedToLegal) ||

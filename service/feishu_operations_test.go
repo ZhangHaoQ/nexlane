@@ -152,7 +152,7 @@ func TestStripeFailedIntentMetadataAndPaidPendingCheckoutRequireReview(t *testin
 	ctx := context.Background()
 	order := model.TopUp{TradeNo: "pending-local", PaymentProvider: model.PaymentProviderStripe, Status: common.TopUpStatusPending}
 	require.NoError(t, model.DB.Create(&order).Error)
-	event := stripe.Event{ID: "evt_failed", Type: "payment_intent.payment_failed", Data: &stripe.EventData{Object: map[string]interface{}{"object": "payment_intent", "id": "pi_failed", "metadata": map[string]interface{}{"lakelm_order_ref": "pending-local"}}}}
+	event := stripe.Event{ID: "evt_failed", Type: "payment_intent.payment_failed", Data: &stripe.EventData{Object: map[string]interface{}{"object": "payment_intent", "id": "pi_failed", "metadata": map[string]interface{}{"nexlane_order_ref": "pending-local"}}}}
 	require.NoError(t, QueueVerifiedStripeNotice(ctx, event))
 	event = stripe.Event{ID: "evt_paid", Type: "checkout.session.completed", Data: &stripe.EventData{Object: map[string]interface{}{"client_reference_id": "pending-local", "payment_status": "paid"}}}
 	require.NoError(t, QueueVerifiedStripeNotice(ctx, event))

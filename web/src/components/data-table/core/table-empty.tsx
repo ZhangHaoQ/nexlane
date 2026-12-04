@@ -71,8 +71,9 @@ export function TableEmpty({
     description ?? t('No records found. Try adjusting your filters.')
   return (
     <TableRow>
-      <TableCell colSpan={colSpan} className='h-[400px] p-0'>
-        <Empty>
+      <TableCell colSpan={colSpan} className='h-72 p-0 whitespace-normal'>
+        {/* Stay centred in the visible area when the table scrolls sideways. */}
+        <Empty className='sticky left-0 w-[100cqw]'>
           <EmptyHeader>
             <EmptyMedia variant='icon'>
               {icon || <Database className='size-6' />}

@@ -25,58 +25,55 @@ type HomeLoadingStateProps = {
 export function HomeLoadingState(props: HomeLoadingStateProps) {
   return (
     <main id='main-content' tabIndex={-1} className='outline-none'>
-      <section className='px-6 pt-28 pb-20 md:pt-32 md:pb-24 lg:pt-36 lg:pb-28'>
-        <div className='mx-auto grid min-h-[36rem] max-w-6xl grid-cols-1 items-start gap-16 lg:grid-cols-12 lg:gap-8'>
-          <div className='flex flex-col items-start text-left lg:col-span-6'>
-            <div
-              aria-hidden='true'
-              className='bg-primary/10 mb-5 h-8 w-64 max-w-full rounded-full'
-            />
-            <h1 className='max-w-xl text-[clamp(2rem,4vw,3rem)] leading-[1.15] font-bold tracking-tight text-balance'>
-              {props.heading}
-            </h1>
-            <p className='text-muted-foreground mt-5 max-w-md text-sm leading-7 text-pretty'>
-              {props.intro}
-            </p>
-
-            <div
-              role='status'
-              aria-live='polite'
-              aria-busy='true'
-              className='mt-8 w-full max-w-md'
-            >
-              <span className='sr-only'>{props.loadingLabel}</span>
-              <div
-                aria-hidden='true'
-                className='flex animate-pulse flex-wrap gap-2 motion-reduce:animate-none'
-              >
-                <div className='bg-primary/15 h-11 w-36 rounded-md' />
-                <div className='bg-muted h-11 w-28 rounded-md border' />
-                <div className='bg-muted h-11 w-24 rounded-md' />
-              </div>
-            </div>
-          </div>
-
+      <section className='px-6 pt-28 pb-20 md:pt-36 md:pb-24 lg:pt-40'>
+        <div className='mx-auto flex max-w-4xl flex-col items-center text-center'>
           <div
             aria-hidden='true'
-            className='border-border/60 bg-card min-h-[30rem] w-full animate-pulse overflow-hidden rounded-2xl border p-5 shadow-sm motion-reduce:animate-none lg:col-span-6'
+            className='bg-primary/10 h-4 w-56 max-w-full rounded-full'
+          />
+          <h1 className='font-display mt-6 text-[clamp(2.75rem,6.5vw,4.75rem)] leading-[1.02] font-bold tracking-tight text-balance'>
+            {props.heading}
+          </h1>
+          <p className='text-muted-foreground mt-6 max-w-2xl text-base leading-relaxed text-pretty md:text-lg'>
+            {props.intro}
+          </p>
+
+          <div
+            role='status'
+            aria-live='polite'
+            aria-busy='true'
+            className='mt-9 w-full'
           >
-            <div className='border-border/50 flex gap-2 border-b pb-4'>
-              <div className='bg-primary/15 h-7 w-16 rounded-md' />
-              <div className='bg-muted h-7 w-24 rounded-md' />
-              <div className='bg-muted h-7 w-20 rounded-md' />
+            <span className='sr-only'>{props.loadingLabel}</span>
+            <div
+              aria-hidden='true'
+              className='flex animate-pulse flex-wrap items-center justify-center gap-3 motion-reduce:animate-none'
+            >
+              <div className='bg-primary/15 h-12 w-44 rounded-full' />
+              <div className='bg-muted h-12 w-36 rounded-full border' />
+              <div className='bg-muted h-12 w-28 rounded-full' />
             </div>
-            <div className='space-y-4 pt-7'>
-              <div className='bg-primary/10 h-4 w-36 rounded' />
-              <div className='bg-muted h-4 w-[86%] rounded' />
-              <div className='bg-muted h-4 w-[72%] rounded' />
-              <div className='bg-muted h-4 w-[90%] rounded' />
-              <div className='bg-muted h-4 w-[64%] rounded' />
+          </div>
+        </div>
+
+        <div
+          aria-hidden='true'
+          className='bg-card/60 shadow-primary/5 mx-auto mt-16 max-w-6xl animate-pulse rounded-3xl border p-6 shadow-xl motion-reduce:animate-none md:p-10'
+        >
+          <div className='grid aspect-[920/420] grid-cols-[1fr_auto_1fr] items-center gap-8'>
+            <div className='space-y-4'>
+              {[0, 1, 2, 3, 4, 5].map((row) => (
+                <div
+                  key={row}
+                  className='bg-muted ml-auto h-8 w-36 rounded-full'
+                />
+              ))}
             </div>
-            <div className='border-border/50 mt-10 space-y-4 border-t pt-7'>
-              <div className='bg-primary/10 h-4 w-28 rounded' />
-              <div className='bg-muted h-4 w-[78%] rounded' />
-              <div className='bg-muted h-4 w-[58%] rounded' />
+            <div className='bg-primary/30 size-20 rounded-[22px]' />
+            <div className='space-y-10'>
+              {[0, 1, 2].map((row) => (
+                <div key={row} className='bg-muted h-8 w-32 rounded-full' />
+              ))}
             </div>
           </div>
         </div>

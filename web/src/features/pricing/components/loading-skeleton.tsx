@@ -22,18 +22,18 @@ import { Skeleton } from '@/components/ui/skeleton'
 
 import { VIEW_MODES, type ViewMode } from '../constants'
 
-const SIDEBAR_SKELETON_SECTIONS = ['quota', 'endpoint', 'provider', 'group']
+const SIDEBAR_SKELETON_SECTIONS = ['provider', 'endpoint', 'billing', 'group']
+const SIDEBAR_SKELETON_ROWS = ['row-1', 'row-2', 'row-3']
 const CARD_SKELETONS = Array.from(
-  { length: 9 },
+  { length: 6 },
   (_, index) => `model-card-${index + 1}`
 )
-const FILTER_SKELETONS = [
-  { key: 'quota', width: 80 },
-  { key: 'endpoint', width: 90 },
-  { key: 'provider', width: 75 },
-  { key: 'group', width: 85 },
-  { key: 'tag', width: 70 },
+const TAB_SKELETONS = [
+  { key: 'all', width: 56 },
+  { key: 'chat', width: 104 },
+  { key: 'responses', width: 120 },
 ]
+const SPEC_SKELETONS = ['input', 'output', 'cache', 'endpoints']
 const TABLE_COLUMNS = [
   { key: 'model', width: 200 },
   { key: 'input', width: 100 },
@@ -61,11 +61,11 @@ export function CatalogLoadingSkeleton(props: CatalogLoadingSkeletonProps) {
       role='status'
       aria-live='polite'
       aria-busy='true'
-      className='grid gap-4 xl:col-span-2 xl:grid-cols-[330px_minmax(0,1fr)]'
+      className='grid gap-6 xl:col-span-2 xl:grid-cols-[256px_minmax(0,1fr)]'
     >
       <span className='sr-only'>{t('Loading...')}</span>
       <SidebarSkeleton />
-      <div className='min-w-0 space-y-5'>
+      <div className='min-w-0 space-y-4'>
         <FilterBarSkeleton />
         {viewMode === VIEW_MODES.TABLE ? (
           <TableContentSkeleton />
@@ -79,14 +79,18 @@ export function CatalogLoadingSkeleton(props: CatalogLoadingSkeletonProps) {
 
 function SidebarSkeleton() {
   return (
-    <div className='hidden space-y-6 rounded-xl border p-5 xl:block'>
+    <div className='hidden space-y-6 xl:block'>
+      <Skeleton className='h-3.5 w-16' />
       {SIDEBAR_SKELETON_SECTIONS.map((section) => (
-        <div key={section} className='space-y-3'>
+        <div key={section} className='space-y-2.5'>
           <Skeleton className='h-4 w-24' />
-          <div className='space-y-2'>
-            <Skeleton className='h-8 w-full rounded-lg' />
-            <Skeleton className='h-8 w-[86%] rounded-lg' />
-          </div>
+          {SIDEBAR_SKELETON_ROWS.map((row) => (
+            <div key={row} className='flex items-center gap-2.5'>
+              <Skeleton className='size-4 rounded-[5px]' />
+              <Skeleton className='h-3.5 flex-1' />
+              <Skeleton className='h-3.5 w-5' />
+            </div>
+          ))}
         </div>
       ))}
     </div>
@@ -95,31 +99,33 @@ function SidebarSkeleton() {
 
 function CardContentSkeleton() {
   return (
-    <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3'>
+    <div className='grid grid-cols-1 gap-3 xl:grid-cols-2'>
       {CARD_SKELETONS.map((card) => (
-        <div key={card} className='rounded-xl border p-5'>
-          <div className='flex items-start justify-between gap-3'>
-            <div className='flex min-w-0 items-start gap-3'>
-              <Skeleton className='size-10 shrink-0 rounded-xl' />
-              <div className='min-w-0 flex-1 space-y-2'>
-                <Skeleton className='h-5 w-36' />
-                <Skeleton className='h-3.5 w-48' />
-              </div>
+        <div key={card} className='rounded-xl border p-4 sm:p-5'>
+          <div className='flex items-start gap-3'>
+            <Skeleton className='size-10 shrink-0 rounded-lg' />
+            <div className='min-w-0 flex-1 space-y-2'>
+              <Skeleton className='h-4 w-44' />
+              <Skeleton className='h-3 w-28' />
             </div>
-            <Skeleton className='h-8 w-16 rounded-md' />
+            <Skeleton className='h-8 w-28 rounded-md' />
           </div>
           <div className='mt-4 space-y-2'>
             <Skeleton className='h-3.5 w-full' />
-            <Skeleton className='h-3.5 w-4/5' />
+            <Skeleton className='h-3.5 w-3/5' />
           </div>
-          <div className='mt-4 flex items-center gap-2'>
-            <Skeleton className='h-4 w-24' />
-            <Skeleton className='h-4 w-16' />
+          <div className='mt-4 flex gap-6 border-t pt-3'>
+            {SPEC_SKELETONS.map((spec) => (
+              <div key={spec} className='space-y-1.5'>
+                <Skeleton className='h-3 w-14' />
+                <Skeleton className='h-4 w-16' />
+              </div>
+            ))}
           </div>
-          <div className='mt-2 flex items-center gap-3'>
-            <Skeleton className='h-3.5 w-14' />
-            <Skeleton className='h-3.5 w-14' />
-            <Skeleton className='h-3.5 w-8' />
+          <div className='mt-3 flex items-center gap-1.5'>
+            <Skeleton className='h-5 w-20' />
+            <Skeleton className='h-5 w-12' />
+            <Skeleton className='h-5 w-12' />
           </div>
         </div>
       ))}
@@ -130,24 +136,24 @@ function CardContentSkeleton() {
 function FilterBarSkeleton() {
   return (
     <div className='space-y-3'>
-      <div className='flex items-center gap-3'>
-        <div className='flex flex-1 flex-wrap items-center gap-2'>
-          {FILTER_SKELETONS.map((filter) => (
-            <Skeleton
-              key={filter.key}
-              className='h-8 rounded-lg'
-              style={{ width: `${filter.width}px` }}
-            />
-          ))}
-        </div>
+      <div className='flex gap-5 border-b pb-2.5'>
+        {TAB_SKELETONS.map((tab) => (
+          <Skeleton
+            key={tab.key}
+            className='h-5'
+            style={{ width: `${tab.width}px` }}
+          />
+        ))}
+      </div>
+      <div className='flex items-center justify-between gap-3'>
+        <Skeleton className='h-5 w-24' />
         <div className='flex items-center gap-2'>
-          <Skeleton className='h-8 w-24 rounded-lg' />
-          <Skeleton className='h-8 w-20 rounded-lg' />
-          <Skeleton className='h-8 w-24' />
-          <Skeleton className='h-8 w-20 rounded-lg' />
+          <Skeleton className='hidden h-8 w-36 rounded-lg md:block' />
+          <Skeleton className='hidden h-8 w-24 rounded-lg md:block' />
+          <Skeleton className='h-8 w-28 rounded-lg' />
+          <Skeleton className='h-8 w-16 rounded-lg' />
         </div>
       </div>
-      <Skeleton className='h-5 w-24' />
     </div>
   )
 }

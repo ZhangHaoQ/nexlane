@@ -12,13 +12,10 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as authRouteRouteImport } from './routes/(auth)/route'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
-import { Route as AiCompanionApiRouteImport } from './routes/ai-companion-api'
-import { Route as CharacterChatApiRouteImport } from './routes/character-chat-api'
 import { Route as DocsRouteImport } from './routes/docs'
 import { Route as LlmCostCalculatorRouteImport } from './routes/llm-cost-calculator'
 import { Route as OpenaiCompatibleApiRouteImport } from './routes/openai-compatible-api'
 import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
-import { Route as RoleplayAiApiRouteImport } from './routes/roleplay-ai-api'
 import { Route as UserAgreementRouteImport } from './routes/user-agreement'
 import { Route as authForgotPasswordRouteImport } from './routes/(auth)/forgot-password'
 import { Route as authOauthRouteImport } from './routes/(auth)/oauth'
@@ -87,16 +84,6 @@ const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AiCompanionApiRoute = AiCompanionApiRouteImport.update({
-  id: '/ai-companion-api',
-  path: '/ai-companion-api',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CharacterChatApiRoute = CharacterChatApiRouteImport.update({
-  id: '/character-chat-api',
-  path: '/character-chat-api',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const DocsRoute = DocsRouteImport.update({
   id: '/docs',
   path: '/docs',
@@ -115,11 +102,6 @@ const OpenaiCompatibleApiRoute = OpenaiCompatibleApiRouteImport.update({
 const PrivacyPolicyRoute = PrivacyPolicyRouteImport.update({
   id: '/privacy-policy',
   path: '/privacy-policy',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const RoleplayAiApiRoute = RoleplayAiApiRouteImport.update({
-  id: '/roleplay-ai-api',
-  path: '/roleplay-ai-api',
   getParentRoute: () => rootRouteImport,
 } as any)
 const UserAgreementRoute = UserAgreementRouteImport.update({
@@ -425,13 +407,10 @@ const AuthenticatedSystemSettingsSiteSectionRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/ai-companion-api': typeof AiCompanionApiRoute
-  '/character-chat-api': typeof CharacterChatApiRoute
   '/docs': typeof DocsRoute
   '/llm-cost-calculator': typeof LlmCostCalculatorRoute
   '/openai-compatible-api': typeof OpenaiCompatibleApiRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
-  '/roleplay-ai-api': typeof RoleplayAiApiRoute
   '/user-agreement': typeof UserAgreementRoute
   '/system-settings': typeof AuthenticatedSystemSettingsRouteRouteWithChildren
   '/forgot-password': typeof authForgotPasswordRoute
@@ -489,13 +468,10 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/ai-companion-api': typeof AiCompanionApiRoute
-  '/character-chat-api': typeof CharacterChatApiRoute
   '/docs': typeof DocsRoute
   '/llm-cost-calculator': typeof LlmCostCalculatorRoute
   '/openai-compatible-api': typeof OpenaiCompatibleApiRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
-  '/roleplay-ai-api': typeof RoleplayAiApiRoute
   '/user-agreement': typeof UserAgreementRoute
   '/forgot-password': typeof authForgotPasswordRoute
   '/oauth': typeof authOauthRoute
@@ -555,13 +531,10 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/(auth)': typeof authRouteRouteWithChildren
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
-  '/ai-companion-api': typeof AiCompanionApiRoute
-  '/character-chat-api': typeof CharacterChatApiRoute
   '/docs': typeof DocsRoute
   '/llm-cost-calculator': typeof LlmCostCalculatorRoute
   '/openai-compatible-api': typeof OpenaiCompatibleApiRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
-  '/roleplay-ai-api': typeof RoleplayAiApiRoute
   '/user-agreement': typeof UserAgreementRoute
   '/_authenticated/system-settings': typeof AuthenticatedSystemSettingsRouteRouteWithChildren
   '/(auth)/forgot-password': typeof authForgotPasswordRoute
@@ -621,13 +594,10 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/ai-companion-api'
-    | '/character-chat-api'
     | '/docs'
     | '/llm-cost-calculator'
     | '/openai-compatible-api'
     | '/privacy-policy'
-    | '/roleplay-ai-api'
     | '/user-agreement'
     | '/system-settings'
     | '/forgot-password'
@@ -685,13 +655,10 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/ai-companion-api'
-    | '/character-chat-api'
     | '/docs'
     | '/llm-cost-calculator'
     | '/openai-compatible-api'
     | '/privacy-policy'
-    | '/roleplay-ai-api'
     | '/user-agreement'
     | '/forgot-password'
     | '/oauth'
@@ -750,13 +717,10 @@ export interface FileRouteTypes {
     | '/'
     | '/(auth)'
     | '/_authenticated'
-    | '/ai-companion-api'
-    | '/character-chat-api'
     | '/docs'
     | '/llm-cost-calculator'
     | '/openai-compatible-api'
     | '/privacy-policy'
-    | '/roleplay-ai-api'
     | '/user-agreement'
     | '/_authenticated/system-settings'
     | '/(auth)/forgot-password'
@@ -817,13 +781,10 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   authRouteRoute: typeof authRouteRouteWithChildren
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
-  AiCompanionApiRoute: typeof AiCompanionApiRoute
-  CharacterChatApiRoute: typeof CharacterChatApiRoute
   DocsRoute: typeof DocsRoute
   LlmCostCalculatorRoute: typeof LlmCostCalculatorRoute
   OpenaiCompatibleApiRoute: typeof OpenaiCompatibleApiRoute
   PrivacyPolicyRoute: typeof PrivacyPolicyRoute
-  RoleplayAiApiRoute: typeof RoleplayAiApiRoute
   UserAgreementRoute: typeof UserAgreementRoute
   errors401Route: typeof errors401Route
   errors403Route: typeof errors403Route
@@ -861,20 +822,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/ai-companion-api': {
-      id: '/ai-companion-api'
-      path: '/ai-companion-api'
-      fullPath: '/ai-companion-api'
-      preLoaderRoute: typeof AiCompanionApiRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/character-chat-api': {
-      id: '/character-chat-api'
-      path: '/character-chat-api'
-      fullPath: '/character-chat-api'
-      preLoaderRoute: typeof CharacterChatApiRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/docs': {
       id: '/docs'
       path: '/docs'
@@ -901,13 +848,6 @@ declare module '@tanstack/react-router' {
       path: '/privacy-policy'
       fullPath: '/privacy-policy'
       preLoaderRoute: typeof PrivacyPolicyRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/roleplay-ai-api': {
-      id: '/roleplay-ai-api'
-      path: '/roleplay-ai-api'
-      fullPath: '/roleplay-ai-api'
-      preLoaderRoute: typeof RoleplayAiApiRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/user-agreement': {
@@ -1427,13 +1367,10 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   authRouteRoute: authRouteRouteWithChildren,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
-  AiCompanionApiRoute: AiCompanionApiRoute,
-  CharacterChatApiRoute: CharacterChatApiRoute,
   DocsRoute: DocsRoute,
   LlmCostCalculatorRoute: LlmCostCalculatorRoute,
   OpenaiCompatibleApiRoute: OpenaiCompatibleApiRoute,
   PrivacyPolicyRoute: PrivacyPolicyRoute,
-  RoleplayAiApiRoute: RoleplayAiApiRoute,
   UserAgreementRoute: UserAgreementRoute,
   errors401Route: errors401Route,
   errors403Route: errors403Route,

@@ -16,7 +16,6 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { HelpCircle } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import {
@@ -25,61 +24,39 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from '@/components/ui/accordion'
-import { IconBadge } from '@/components/ui/icon-badge'
 import { Markdown } from '@/components/ui/markdown'
-import { ScrollArea } from '@/components/ui/scroll-area'
-import { useFAQ } from '@/features/dashboard/hooks/use-status-data'
 import type { FAQItem } from '@/features/dashboard/types'
 
-import { PanelWrapper } from '../ui/panel-wrapper'
-
-export function FAQPanel() {
+/** Common questions as a plain two-column list at the foot of the overview. */
+export function FAQPanel(props: { items: FAQItem[] }) {
   const { t } = useTranslation()
-  const { items: list, loading } = useFAQ()
 
   return (
-    <PanelWrapper
-      title={
-        <span className='flex items-center gap-2'>
-          <IconBadge tone='chart-4' size='sm'>
-            <HelpCircle />
-          </IconBadge>
-          {t('FAQ')}
-        </span>
-      }
-      description={t('Answers for common access and billing questions')}
-      loading={loading}
-      empty={!list.length}
-      emptyMessage={t('No FAQ entries available')}
-      height='h-80'
-      contentClassName='p-0'
-    >
-      <ScrollArea className='h-80'>
-        <Accordion className='w-full px-4 sm:px-5'>
-          {list.map((item: FAQItem, idx: number) => {
-            const key = item.id ?? `faq-${idx}`
-            const value = `item-${key}`
-            return (
-              <AccordionItem
-                key={key}
-                value={value}
-                className='border-border/60'
-              >
-                <AccordionTrigger className='text-start hover:no-underline'>
-                  <Markdown className='text-sm leading-relaxed font-semibold'>
-                    {item.question}
-                  </Markdown>
-                </AccordionTrigger>
-                <AccordionContent>
-                  <Markdown className='text-muted-foreground/60 text-sm'>
-                    {item.answer}
-                  </Markdown>
-                </AccordionContent>
-              </AccordionItem>
-            )
-          })}
-        </Accordion>
-      </ScrollArea>
-    </PanelWrapper>
+    <section className='flex flex-col gap-2 pt-2'>
+      <h2 className='text-base font-semibold'>{t('Common questions')}</h2>
+      <Accordion className='grid w-full grid-cols-1 gap-x-10 md:grid-cols-2'>
+        {props.items.map((item, idx) => {
+          const key = item.id ?? `faq-${idx}`
+          return (
+            <AccordionItem
+              key={key}
+              value={`item-${key}`}
+              className='border-border/60'
+            >
+              <AccordionTrigger className='text-start hover:no-underline'>
+                <Markdown className='text-sm leading-relaxed font-medium'>
+                  {item.question}
+                </Markdown>
+              </AccordionTrigger>
+              <AccordionContent>
+                <Markdown className='text-muted-foreground text-sm'>
+                  {item.answer}
+                </Markdown>
+              </AccordionContent>
+            </AccordionItem>
+          )
+        })}
+      </Accordion>
+    </section>
   )
 }

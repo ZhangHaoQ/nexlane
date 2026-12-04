@@ -83,6 +83,11 @@ func SetRelayRouter(router *gin.Engine) {
 		})
 	}
 	{
+		// Cloned voices are looked up by owner, so these need no channel selection.
+		relayV1Router.GET("/audio/voices", controller.ListVoiceClones)
+		relayV1Router.DELETE("/audio/voices/:voice_id", controller.DeleteVoiceClone)
+	}
+	{
 		//http router
 		httpRouter := relayV1Router.Group("")
 		httpRouter.Use(middleware.Distribute())
@@ -139,6 +144,7 @@ func SetRelayRouter(router *gin.Engine) {
 		httpRouter.POST("/audio/speech", func(c *gin.Context) {
 			controller.Relay(c, types.RelayFormatOpenAIAudio)
 		})
+		httpRouter.POST("/audio/voices", controller.CreateVoiceClone)
 
 		// rerank related routes
 		httpRouter.POST("/rerank", func(c *gin.Context) {

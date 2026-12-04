@@ -1,3 +1,4 @@
+import { OTPInput, OTPInputContext } from 'input-otp'
 /*
 Copyright (C) 2023-2026 QuantumNous
 
@@ -16,9 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { MinusSignIcon } from '@hugeicons/core-free-icons'
-import { HugeiconsIcon } from '@hugeicons/react'
-import { OTPInput, OTPInputContext } from 'input-otp'
+import { MinusIcon } from 'lucide-react'
 import * as React from 'react'
 
 import { cn } from '@/lib/utils'
@@ -95,7 +94,7 @@ function InputOTPSeparator({ ...props }: React.ComponentProps<'div'>) {
       role='separator'
       {...props}
     >
-      <HugeiconsIcon icon={MinusSignIcon} strokeWidth={2} />
+      <MinusIcon />
     </div>
   )
 }

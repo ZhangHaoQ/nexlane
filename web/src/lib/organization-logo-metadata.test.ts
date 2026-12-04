@@ -35,7 +35,7 @@ import {
 
 describe('organization logo metadata', () => {
   test('uses a compact brand asset for the default interface logo', () => {
-    assert.equal(DEFAULT_LOGO, '/lakelm-interface-logo.png')
+    assert.equal(DEFAULT_LOGO, '/nexlane-interface-logo.png?v=2')
     assert.equal(resolveLogo(), DEFAULT_LOGO)
     assert.equal(resolveLogo(LEGACY_DEFAULT_LOGO), DEFAULT_LOGO)
     assert.equal(resolveLogo(PREVIOUS_DEFAULT_LOGO), DEFAULT_LOGO)
@@ -48,7 +48,7 @@ describe('organization logo metadata', () => {
 
   test('keeps the interface asset small without changing the brand image', () => {
     const interfaceImage = readFileSync(
-      new URL('../../public/lakelm-interface-logo.png', import.meta.url)
+      new URL('../../public/nexlane-interface-logo.png', import.meta.url)
     )
     const organizationImage = readFileSync(
       new URL(`../../public${SITE_ORGANIZATION_LOGO_PATH}`, import.meta.url)
@@ -96,7 +96,7 @@ describe('organization logo metadata', () => {
     assert.ok(normalizedHtml.includes(`"logo":${serializedLogo}`))
   })
 
-  test('does not assign the LakeLM logo to a custom Organization name', () => {
+  test('does not assign the Nexlane logo to a custom Organization name', () => {
     const customGraph = createSiteStructuredData('Example API')['@graph']
     const organization = customGraph.find(
       (node) => node['@type'] === 'Organization'

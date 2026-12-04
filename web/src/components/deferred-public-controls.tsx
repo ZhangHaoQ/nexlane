@@ -20,10 +20,12 @@ import { Bell, Globe, Moon, Sun } from 'lucide-react'
 import { lazy, Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { HEADER_ICON_BUTTON_CLASS } from '@/components/layout/header-controls'
 import { getNotificationAccessibleLabel } from '@/components/notification-accessibility'
 import type { NotificationPopoverProps } from '@/components/notification-popover'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 
 const LanguageSwitcher = lazy(() =>
   import('@/components/language-switcher').then((module) => ({
@@ -61,14 +63,14 @@ function LanguageTrigger({
       type='button'
       variant='ghost'
       size='icon'
-      className='size-11'
+      className={HEADER_ICON_BUTTON_CLASS}
       aria-label={label}
       aria-busy={loading || undefined}
       aria-haspopup='menu'
       aria-expanded={loading}
       onClick={onClick}
     >
-      <Globe aria-hidden='true' className='size-[1.2rem]' />
+      <Globe aria-hidden='true' className='size-4' />
     </Button>
   )
 }
@@ -87,7 +89,7 @@ function ThemeTrigger({
       type='button'
       variant='ghost'
       size='icon'
-      className='size-11'
+      className={HEADER_ICON_BUTTON_CLASS}
       aria-label={label}
       aria-busy={loading || undefined}
       aria-haspopup='menu'
@@ -96,11 +98,11 @@ function ThemeTrigger({
     >
       <Sun
         aria-hidden='true'
-        className='size-[1.2rem] scale-100 rotate-0 transition-all dark:scale-0 dark:-rotate-90'
+        className='size-4 scale-100 rotate-0 transition-all dark:scale-0 dark:-rotate-90'
       />
       <Moon
         aria-hidden='true'
-        className='absolute size-[1.2rem] scale-0 rotate-90 transition-all dark:scale-100 dark:rotate-0'
+        className='absolute size-4 scale-0 rotate-90 transition-all dark:scale-100 dark:rotate-0'
       />
     </Button>
   )
@@ -122,14 +124,14 @@ function NotificationTrigger({
       type='button'
       variant='ghost'
       size='icon'
-      className='relative size-11'
+      className={cn('relative', HEADER_ICON_BUTTON_CLASS)}
       aria-label={label}
       aria-busy={loading || undefined}
       aria-haspopup='dialog'
       aria-expanded={loading}
       onClick={onClick}
     >
-      <Bell aria-hidden='true' className='size-[1.2rem]' />
+      <Bell aria-hidden='true' className='size-4' />
       {unreadCount > 0 ? (
         <Badge
           aria-hidden='true'

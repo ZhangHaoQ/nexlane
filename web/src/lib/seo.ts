@@ -201,8 +201,8 @@ function getModelPageMetadata(
   ].filter((fact): fact is string => Boolean(fact))
   const description =
     detailFacts.length > 0
-      ? `${modelName} API pricing and details: ${detailFacts.join(', ')}, endpoints, and capabilities for roleplay, character chat, and long conversations.`
-      : `Review ${modelName} API pricing, context, endpoints, and capabilities for roleplay, character chat, and long-form conversations.`
+      ? `${modelName} API pricing and details: ${detailFacts.join(', ')}, endpoints, and capabilities for chat, agents, and production workloads.`
+      : `Review ${modelName} API pricing, context, endpoints, and capabilities for chat, agents, and production workloads.`
   const keywords = [
     `${modelName} API`,
     `${modelName} pricing`,
@@ -212,8 +212,7 @@ function getModelPageMetadata(
       (endpointType) => `${modelName} ${endpointType} endpoint`
     ),
     ...capabilityKeywords.map((capability) => `${capability} model`),
-    'roleplay model API',
-    'character chat model',
+    'LLM API pricing',
   ].filter((keyword): keyword is string => Boolean(keyword))
 
   return {
@@ -291,13 +290,13 @@ export function resolveModelTerminalSeoMetadata(
           description:
             'Pricing data could not be loaded. Try again before choosing a model or estimating cost.',
           keywords:
-            'AI model pricing status, model catalog unavailable, LakeLM model pricing',
+            'AI model pricing status, model catalog unavailable, Nexlane model pricing',
         }
       : {
           title: 'Model Not Found',
           description: "The model you're looking for doesn't exist.",
           keywords:
-            'AI model not found, available AI models, LakeLM model pricing',
+            'AI model not found, available AI models, Nexlane model pricing',
         }
 
   return buildSeoMetadata('/pricing', page, brand, false)
@@ -333,8 +332,8 @@ export function resolveSeoMetadata(
   const notFoundPage: PublicPageMetadata = {
     title: 'Page Not Found',
     description:
-      'The requested page could not be found. Return to LakeLM model pricing, API documentation, or the homepage.',
-    keywords: 'LakeLM page not found, 404 page',
+      'The requested page could not be found. Return to Nexlane model pricing, API documentation, or the homepage.',
+    keywords: 'Nexlane page not found, 404 page',
   }
   const resolvedPage = page ?? noindexPage ?? notFoundPage
   let canonicalPath = normalizedPath

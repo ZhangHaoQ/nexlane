@@ -27,9 +27,10 @@ import {
   resolveSystemName,
 } from '../constants'
 
-describe('LakeLM brand normalization', () => {
+describe('Nexlane brand normalization', () => {
   test('normalizes the legacy production system name without changing custom brands', () => {
     assert.equal(resolveSystemName(' LakeLM API '), DEFAULT_SYSTEM_NAME)
+    assert.equal(resolveSystemName('LakeLM'), DEFAULT_SYSTEM_NAME)
     assert.equal(resolveSystemName('Example API'), 'Example API')
   })
 

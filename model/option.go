@@ -296,14 +296,14 @@ func updateOptionMap(key string, value string) (err error) {
 	}
 	if key == "SystemName" {
 		name := strings.TrimSpace(value)
-		if name == "" || name == "New API" || name == legacyLakeLMSystemName {
-			value = lakeLMDefaultSystemName
+		if name == "" || name == "New API" || name == legacyNexlaneSystemName || name == previousNexlaneSystemName {
+			value = nexlaneDefaultSystemName
 		}
 	}
 	if key == "Logo" {
 		logo := strings.TrimSpace(value)
-		if logo == "" || logo == "/logo.png" || logo == "/lakelm-logo.png" || logo == legacyLakeLMLogoURL {
-			value = lakeLMDefaultLogo
+		if logo == "" || logo == "/logo.png" || logo == "/nexlane-logo.png" || logo == "/lakelm-logo.png" || logo == previousNexlaneLogo || logo == legacyNexlaneLogoURL {
+			value = nexlaneDefaultLogo
 		}
 	}
 	common.OptionMapRWMutex.Lock()

@@ -18,13 +18,8 @@ For commercial licensing, please contact support@quantumnous.com
 */
 export const INTERFACE_LANGUAGE_OPTIONS = [
   { code: 'en', label: 'English' },
-  { code: 'fr', label: 'Français' },
-  { code: 'ru', label: 'Русский' },
-  { code: 'ja', label: '日本語' },
-  { code: 'vi', label: 'Tiếng Việt' },
-  // Chinese is available by explicit choice, always after other languages.
-  { code: 'zh', label: '简体中文' },
-  { code: 'zhTW', label: '繁體中文' },
+  // Chinese is available by explicit choice; Traditional variants map to it.
+  { code: 'zh', label: '中文' },
 ] as const
 
 export type InterfaceLanguageCode =
@@ -38,8 +33,7 @@ export function matchInterfaceLanguage(
   const normalized = value.trim().replaceAll('_', '-').toLowerCase()
   if (!normalized) return null
 
-  if (/^zh(?:tw|-(?:tw|hk|mo|hant)(?:-|$))/.test(normalized)) return 'zhTW'
-  if (/^zh(?:cn|-(?:cn|sg|hans)(?:-|$)|$)/.test(normalized)) return 'zh'
+  if (/^zh(?:tw|cn|-|$)/.test(normalized)) return 'zh'
 
   const baseLanguage = normalized.split('-')[0]
   const matchedLanguage = INTERFACE_LANGUAGE_OPTIONS.find(
@@ -63,8 +57,7 @@ export function convertDetectedLanguage(value: string): string {
 export function toIntlLocale(value?: Intl.LocalesArgument | null): string {
   const candidate = Array.isArray(value) ? value[0] : value
   if (!candidate || !matchInterfaceLanguage(candidate)) return 'en'
-  if (candidate === 'zhTW') return 'zh-TW'
-  if (candidate === 'zhCN') return 'zh-CN'
+  if (candidate === 'zhCN' || candidate === 'zh') return 'zh-CN'
   try {
     return Intl.getCanonicalLocales(candidate)[0] ?? 'en'
   } catch {

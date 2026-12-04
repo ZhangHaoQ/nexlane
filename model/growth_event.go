@@ -19,7 +19,7 @@ type GrowthEvent struct {
 }
 
 var growthUUID = regexp.MustCompile(`^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$`)
-var growthPaths = map[string]bool{"/": true, "/about": true, "/docs": true, "/pricing": true, "/pricing/model": true, "/sign-up": true, "/sign-in": true, "/wallet": true, "/keys": true, "/roleplay-ai-api": true, "/character-chat-api": true, "/ai-companion-api": true, "/openai-compatible-api": true, "/llm-cost-calculator": true}
+var growthPaths = map[string]bool{"/": true, "/about": true, "/docs": true, "/pricing": true, "/pricing/model": true, "/sign-up": true, "/sign-in": true, "/wallet": true, "/keys": true, "/openai-compatible-api": true, "/llm-cost-calculator": true}
 var growthNames = map[string]bool{"page_view": true, "support_click": true, "signup_click": true, "docs_click": true, "pricing_click": true, "wallet_click": true}
 var growthSources = map[string]bool{"unattributed": true, "google": true, "bing": true, "reddit": true, "x": true, "github": true, "youtube": true, "newsletter": true, "other": true}
 

@@ -63,7 +63,7 @@ test('keeps upstream product and support links out of customer surfaces', () => 
   }
 })
 
-test('uses LakeLM in operator-facing instance examples', () => {
-  assert.match(instanceSource, /NODE_NAME=lakelm-master-1/)
+test('uses Nexlane in operator-facing instance examples', () => {
+  assert.match(instanceSource, /NODE_NAME=nexlane-master-1/)
   assert.doesNotMatch(instanceSource, /NODE_NAME=new-api-master-1/)
 })

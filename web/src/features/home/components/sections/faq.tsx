@@ -47,33 +47,38 @@ export function FAQ() {
   })
 
   return (
-    <section className='border-border/40 relative z-10 border-t px-6 py-24 md:py-32'>
+    <section className='bg-muted/40 relative z-10 px-6 py-24 md:py-32'>
       <StructuredData
         key={faqLanguage}
-        id='lakelm-page-structured-data'
+        id='nexlane-page-structured-data'
         data={structuredData}
         preserveExisting={faqLanguage === SITE_LANGUAGE}
       />
       <div className='mx-auto grid max-w-6xl gap-12 lg:grid-cols-[0.72fr_1.28fr] lg:gap-20'>
-        <AnimateInView>
-          <h2 className='text-2xl font-bold tracking-tight md:text-3xl'>
+        <AnimateInView className='self-start lg:sticky lg:top-28'>
+          <h2 className='font-display text-[clamp(1.75rem,3.2vw,2.5rem)] leading-tight font-bold tracking-tight text-balance'>
             {t('Questions developers ask before choosing an AI API')}
           </h2>
-          <p className='text-muted-foreground mt-4 max-w-md text-sm leading-6'>
+          <p className='text-muted-foreground mt-4 max-w-md text-base leading-7'>
             {t(
               'A practical starting point for comparing model quality, estimating token costs, and planning an integration.'
             )}
           </p>
         </AnimateInView>
 
-        <div className='divide-border/50 border-border/50 divide-y border-y'>
+        <div className='space-y-2'>
           {faqItems.map((item) => (
-            <details key={item.question} className='group py-1'>
-              <summary className='focus-visible:ring-ring/40 flex cursor-pointer list-none items-center justify-between gap-6 rounded-md py-5 text-left text-sm font-semibold focus-visible:ring-2 focus-visible:outline-none [&::-webkit-details-marker]:hidden'>
+            <details
+              key={item.question}
+              className='group hover:bg-card open:bg-card open:border-border hover:border-border rounded-xl border border-transparent px-5 transition-colors'
+            >
+              <summary className='focus-visible:ring-ring/40 flex cursor-pointer list-none items-center justify-between gap-6 rounded-md py-4 text-left text-sm font-semibold focus-visible:ring-2 focus-visible:outline-none [&::-webkit-details-marker]:hidden'>
                 {item.question}
-                <ChevronDown className='text-muted-foreground size-4 shrink-0 transition-transform duration-200 group-open:rotate-180' />
+                <span className='bg-muted text-foreground/70 flex size-7 shrink-0 items-center justify-center rounded-full border transition-transform duration-200 group-open:rotate-180'>
+                  <ChevronDown className='size-4' />
+                </span>
               </summary>
-              <p className='text-muted-foreground max-w-2xl pb-6 text-sm leading-7'>
+              <p className='text-muted-foreground max-w-2xl pb-5 text-sm leading-7'>
                 {item.answer}
               </p>
             </details>

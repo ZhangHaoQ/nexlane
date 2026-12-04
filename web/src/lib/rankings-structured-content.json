@@ -1,17 +1,17 @@
 {
   "page": {
-    "name": "LakeLM Model Usage Snapshot",
-    "description": "Review aggregate token usage recorded on LakeLM for the selected period. This platform activity is a discovery signal, not a model quality benchmark.",
+    "name": "Nexlane Model Usage Snapshot",
+    "description": "Review aggregate token usage recorded on Nexlane for the selected period. This platform activity is a discovery signal, not a model quality benchmark.",
     "breadcrumbName": "Model Usage Snapshot"
   },
   "faq": [
     {
-      "question": "What does the LakeLM AI model ranking measure?",
-      "answer": "Models and model authors are ordered by token volume routed through LakeLM during the selected time window. Growth and rank movement describe changes in that usage. The ranking is a LakeLM activity signal, not a benchmark score or a claim about the wider model market."
+      "question": "What does the Nexlane AI model ranking measure?",
+      "answer": "Models and model authors are ordered by token volume routed through Nexlane during the selected time window. Growth and rank movement describe changes in that usage. The ranking is a Nexlane activity signal, not a benchmark score or a claim about the wider model market."
     },
     {
-      "question": "Does a higher rank mean a model is better for roleplay or character chat?",
-      "answer": "No. Higher token volume shows that a model is being used more on LakeLM for that period. It does not directly measure persona consistency, writing quality, context handling, latency, safety behavior, or total session cost."
+      "question": "Does a higher rank mean a model is better for my workload?",
+      "answer": "No. Higher token volume shows that a model is being used more on Nexlane for that period. It does not directly measure output quality, instruction following, context handling, latency, safety behavior, or total cost."
     },
     {
       "question": "How should I turn ranking data into a model shortlist?",

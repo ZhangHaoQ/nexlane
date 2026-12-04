@@ -20,7 +20,7 @@ For commercial licensing, please contact support@quantumnous.com
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
 
-@import '@fontsource-variable/public-sans';
+@import '@fontsource-variable/geist-mono';
 @import '@fontsource-variable/lora';
 @import './theme.css';
 @import './theme-presets.css';
@@ -72,6 +72,17 @@ For commercial licensing, please contact support@quantumnous.com
 }
 
 @layer base {
+  /* Native number spinners clash with the design; fields that need
+     stepping render their own buttons. Arrow keys still step. */
+  input[type='number'] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+  input[type='number']::-webkit-inner-spin-button,
+  input[type='number']::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
   * {
     @apply border-border outline-ring/50;
     scrollbar-width: thin;
@@ -94,6 +105,27 @@ For commercial licensing, please contact support@quantumnous.com
     overflow: unset !important;
   }
 
+  /* One icon weight across the app, tuned to the system UI font. */
+  svg.lucide {
+    stroke-width: 1.75;
+  }
+
+  /* Nexlane typography: tight, confident headings; tabular numerals in data */
+  :is(h1, h2, h3) {
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  .font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.025em;
+    font-feature-settings:
+      'kern' 1,
+      'liga' 1;
+  }
+  :is(table, [data-slot='table'], .tabular-nums) {
+    font-variant-numeric: tabular-nums;
+  }
+
   /* Cursor pointer for buttons */
   button:not(:disabled),
   [role='button']:not(:disabled) {
@@ -107,6 +139,21 @@ For commercial licensing, please contact support@quantumnous.com
     textarea {
       font-size: 16px !important;
     }
+  }
+}
+
+/* ── Lane motion: dashed lanes flow forward ── */
+@keyframes lane-flow {
+  to {
+    stroke-dashoffset: -28;
+  }
+}
+.lane-flow {
+  animation: lane-flow 1.6s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lane-flow {
+    animation: none;
   }
 }
 
@@ -634,4 +681,17 @@ For commercial licensing, please contact support@quantumnous.com
     opacity: 1;
     transform: none;
   }
+}
+
+/* Theme switch: a circle of the new theme grows from the click. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+.theme-switching *,
+.theme-switching *::before,
+.theme-switching *::after {
+  transition: none !important;
 }

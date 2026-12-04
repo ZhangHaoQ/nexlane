@@ -80,7 +80,7 @@ func TestMigrateRetiredFrontendOptionsReplacesLegacyDefaultDocsLink(t *testing.T
 	}).Error)
 
 	require.NoError(t, MigrateRetiredFrontendOptions())
-	assert.Equal(t, lakeLMDefaultDocsLink, requireOptionValue(t, db, "general_setting.docs_link"))
+	assert.Equal(t, nexlaneDefaultDocsLink, requireOptionValue(t, db, "general_setting.docs_link"))
 }
 
 func TestMigrateRetiredFrontendOptionsPreservesCustomDocsLink(t *testing.T) {
@@ -95,17 +95,17 @@ func TestMigrateRetiredFrontendOptionsPreservesCustomDocsLink(t *testing.T) {
 	assert.Equal(t, customDocsLink, requireOptionValue(t, db, "general_setting.docs_link"))
 }
 
-func TestMigrateRetiredFrontendOptionsReplacesLegacyLakeLMBranding(t *testing.T) {
+func TestMigrateRetiredFrontendOptionsReplacesLegacyNexlaneBranding(t *testing.T) {
 	db := useFrontendOptionMigrationDB(t)
 	options := []Option{
 		{Key: "SystemName", Value: " LakeLM API "},
-		{Key: "Logo", Value: legacyLakeLMLogoURL},
+		{Key: "Logo", Value: legacyNexlaneLogoURL},
 	}
 	require.NoError(t, db.Create(&options).Error)
 
 	require.NoError(t, MigrateRetiredFrontendOptions())
-	assert.Equal(t, lakeLMDefaultSystemName, requireOptionValue(t, db, "SystemName"))
-	assert.Equal(t, lakeLMDefaultLogo, requireOptionValue(t, db, "Logo"))
+	assert.Equal(t, nexlaneDefaultSystemName, requireOptionValue(t, db, "SystemName"))
+	assert.Equal(t, nexlaneDefaultLogo, requireOptionValue(t, db, "Logo"))
 }
 
 func TestMigrateRetiredFrontendOptionsPreservesCustomBranding(t *testing.T) {

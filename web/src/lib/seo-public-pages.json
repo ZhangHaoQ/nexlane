@@ -4,83 +4,98 @@
     "description": "Access reliable AI models through one API. Compare transparent input and output token prices, control usage, and choose the right model for each workload.",
     "keywords": "affordable AI API, AI model API pricing, low cost LLM API, transparent token pricing, multi-model API, AI API cost control, LLM API",
     "indexable": true,
-    "sitemap": { "changeFrequency": "weekly", "priority": "1.0", "order": 1 }
+    "sitemap": {
+      "changeFrequency": "weekly",
+      "priority": "1.0",
+      "order": 1
+    }
   },
   "/about": {
-    "title": "About LakeLM AI Model API",
-    "description": "Learn how LakeLM helps developers compare model pricing, access available AI models, manage usage, and choose the right model for different workloads.",
-    "keywords": "about LakeLM, AI model API, multi-model API platform, transparent token pricing, API usage management",
+    "title": "About Nexlane AI Model API",
+    "description": "Learn how Nexlane helps developers compare model pricing, access available AI models, manage usage, and choose the right model for different workloads.",
+    "keywords": "about Nexlane, AI model API, multi-model API platform, transparent token pricing, API usage management",
     "indexable": true,
-    "sitemap": { "changeFrequency": "monthly", "priority": "0.7", "order": 10 }
+    "sitemap": {
+      "changeFrequency": "monthly",
+      "priority": "0.7",
+      "order": 10
+    }
   },
   "/docs": {
     "title": "API Quickstart for Chat Completions",
-    "description": "Create an API key, choose an available model ID, and send your first LakeLM Chat Completions request with cURL or Python.",
-    "keywords": "LakeLM API quickstart, Chat Completions API, AI API documentation, LLM API example, cURL chat completion, OpenAI Python client",
+    "description": "Create an API key, choose an available model ID, and send your first Nexlane Chat Completions request with cURL or Python.",
+    "keywords": "Nexlane API quickstart, Chat Completions API, AI API documentation, LLM API example, cURL chat completion, OpenAI Python client",
     "indexable": true,
-    "sitemap": { "changeFrequency": "monthly", "priority": "0.9", "order": 3 }
+    "sitemap": {
+      "changeFrequency": "monthly",
+      "priority": "0.9",
+      "order": 3
+    }
   },
   "/openai-compatible-api": {
     "title": "OpenAI-Compatible API for Chat Completions",
-    "description": "Move an existing Chat Completions integration to LakeLM by changing the base URL, API key, and model ID. Review compatibility limits before production use.",
-    "keywords": "OpenAI compatible API, OpenAI compatible LLM API, Chat Completions API, OpenAI SDK compatible API, AI API migration, LakeLM base URL",
+    "description": "Move an existing Chat Completions integration to Nexlane by changing the base URL, API key, and model ID. Review compatibility limits before production use.",
+    "keywords": "OpenAI compatible API, OpenAI compatible LLM API, Chat Completions API, OpenAI SDK compatible API, AI API migration, Nexlane base URL",
     "indexable": true,
-    "sitemap": { "changeFrequency": "monthly", "priority": "0.9", "order": 4 }
+    "sitemap": {
+      "changeFrequency": "monthly",
+      "priority": "0.9",
+      "order": 4
+    }
   },
   "/llm-cost-calculator": {
     "title": "LLM API Cost Calculator for Token Pricing",
-    "description": "Estimate per-request, daily, and monthly LLM API cost from current LakeLM catalog rates, input tokens, output tokens, request volume, and billing group.",
+    "description": "Estimate per-request, daily, and monthly LLM API cost from current Nexlane catalog rates, input tokens, output tokens, request volume, and billing group.",
     "keywords": "LLM cost calculator, AI token cost calculator, LLM API cost estimator, token pricing calculator, AI model cost comparison, monthly LLM cost",
     "indexable": true,
-    "sitemap": { "changeFrequency": "daily", "priority": "0.9", "order": 5 }
-  },
-  "/roleplay-ai-api": {
-    "title": "Roleplay AI API for Character-Driven Apps",
-    "description": "Compare roleplay AI models for persona consistency, scene continuity, creative pacing, context support, and token cost. Build with the LakeLM API.",
-    "keywords": "roleplay AI API, roleplay API, RP model API, AI roleplay model, character roleplay API, long-form roleplay model",
-    "indexable": true,
-    "sitemap": { "changeFrequency": "monthly", "priority": "0.9", "order": 6 }
-  },
-  "/character-chat-api": {
-    "title": "Character Chat API for Multi-Turn Dialogue",
-    "description": "Build character chat with AI models suited to consistent voice, conversation context, natural dialogue, and longer sessions. Compare pricing on LakeLM.",
-    "keywords": "character chat API, character AI API, AI character API, multi-turn dialogue API, character conversation model",
-    "indexable": true,
-    "sitemap": { "changeFrequency": "monthly", "priority": "0.9", "order": 7 }
-  },
-  "/ai-companion-api": {
-    "title": "AI Companion API for Conversation Products",
-    "description": "Compare AI companion models for conversational warmth, continuity, latency, safety, privacy considerations, and predictable API cost.",
-    "keywords": "AI companion API, companion AI model, conversational AI API, virtual companion API, long-term conversation model",
-    "indexable": true,
-    "sitemap": { "changeFrequency": "monthly", "priority": "0.9", "order": 8 }
+    "sitemap": {
+      "changeFrequency": "daily",
+      "priority": "0.9",
+      "order": 5
+    }
   },
   "/pricing": {
     "title": "AI Model API Pricing & Token Cost",
     "description": "Compare AI model input and output token pricing, context length, providers, endpoints, and capabilities before choosing a model for your workload.",
     "keywords": "AI model pricing, LLM API pricing, affordable AI API, input token price, output token price, context length comparison, API cost control",
     "indexable": true,
-    "sitemap": { "changeFrequency": "daily", "priority": "0.9", "order": 2 }
+    "sitemap": {
+      "changeFrequency": "daily",
+      "priority": "0.9",
+      "order": 2
+    }
   },
   "/rankings": {
-    "title": "LakeLM Model Usage Snapshot",
-    "description": "Review aggregate token usage recorded on LakeLM for the selected period. This platform activity is a discovery signal, not a model quality benchmark.",
-    "keywords": "LakeLM model usage, AI model activity, token usage snapshot, model discovery signal",
+    "title": "Nexlane Model Usage Snapshot",
+    "description": "Review aggregate token usage recorded on Nexlane for the selected period. This platform activity is a discovery signal, not a model quality benchmark.",
+    "keywords": "Nexlane model usage, AI model activity, token usage snapshot, model discovery signal",
     "indexable": false,
-    "sitemap": { "changeFrequency": "daily", "priority": "0.8", "order": 9 }
+    "sitemap": {
+      "changeFrequency": "daily",
+      "priority": "0.8",
+      "order": 9
+    }
   },
   "/privacy-policy": {
     "title": "Privacy Policy",
-    "description": "Read the LakeLM privacy policy for information about account data, API requests, service operations, retention, and user choices.",
-    "keywords": "LakeLM privacy policy, API data privacy, AI API privacy",
+    "description": "Read the Nexlane privacy policy for information about account data, API requests, service operations, retention, and user choices.",
+    "keywords": "Nexlane privacy policy, API data privacy, AI API privacy",
     "indexable": false,
-    "sitemap": { "changeFrequency": "monthly", "priority": "0.5", "order": 11 }
+    "sitemap": {
+      "changeFrequency": "monthly",
+      "priority": "0.5",
+      "order": 11
+    }
   },
   "/user-agreement": {
     "title": "Terms of Service",
-    "description": "Read the LakeLM terms of service for account use, API access, billing, acceptable use, and service responsibilities.",
-    "keywords": "LakeLM terms of service, AI API terms, API user agreement",
+    "description": "Read the Nexlane terms of service for account use, API access, billing, acceptable use, and service responsibilities.",
+    "keywords": "Nexlane terms of service, AI API terms, API user agreement",
     "indexable": false,
-    "sitemap": { "changeFrequency": "monthly", "priority": "0.5", "order": 12 }
+    "sitemap": {
+      "changeFrequency": "monthly",
+      "priority": "0.5",
+      "order": 12
+    }
   }
 }

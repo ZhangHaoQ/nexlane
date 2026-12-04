@@ -92,13 +92,13 @@ describe('bootstrap HTTP requests', () => {
     const status = await getStatus(async (input) => {
       requestedUrl = String(input)
       return new Response(
-        JSON.stringify({ data: { system_name: 'LakeLM', price: 1 } }),
+        JSON.stringify({ data: { system_name: 'Nexlane', price: 1 } }),
         { status: 200 }
       )
     })
 
     assert.equal(requestedUrl, '/api/status')
-    assert.deepEqual(status, { system_name: 'LakeLM', price: 1 })
+    assert.deepEqual(status, { system_name: 'Nexlane', price: 1 })
   })
 
   test('coalesces concurrent status reads and releases the request afterward', async () => {

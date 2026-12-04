@@ -9,7 +9,7 @@ import (
 
 func TestPasskeySettingsGetEffectiveRPDisplayName(t *testing.T) {
 	originalSystemName := common.SystemName
-	common.SystemName = "LakeLM"
+	common.SystemName = "Nexlane"
 	t.Cleanup(func() {
 		common.SystemName = originalSystemName
 	})
@@ -19,10 +19,10 @@ func TestPasskeySettingsGetEffectiveRPDisplayName(t *testing.T) {
 		displayName string
 		want        string
 	}{
-		{name: "blank uses system name", displayName: "", want: "LakeLM"},
-		{name: "legacy default uses system name", displayName: "New API", want: "LakeLM"},
-		{name: "custom name is preserved", displayName: "LakeLM Passkey", want: "LakeLM Passkey"},
-		{name: "surrounding whitespace is trimmed", displayName: "  LakeLM  ", want: "LakeLM"},
+		{name: "blank uses system name", displayName: "", want: "Nexlane"},
+		{name: "legacy default uses system name", displayName: "New API", want: "Nexlane"},
+		{name: "custom name is preserved", displayName: "Nexlane Passkey", want: "Nexlane Passkey"},
+		{name: "surrounding whitespace is trimmed", displayName: "  Nexlane  ", want: "Nexlane"},
 	}
 
 	for _, tt := range tests {

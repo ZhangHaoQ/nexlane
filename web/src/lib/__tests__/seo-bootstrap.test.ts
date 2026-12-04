@@ -22,7 +22,7 @@ import { describe, test } from 'node:test'
 import { shouldActivateClientSeo } from '../seo-bootstrap'
 
 const completeMetadata = {
-  title: 'AI Model Pricing | LakeLM',
+  title: 'AI Model Pricing | Nexlane',
   description: 'Compare AI model pricing.',
   keywords: 'AI model pricing, LLM API pricing',
   robots: 'index, follow, max-image-preview:large',
@@ -31,10 +31,10 @@ const completeMetadata = {
 describe('client SEO activation', () => {
   test('trusts matching server metadata on the first route render', () => {
     assert.equal(
-      shouldActivateClientSeo('/pricing/', 'LakeLM', {
+      shouldActivateClientSeo('/pricing/', 'Nexlane', {
         ...completeMetadata,
-        canonicalHref: 'https://lakelm.com/pricing',
-        siteName: 'LakeLM',
+        canonicalHref: 'https://nexlane.com/pricing',
+        siteName: 'Nexlane',
       }),
       false
     )
@@ -42,10 +42,10 @@ describe('client SEO activation', () => {
 
   test('trusts verified model metadata during catalog hydration', () => {
     assert.equal(
-      shouldActivateClientSeo('/pricing/vendor%2Froleplay-model', 'LakeLM', {
+      shouldActivateClientSeo('/pricing/vendor%2Froleplay-model', 'Nexlane', {
         ...completeMetadata,
-        canonicalHref: 'https://lakelm.com/pricing/vendor%2Froleplay-model',
-        siteName: 'LakeLM',
+        canonicalHref: 'https://nexlane.com/pricing/vendor%2Froleplay-model',
+        siteName: 'Nexlane',
       }),
       false
     )
@@ -53,10 +53,10 @@ describe('client SEO activation', () => {
 
   test('trusts matching indexable legal metadata during content hydration', () => {
     assert.equal(
-      shouldActivateClientSeo('/privacy-policy', 'LakeLM', {
+      shouldActivateClientSeo('/privacy-policy', 'Nexlane', {
         ...completeMetadata,
-        canonicalHref: 'https://lakelm.com/privacy-policy',
-        siteName: 'LakeLM',
+        canonicalHref: 'https://nexlane.com/privacy-policy',
+        siteName: 'Nexlane',
       }),
       false
     )
@@ -64,11 +64,11 @@ describe('client SEO activation', () => {
 
   test('also trusts a matching legal noindex decision from the server', () => {
     assert.equal(
-      shouldActivateClientSeo('/user-agreement', 'LakeLM', {
+      shouldActivateClientSeo('/user-agreement', 'Nexlane', {
         ...completeMetadata,
-        canonicalHref: 'https://lakelm.com/user-agreement',
+        canonicalHref: 'https://nexlane.com/user-agreement',
         robots: 'noindex, nofollow',
-        siteName: 'LakeLM',
+        siteName: 'Nexlane',
       }),
       false
     )
@@ -76,10 +76,10 @@ describe('client SEO activation', () => {
 
   test('activates a model fallback after client navigation', () => {
     assert.equal(
-      shouldActivateClientSeo('/pricing/vendor%2Froleplay-model', 'LakeLM', {
+      shouldActivateClientSeo('/pricing/vendor%2Froleplay-model', 'Nexlane', {
         ...completeMetadata,
-        canonicalHref: 'https://lakelm.com/pricing',
-        siteName: 'LakeLM',
+        canonicalHref: 'https://nexlane.com/pricing',
+        siteName: 'Nexlane',
       }),
       true
     )
@@ -87,10 +87,10 @@ describe('client SEO activation', () => {
 
   test('activates after client navigation changes the route', () => {
     assert.equal(
-      shouldActivateClientSeo('/rankings', 'LakeLM', {
+      shouldActivateClientSeo('/rankings', 'Nexlane', {
         ...completeMetadata,
-        canonicalHref: 'https://lakelm.com/pricing',
-        siteName: 'LakeLM',
+        canonicalHref: 'https://nexlane.com/pricing',
+        siteName: 'Nexlane',
       }),
       true
     )
@@ -100,8 +100,8 @@ describe('client SEO activation', () => {
     assert.equal(
       shouldActivateClientSeo('/', 'Example API', {
         ...completeMetadata,
-        canonicalHref: 'https://lakelm.com/',
-        siteName: 'LakeLM',
+        canonicalHref: 'https://nexlane.com/',
+        siteName: 'Nexlane',
       }),
       true
     )
@@ -109,26 +109,26 @@ describe('client SEO activation', () => {
 
   test('repairs missing, malformed, or external canonical metadata', () => {
     assert.equal(
-      shouldActivateClientSeo('/about', 'LakeLM', {
+      shouldActivateClientSeo('/about', 'Nexlane', {
         ...completeMetadata,
         canonicalHref: null,
-        siteName: 'LakeLM',
+        siteName: 'Nexlane',
       }),
       true
     )
     assert.equal(
-      shouldActivateClientSeo('/about', 'LakeLM', {
+      shouldActivateClientSeo('/about', 'Nexlane', {
         ...completeMetadata,
         canonicalHref: '://broken',
-        siteName: 'LakeLM',
+        siteName: 'Nexlane',
       }),
       true
     )
     assert.equal(
-      shouldActivateClientSeo('/about', 'LakeLM', {
+      shouldActivateClientSeo('/about', 'Nexlane', {
         ...completeMetadata,
         canonicalHref: 'https://example.com/about',
-        siteName: 'LakeLM',
+        siteName: 'Nexlane',
       }),
       true
     )
@@ -142,11 +142,11 @@ describe('client SEO activation', () => {
       'robots',
     ] as const) {
       assert.equal(
-        shouldActivateClientSeo('/docs', 'LakeLM', {
+        shouldActivateClientSeo('/docs', 'Nexlane', {
           ...completeMetadata,
           [field]: ' ',
-          canonicalHref: 'https://lakelm.com/docs',
-          siteName: 'LakeLM',
+          canonicalHref: 'https://nexlane.com/docs',
+          siteName: 'Nexlane',
         }),
         true,
         field

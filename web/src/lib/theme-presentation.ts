@@ -21,11 +21,11 @@ export type ResolvedTheme = 'dark' | 'light'
 export const THEME_PRESENTATION = {
   light: {
     colorScheme: 'light',
-    themeColor: '#ffffff',
+    themeColor: '#f7f7f7',
   },
   dark: {
     colorScheme: 'dark',
-    themeColor: '#09090b',
+    themeColor: '#000000',
   },
 } as const satisfies Record<
   ResolvedTheme,

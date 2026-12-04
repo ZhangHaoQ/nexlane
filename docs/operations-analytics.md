@@ -1,6 +1,6 @@
-# LakeLM support, alerts and analytics
+# Nexlane support, alerts and analytics
 
-Support is `mailto:support@lakelm.com`, confirmed by the operator. Public footer and Wallet link to this address. The root notification preference on production was separately updated to this address; code changes still need a release.
+Support is `mailto:support@nexlane.com`, confirmed by the operator. Public footer and Wallet link to this address. The root notification preference on production was separately updated to this address; code changes still need a release.
 
 ## Release and acceptance
 
@@ -57,10 +57,10 @@ The `feishu_operations` leased task runs every minute when a bot destination is 
 
 Configuration precedence:
 
-1. Set `LAKELM_FEISHU_WEBHOOK_URL` and optional `LAKELM_FEISHU_SIGNING_SECRET` in the deployment's secret settings. This adds Feishu alongside the root account's existing email notification method.
+1. Set `NEXLANE_FEISHU_WEBHOOK_URL` and optional `NEXLANE_FEISHU_SIGNING_SECRET` in the deployment's secret settings. This adds Feishu alongside the root account's existing email notification method.
 2. Otherwise reuse the root account's notification settings if its selected method is Webhook and the URL is an official Feishu/Lark bot URL. Existing generic webhooks remain supported. The legacy commerce poll avoids duplicating the new incident notices to the root Feishu destination.
 
-Use HTTPS on `open.feishu.cn` or `open.larksuite.com`, with `/open-apis/bot/v2/hook/<bot-id>`. Configure any bot keyword rule to accept `LakeLM`. Requests go directly through the protected HTTP client, have an eight-second deadline, refuse redirects and check the Feishu result code as well as HTTP status. Generic Worker proxy settings do not route the dedicated operations sender. Changing environment settings requires a restart; changing the root preference takes effect on subsequent checks. Removing both configurations pauses collection and delivery; unsent rows remain stored.
+Use HTTPS on `open.feishu.cn` or `open.larksuite.com`, with `/open-apis/bot/v2/hook/<bot-id>`. Configure any bot keyword rule to accept `Nexlane`. Requests go directly through the protected HTTP client, have an eight-second deadline, refuse redirects and check the Feishu result code as well as HTTP status. Generic Worker proxy settings do not route the dedicated operations sender. Changing environment settings requires a restart; changing the root preference takes effect on subsequent checks. Removing both configurations pauses collection and delivery; unsent rows remain stored.
 
 | Notification | Trigger and limits |
 | --- | --- |

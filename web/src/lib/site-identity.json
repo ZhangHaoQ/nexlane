@@ -1,24 +1,24 @@
 {
-  "origin": "https://lakelm.com",
-  "brand": "LakeLM",
+  "origin": "https://nexlane.com",
+  "brand": "Nexlane",
   "language": "en",
   "locale": "en_US",
   "social": {
-    "account": "@lakelm_api",
-    "profile": "https://x.com/lakelm_api"
+    "account": "@nexlane_api",
+    "profile": "https://x.com/nexlane_api"
   },
   "socialImage": {
-    "path": "/lakelm-social-card.jpg",
+    "path": "/nexlane-social-card.jpg",
     "type": "image/jpeg",
     "width": 1200,
     "height": 630,
     "alt": "reliable AI models with practical API pricing"
   },
   "organization": {
-    "description": "LakeLM helps developers compare AI model quality and token pricing, access multiple models through one API, and control production usage costs.",
-    "alternateNames": ["LakeLM API", "lakelm.com"],
+    "description": "Nexlane helps developers compare AI model quality and token pricing, access multiple models through one API, and control production usage costs.",
+    "alternateNames": ["Nexlane API", "nexlane.com"],
     "logo": {
-      "path": "/lakelm-organization-logo.png",
+      "path": "/nexlane-organization-logo.png",
       "type": "image/png",
       "width": 256,
       "height": 256

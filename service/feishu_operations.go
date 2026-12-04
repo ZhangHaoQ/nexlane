@@ -17,8 +17,8 @@ import (
 // Dedicated environment settings allow Feishu alongside the existing email
 // preference. Never expose or include either credential in status responses.
 func feishuDestination(ctx context.Context) (string, string) {
-	if url := strings.TrimSpace(os.Getenv("LAKELM_FEISHU_WEBHOOK_URL")); url != "" {
-		return url, strings.TrimSpace(os.Getenv("LAKELM_FEISHU_SIGNING_SECRET"))
+	if url := strings.TrimSpace(os.Getenv("NEXLANE_FEISHU_WEBHOOK_URL")); url != "" {
+		return url, strings.TrimSpace(os.Getenv("NEXLANE_FEISHU_SIGNING_SECRET"))
 	}
 	var root model.User
 	if model.DB.WithContext(ctx).Where("role = ?", common.RoleRootUser).First(&root).Error != nil {
@@ -64,10 +64,10 @@ func CollectFeishuOperations(ctx context.Context, now int64) error {
 		severity    int
 		title, body string
 	}{
-		{"pending_orders", snapshot.Orders.StalePending > 0, 1, "LakeLM overdue top-up orders", fmt.Sprintf("%d orders exceed the pending threshold. Abandoned checkout is possible; investigate before treating this as a payment failure.", snapshot.Orders.StalePending)},
-		{"order_state", snapshot.Orders.InconsistentStateCount > 0, 2, "LakeLM inconsistent payment records", fmt.Sprintf("%d order statuses disagree with their completion timestamps. Reconcile payment and credit records.", snapshot.Orders.InconsistentStateCount)},
-		{"upstream_balance", len(snapshot.Balances.LowChannels) > 0, 2, "LakeLM upstream balance low", fmt.Sprintf("%d enabled channels have recorded balances below the configured threshold. Provider units vary; verify upstream billing.", len(snapshot.Balances.LowChannels))},
-		{"balance_stale", len(snapshot.Balances.StaleChannels) > 0, 1, "LakeLM upstream balance data stale", fmt.Sprintf("%d channels have outdated recorded balances. This is a freshness warning, not proof that funds are exhausted.", len(snapshot.Balances.StaleChannels))},
+		{"pending_orders", snapshot.Orders.StalePending > 0, 1, "Nexlane overdue top-up orders", fmt.Sprintf("%d orders exceed the pending threshold. Abandoned checkout is possible; investigate before treating this as a payment failure.", snapshot.Orders.StalePending)},
+		{"order_state", snapshot.Orders.InconsistentStateCount > 0, 2, "Nexlane inconsistent payment records", fmt.Sprintf("%d order statuses disagree with their completion timestamps. Reconcile payment and credit records.", snapshot.Orders.InconsistentStateCount)},
+		{"upstream_balance", len(snapshot.Balances.LowChannels) > 0, 2, "Nexlane upstream balance low", fmt.Sprintf("%d enabled channels have recorded balances below the configured threshold. Provider units vary; verify upstream billing.", len(snapshot.Balances.LowChannels))},
+		{"balance_stale", len(snapshot.Balances.StaleChannels) > 0, 1, "Nexlane upstream balance data stale", fmt.Sprintf("%d channels have outdated recorded balances. This is a freshness warning, not proof that funds are exhausted.", len(snapshot.Balances.StaleChannels))},
 	}
 	var configured int64
 	if err := model.DB.WithContext(ctx).Model(&model.Channel{}).Count(&configured).Error; err != nil {
@@ -78,7 +78,7 @@ func CollectFeishuOperations(ctx context.Context, now int64) error {
 		active      bool
 		severity    int
 		title, body string
-	}{"no_channels", configured > 0 && snapshot.Balances.EnabledChannels == 0, 2, "LakeLM has no enabled channels", "All configured channels are disabled. Check routing and channel status."})
+	}{"no_channels", configured > 0 && snapshot.Balances.EnabledChannels == 0, 2, "Nexlane has no enabled channels", "All configured channels are disabled. Check routing and channel status."})
 	var consumed, failed, failedTasks int64
 	logs := model.LOG_DB.WithContext(ctx).Model(&model.Log{}).Where("created_at >= ? AND created_at <= ?", now-900, now).Session(&gorm.Session{})
 	if err := logs.Where("type = ?", model.LogTypeConsume).Count(&consumed).Error; err != nil {
@@ -94,7 +94,7 @@ func CollectFeishuOperations(ctx context.Context, now int64) error {
 			active      bool
 			severity    int
 			title, body string
-		}{"api_errors", failed*5 >= consumed+failed, 2, "LakeLM recorded API error rate elevated", fmt.Sprintf("Last 15 minutes: %d consumption records and %d error records. Threshold: at least 20 records and 20%% errors. Logs can include client errors or retries; investigate before identifying an upstream outage.", consumed, failed)})
+		}{"api_errors", failed*5 >= consumed+failed, 2, "Nexlane recorded API error rate elevated", fmt.Sprintf("Last 15 minutes: %d consumption records and %d error records. Threshold: at least 20 records and 20%% errors. Logs can include client errors or retries; investigate before identifying an upstream outage.", consumed, failed)})
 	}
 
 	signals = append(signals, struct {
@@ -102,7 +102,7 @@ func CollectFeishuOperations(ctx context.Context, now int64) error {
 		active      bool
 		severity    int
 		title, body string
-	}{"usage_visibility", !common.LogConsumeEnabled, 1, "LakeLM API error-rate monitoring incomplete", "Consumption logging is disabled. A reliable denominator is unavailable; the API error-rate alarm is suspended."})
+	}{"usage_visibility", !common.LogConsumeEnabled, 1, "Nexlane API error-rate monitoring incomplete", "Consumption logging is disabled. A reliable denominator is unavailable; the API error-rate alarm is suspended."})
 	if err := model.DB.WithContext(ctx).Model(&model.SystemTask{}).Where("status = ? AND updated_at >= ? AND type <> ?", model.SystemTaskStatusFailed, now-1800, "feishu_operations").Count(&failedTasks).Error; err != nil {
 		return err
 	}
@@ -111,7 +111,7 @@ func CollectFeishuOperations(ctx context.Context, now int64) error {
 		active      bool
 		severity    int
 		title, body string
-	}{"task_failures", failedTasks > 0, 1, "LakeLM background task failures", fmt.Sprintf("%d failed task runs in the past 30 minutes. Review System Info > Tasks; the count does not imply these tasks are still failing.", failedTasks)})
+	}{"task_failures", failedTasks > 0, 1, "Nexlane background task failures", fmt.Sprintf("%d failed task runs in the past 30 minutes. Review System Info > Tasks; the count does not imply these tasks are still failing.", failedTasks)})
 	for _, s := range signals {
 		if err := model.QueueFeishuSignal(ctx, s.key, s.active, s.severity, s.title, s.body, now); err != nil {
 			return err
@@ -119,7 +119,7 @@ func CollectFeishuOperations(ctx context.Context, now int64) error {
 	}
 	// One rolling 24h digest per UTC date. No customer-level data is included.
 	daily := fmt.Sprintf("Orders created in the last 24h: %d; currently successful: %d; pending: %d; failed: %d.\nEnabled channels: %d; untracked balances: %d.\nLast 15m API log records: %d consumption / %d errors. Usage logging enabled: %t.\nThis digest confirms this process ran; it cannot detect total site downtime.", snapshot.Orders.Total, snapshot.Orders.Success, snapshot.Orders.Pending, snapshot.Orders.Failed, snapshot.Balances.EnabledChannels, snapshot.Balances.UntrackedChannels, consumed, failed, common.LogConsumeEnabled)
-	return model.InsertFeishuNotification(model.DB.WithContext(ctx), model.FeishuNotification{EventKey: fmt.Sprintf("digest:%d", now/86400), Kind: "daily_digest", Title: "LakeLM daily operations digest (UTC)", Body: daily, CreatedAt: now})
+	return model.InsertFeishuNotification(model.DB.WithContext(ctx), model.FeishuNotification{EventKey: fmt.Sprintf("digest:%d", now/86400), Kind: "daily_digest", Title: "Nexlane daily operations digest (UTC)", Body: daily, CreatedAt: now})
 }
 
 // The global task lease serializes dispatch across instances. Requests are paced
@@ -181,7 +181,7 @@ func NotifyFeishuDeliveryFailure(ctx context.Context, now int64) {
 	// Force the independently configured email destination, never recursively send
 	// a "Feishu is down" message through the same failing bot.
 	settings.NotifyType = dto.NotifyTypeEmail
-	err = NotifyUser(root.Id, email, settings, dto.NewNotify("feishu_delivery_failure", "[LakeLM] Feishu notification delivery failed", "Operational notifications remain queued. Check the bot destination, signing secret and network. No customer data is included.", nil))
+	err = NotifyUser(root.Id, email, settings, dto.NewNotify("feishu_delivery_failure", "[Nexlane] Feishu notification delivery failed", "Operational notifications remain queued. Check the bot destination, signing secret and network. No customer data is included.", nil))
 	if err == nil {
 		_ = model.SaveOperationalAlertState(ctx, model.OperationalAlertState{Name: state.Name, Signal: 1, SentAt: now})
 	}

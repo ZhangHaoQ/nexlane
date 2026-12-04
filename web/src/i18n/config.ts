@@ -36,12 +36,7 @@ type LocaleModule = { default: LocaleResource }
 const localeLoaders: Partial<
   Record<InterfaceLanguageCode, () => Promise<LocaleModule>>
 > = {
-  fr: () => import('./locales/fr.json'),
-  ru: () => import('./locales/ru.json'),
-  ja: () => import('./locales/ja.json'),
-  vi: () => import('./locales/vi.json'),
   zh: () => import('./locales/zh.json'),
-  zhTW: () => import('./locales/zh-TW.json'),
 }
 
 const languageLoads = new Map<string, Promise<void>>()
@@ -120,7 +115,7 @@ const initialization = i18n.use(initReactI18next).init({
   resources,
   partialBundledLanguages: true,
   fallbackLng: 'en',
-  supportedLngs: ['en', 'fr', 'ru', 'ja', 'vi', 'zh', 'zhTW'],
+  supportedLngs: ['en', 'zh'],
   load: 'currentOnly',
   nsSeparator: false, // Allow literal colons in keys (e.g., URLs, labels)
   debug: import.meta.env.DEV,

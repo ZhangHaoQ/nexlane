@@ -94,6 +94,9 @@ export function UptimePanel() {
       })
   }
 
+  // Nothing to monitor: leave the overview uncluttered.
+  if (!loading && groups.length === 0) return null
+
   return (
     <PanelWrapper
       title={
@@ -108,7 +111,6 @@ export function UptimePanel() {
       loading={loading}
       empty={!groups.length}
       emptyMessage={t('No uptime monitoring configured')}
-      height='h-80'
       contentClassName='p-0'
       headerActions={
         <Button
@@ -125,7 +127,7 @@ export function UptimePanel() {
         </Button>
       }
     >
-      <ScrollArea className='h-80'>
+      <ScrollArea className='max-h-80'>
         <div>
           {groups.map((group, groupIdx) => (
             <div key={group.categoryName}>

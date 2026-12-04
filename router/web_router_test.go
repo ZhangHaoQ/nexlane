@@ -72,16 +72,13 @@ func TestEmbeddedSiteIdentityManifestIsComplete(t *testing.T) {
 func TestEmbeddedPublicSEOManifestIsComplete(t *testing.T) {
 	t.Parallel()
 
-	assert.Len(t, publicPageSEOMetadataByPath, 12)
+	assert.Len(t, publicPageSEOMetadataByPath, 9)
 	for _, path := range []string{
 		"/",
 		"/about",
 		"/docs",
 		"/openai-compatible-api",
 		"/llm-cost-calculator",
-		"/roleplay-ai-api",
-		"/character-chat-api",
-		"/ai-companion-api",
 		"/pricing",
 		"/rankings",
 		"/privacy-policy",
@@ -145,16 +142,13 @@ func TestSEOMetadataForPublicPages(t *testing.T) {
 		keyword       string
 		canonical     string
 	}{
-		{name: "home", path: "/", titleContains: "Affordable AI Model API", keyword: "transparent token pricing", canonical: "https://lakelm.com/"},
-		{name: "pricing", path: "/pricing/", titleContains: "AI Model API Pricing", keyword: "input token price", canonical: "https://lakelm.com/pricing"},
-		{name: "rankings", path: "/rankings", titleContains: "LakeLM Model Usage Snapshot", keyword: "LakeLM model usage", canonical: "https://lakelm.com/rankings"},
-		{name: "about", path: "/about", titleContains: "About LakeLM AI Model API", keyword: "about LakeLM", canonical: "https://lakelm.com/about"},
-		{name: "API quickstart", path: "/docs", titleContains: "API Quickstart", keyword: "Chat Completions API", canonical: "https://lakelm.com/docs"},
-		{name: "OpenAI-compatible API", path: "/openai-compatible-api", titleContains: "OpenAI-Compatible API", keyword: "OpenAI compatible LLM API", canonical: "https://lakelm.com/openai-compatible-api"},
-		{name: "LLM cost calculator", path: "/llm-cost-calculator", titleContains: "LLM API Cost Calculator", keyword: "AI token cost calculator", canonical: "https://lakelm.com/llm-cost-calculator"},
-		{name: "roleplay API", path: "/roleplay-ai-api", titleContains: "Roleplay AI API", keyword: "character roleplay API", canonical: "https://lakelm.com/roleplay-ai-api"},
-		{name: "character chat API", path: "/character-chat-api", titleContains: "Character Chat API", keyword: "multi-turn dialogue API", canonical: "https://lakelm.com/character-chat-api"},
-		{name: "companion API", path: "/ai-companion-api", titleContains: "AI Companion API", keyword: "virtual companion API", canonical: "https://lakelm.com/ai-companion-api"},
+		{name: "home", path: "/", titleContains: "Affordable AI Model API", keyword: "transparent token pricing", canonical: "https://nexlane.com/"},
+		{name: "pricing", path: "/pricing/", titleContains: "AI Model API Pricing", keyword: "input token price", canonical: "https://nexlane.com/pricing"},
+		{name: "rankings", path: "/rankings", titleContains: "Nexlane Model Usage Snapshot", keyword: "Nexlane model usage", canonical: "https://nexlane.com/rankings"},
+		{name: "about", path: "/about", titleContains: "About Nexlane AI Model API", keyword: "about Nexlane", canonical: "https://nexlane.com/about"},
+		{name: "API quickstart", path: "/docs", titleContains: "API Quickstart", keyword: "Chat Completions API", canonical: "https://nexlane.com/docs"},
+		{name: "OpenAI-compatible API", path: "/openai-compatible-api", titleContains: "OpenAI-Compatible API", keyword: "OpenAI compatible LLM API", canonical: "https://nexlane.com/openai-compatible-api"},
+		{name: "LLM cost calculator", path: "/llm-cost-calculator", titleContains: "LLM API Cost Calculator", keyword: "AI token cost calculator", canonical: "https://nexlane.com/llm-cost-calculator"},
 	}
 
 	for _, test := range tests {
@@ -163,7 +157,7 @@ func TestSEOMetadataForPublicPages(t *testing.T) {
 			metadata := seoMetadataForPath(test.path)
 			assert.Contains(t, metadata.title, test.titleContains)
 			if test.path == "/" {
-				assert.Equal(t, "LakeLM | Affordable AI Model API with Transparent Pricing", metadata.title)
+				assert.Equal(t, "Nexlane | Affordable AI Model API with Transparent Pricing", metadata.title)
 			}
 			assert.NotEmpty(t, metadata.description)
 			assert.Contains(t, metadata.keywords, test.keyword)
@@ -176,8 +170,8 @@ func TestSEOMetadataForPublicPages(t *testing.T) {
 		})
 	}
 
-	assert.Equal(t, "About LakeLM AI Model API | LakeLM", seoMetadataForPath("/about").title)
-	assert.Equal(t, "API Quickstart for Chat Completions | LakeLM", seoMetadataForPath("/docs").title)
+	assert.Equal(t, "About Nexlane AI Model API | Nexlane", seoMetadataForPath("/about").title)
+	assert.Equal(t, "API Quickstart for Chat Completions | Nexlane", seoMetadataForPath("/docs").title)
 }
 
 func TestSEOMetadataForModelAndPrivateRoutes(t *testing.T) {
@@ -190,13 +184,13 @@ func TestSEOMetadataForModelAndPrivateRoutes(t *testing.T) {
 		},
 	)
 	assert.Contains(t, modelMetadata.title, "deepseek/deepseek-v4-flash API Pricing")
-	assert.Contains(t, modelMetadata.description, "character chat")
+	assert.Contains(t, modelMetadata.description, "production workloads")
 	assert.Contains(t, modelMetadata.robots, "index")
-	assert.Equal(t, "https://lakelm.com/pricing/deepseek%2Fdeepseek-v4-flash", modelMetadata.canonical)
+	assert.Equal(t, "https://nexlane.com/pricing/deepseek%2Fdeepseek-v4-flash", modelMetadata.canonical)
 	assert.Contains(t, modelMetadata.structuredData, `"@type":"WebPage"`)
 	assert.Contains(t, modelMetadata.structuredData, `"@type":"BreadcrumbList"`)
 	assert.Contains(t, modelMetadata.structuredData, `"@type":"FAQPage"`)
-	assert.Contains(t, modelMetadata.structuredData, `"@id":"https://lakelm.com/pricing/deepseek%2Fdeepseek-v4-flash#faq"`)
+	assert.Contains(t, modelMetadata.structuredData, `"@id":"https://nexlane.com/pricing/deepseek%2Fdeepseek-v4-flash#faq"`)
 	assert.Contains(t, modelMetadata.structuredData, `"name":"deepseek/deepseek-v4-flash"`)
 	assert.Contains(t, modelMetadata.structuredData, corePageSEOContentByPage["pricing"].ModelDetail.Description)
 	assert.Contains(t, modelMetadata.structuredData, `"name":"AI Model Pricing"`)
@@ -207,30 +201,30 @@ func TestSEOMetadataForModelAndPrivateRoutes(t *testing.T) {
 	}
 
 	factMetadata := seoMetadataForPathWithModelLookup(
-		"/pricing/lakelm%2Flong-dialogue-200k",
+		"/pricing/nexlane%2Flong-dialogue-200k",
 		func(modelName string) (seoModelMetadata, bool) {
 			return seoModelMetadata{
 				name:          modelName,
-				providerName:  " LakeLM   Labs ",
+				providerName:  " Nexlane   Labs ",
 				contextLength: 200_000,
 				capabilities:  []string{"streaming", "system_prompt", "streaming", "vision"},
 				endpointTypes: []string{"openai-response", "anthropic"},
 			}, true
 		},
 	)
-	assert.Equal(t, "lakelm/long-dialogue-200k API Pricing & 200K Context | LakeLM", factMetadata.title)
+	assert.Equal(t, "nexlane/long-dialogue-200k API Pricing & 200K Context | Nexlane", factMetadata.title)
 	assert.Contains(t, factMetadata.description, "200K-token context")
-	assert.Contains(t, factMetadata.description, "LakeLM Labs provider")
-	assert.Contains(t, factMetadata.keywords, "lakelm/long-dialogue-200k openai response endpoint")
+	assert.Contains(t, factMetadata.description, "Nexlane Labs provider")
+	assert.Contains(t, factMetadata.keywords, "nexlane/long-dialogue-200k openai response endpoint")
 	assert.Contains(t, factMetadata.keywords, "system prompt model")
 	assert.Equal(t, 1, strings.Count(factMetadata.keywords, "streaming model"))
 	assert.Contains(t, factMetadata.structuredData, `"description":"`+corePageSEOContentByPage["pricing"].ModelDetail.Description+`"`)
 	assert.NotContains(t, factMetadata.structuredData, `"description":"`+factMetadata.description+`"`)
 	factHTML := string(renderSEOMetadata(factMetadata))
-	assert.Contains(t, factHTML, "<title>lakelm/long-dialogue-200k API Pricing &amp; 200K Context | LakeLM</title>")
+	assert.Contains(t, factHTML, "<title>nexlane/long-dialogue-200k API Pricing &amp; 200K Context | Nexlane</title>")
 	assert.Contains(t, factHTML, `name="description" content="`+factMetadata.description+`"`)
-	assert.Contains(t, factHTML, "lakelm/long-dialogue-200k openai response endpoint")
-	assert.Contains(t, factHTML, `id="lakelm-page-structured-data"`)
+	assert.Contains(t, factHTML, "nexlane/long-dialogue-200k openai response endpoint")
+	assert.Contains(t, factHTML, `id="nexlane-page-structured-data"`)
 
 	missingModelMetadata := seoMetadataForPathWithModelLookup(
 		"/pricing/not-a-real-model",
@@ -238,9 +232,9 @@ func TestSEOMetadataForModelAndPrivateRoutes(t *testing.T) {
 			return seoModelMetadata{}, false
 		},
 	)
-	assert.Equal(t, "Model Not Found | LakeLM", missingModelMetadata.title)
+	assert.Equal(t, "Model Not Found | Nexlane", missingModelMetadata.title)
 	assert.Equal(t, "noindex, nofollow", missingModelMetadata.robots)
-	assert.Equal(t, "https://lakelm.com/pricing", missingModelMetadata.canonical)
+	assert.Equal(t, "https://nexlane.com/pricing", missingModelMetadata.canonical)
 	assert.Empty(t, missingModelMetadata.structuredData)
 
 	reservedModelMetadata := seoMetadataForPathWithModelLookup(
@@ -249,29 +243,29 @@ func TestSEOMetadataForModelAndPrivateRoutes(t *testing.T) {
 			return seoModelMetadata{name: modelName}, modelName == "alpha & beta"
 		},
 	)
-	assert.Equal(t, "https://lakelm.com/pricing/alpha%20%26%20beta", reservedModelMetadata.canonical)
-	assert.Contains(t, reservedModelMetadata.structuredData, `"url":"https://lakelm.com/pricing/alpha%20%26%20beta"`)
-	assert.Contains(t, reservedModelMetadata.structuredData, `"item":"https://lakelm.com/pricing/alpha%20%26%20beta"`)
+	assert.Equal(t, "https://nexlane.com/pricing/alpha%20%26%20beta", reservedModelMetadata.canonical)
+	assert.Contains(t, reservedModelMetadata.structuredData, `"url":"https://nexlane.com/pricing/alpha%20%26%20beta"`)
+	assert.Contains(t, reservedModelMetadata.structuredData, `"item":"https://nexlane.com/pricing/alpha%20%26%20beta"`)
 
 	privateMetadata := seoMetadataForPath("/dashboard")
-	assert.Equal(t, "Developer Dashboard | LakeLM", privateMetadata.title)
-	assert.Equal(t, "https://lakelm.com/dashboard", privateMetadata.canonical)
+	assert.Equal(t, "Developer Dashboard | Nexlane", privateMetadata.title)
+	assert.Equal(t, "https://nexlane.com/dashboard", privateMetadata.canonical)
 	assert.Equal(t, "noindex, nofollow", privateMetadata.robots)
 	for path, page := range noindexPageSEOMetadataByPath {
 		metadata := seoMetadataForPath(path)
-		assert.Equal(t, page.Title+" | LakeLM", metadata.title, path)
+		assert.Equal(t, page.Title+" | Nexlane", metadata.title, path)
 		assert.Equal(t, page.Description, metadata.description, path)
 		assert.Equal(t, page.Keywords, metadata.keywords, path)
 		assert.Equal(t, seoOrigin+path, metadata.canonical, path)
 		assert.Equal(t, "noindex, nofollow", metadata.robots, path)
 		assert.False(t, metadata.notFound, path)
 	}
-	assert.Equal(t, "Developer Dashboard | LakeLM", seoMetadataForPath("/dashboard/overview").title)
-	assert.Equal(t, "System Settings | LakeLM", seoMetadataForPath("/system-settings/security").title)
-	assert.Equal(t, "Page Not Found | LakeLM", seoMetadataForPath("/keys/not-a-route").title)
+	assert.Equal(t, "Developer Dashboard | Nexlane", seoMetadataForPath("/dashboard/overview").title)
+	assert.Equal(t, "System Settings | Nexlane", seoMetadataForPath("/system-settings/security").title)
+	assert.Equal(t, "Page Not Found | Nexlane", seoMetadataForPath("/keys/not-a-route").title)
 
 	missingPageMetadata := seoMetadataForPath("/not-a-real-page")
-	assert.Equal(t, "Page Not Found | LakeLM", missingPageMetadata.title)
+	assert.Equal(t, "Page Not Found | Nexlane", missingPageMetadata.title)
 	assert.Contains(t, missingPageMetadata.description, "could not be found")
 	assert.Empty(t, missingPageMetadata.canonical)
 	assert.Equal(t, "noindex, nofollow", missingPageMetadata.robots)
@@ -325,7 +319,7 @@ func TestSEOMetadataRespectsPublicModuleAccess(t *testing.T) {
 		publicAccess,
 	)
 	assert.Equal(t, "noindex, nofollow", rankings.robots)
-	assert.Equal(t, "https://lakelm.com/rankings", rankings.canonical)
+	assert.Equal(t, "https://nexlane.com/rankings", rankings.canonical)
 	assert.NotEmpty(t, rankings.structuredData)
 	assert.Equal(t, http.StatusOK, frontendDocumentStatus("/rankings", rankings))
 
@@ -335,7 +329,7 @@ func TestSEOMetadataRespectsPublicModuleAccess(t *testing.T) {
 			seoMetadataForPathWithModelLookup(path, findModel),
 			requireAuth,
 		)
-		assert.Equal(t, "Sign In Required | LakeLM", metadata.title, path)
+		assert.Equal(t, "Sign In Required | Nexlane", metadata.title, path)
 		assert.Equal(t, "noindex, nofollow", metadata.robots, path)
 		assert.Empty(t, metadata.canonical, path)
 		assert.Empty(t, metadata.structuredData, path)
@@ -348,7 +342,7 @@ func TestSEOMetadataRespectsPublicModuleAccess(t *testing.T) {
 			seoMetadataForPathWithModelLookup(path, findModel),
 			disabled,
 		)
-		assert.Equal(t, "Page Not Found | LakeLM", metadata.title, path)
+		assert.Equal(t, "Page Not Found | Nexlane", metadata.title, path)
 		assert.Equal(t, "noindex, nofollow", metadata.robots, path)
 		assert.Empty(t, metadata.canonical, path)
 		assert.Empty(t, metadata.structuredData, path)
@@ -497,7 +491,7 @@ func TestEncodeModelPathSegmentMatchesBrowserEncoding(t *testing.T) {
 func TestEmbeddedDocsAndSolutionStructuredContentManifestsAreComplete(t *testing.T) {
 	t.Parallel()
 
-	assert.Equal(t, "LakeLM API Quickstart", docsSEOContent.PageName)
+	assert.Equal(t, "Nexlane API Quickstart", docsSEOContent.PageName)
 	require.Len(t, docsSEOContent.Steps, 4)
 	require.Len(t, docsSEOContent.faqItems, 3)
 	docsScript := seoPageStructuredData["/docs"]
@@ -511,9 +505,6 @@ func TestEmbeddedDocsAndSolutionStructuredContentManifestsAreComplete(t *testing
 	}
 
 	expectedSlugs := []string{
-		"roleplay-ai-api",
-		"character-chat-api",
-		"ai-companion-api",
 		"openai-compatible-api",
 		"llm-cost-calculator",
 	}
@@ -596,7 +587,7 @@ func TestCanonicalFrontendRedirectTarget(t *testing.T) {
 	}{
 		{name: "public page", path: "/pricing/", target: "/pricing", redirect: true},
 		{name: "multiple trailing slashes", path: "/docs///", target: "/docs", redirect: true},
-		{name: "query string", path: "/roleplay-ai-api/", rawQuery: "utm_source=search&utm_campaign=launch", target: "/roleplay-ai-api?utm_source=search&utm_campaign=launch", redirect: true},
+		{name: "query string", path: "/docs/", rawQuery: "utm_source=search&utm_campaign=launch", target: "/docs?utm_source=search&utm_campaign=launch", redirect: true},
 		{name: "model page", path: "/pricing/example-model/", target: "/pricing/example-model", redirect: true},
 		{name: "private app page", path: "/dashboard/overview/", target: "/dashboard/overview", redirect: true},
 		{name: "root", path: "/", redirect: false},
@@ -711,7 +702,7 @@ func TestFrontendDocumentHandlerReturnsActualHTTPStatus(t *testing.T) {
 		bodyText   string
 		robots     string
 	}{
-		{path: "/about", statusCode: http.StatusOK, bodyText: "About LakeLM AI Model API", robots: "index, follow"},
+		{path: "/about", statusCode: http.StatusOK, bodyText: "About Nexlane AI Model API", robots: "index, follow"},
 		{path: "/dashboard/overview", statusCode: http.StatusOK, bodyText: "Developer Dashboard", robots: "noindex, nofollow"},
 		{path: "/console/token", statusCode: http.StatusOK, bodyText: "Developer Console", robots: "noindex, nofollow"},
 		{path: "/pricing/missing-model", statusCode: http.StatusNotFound, bodyText: "Model Not Found", robots: "noindex, nofollow"},
@@ -752,7 +743,7 @@ func TestApplyRouteSEOReplacesAndEscapesMetadata(t *testing.T) {
 		title:       "<script>alert(1)</script> API Pricing",
 		description: "Safe description",
 		keywords:    "safe keywords",
-		canonical:   "https://lakelm.com/pricing",
+		canonical:   "https://nexlane.com/pricing",
 		robots:      "noindex, nofollow",
 	}))
 
@@ -761,10 +752,10 @@ func TestApplyRouteSEOReplacesAndEscapesMetadata(t *testing.T) {
 	assert.Contains(t, result, `property="og:locale" content="en_US"`)
 	assert.Contains(t, result, `property="og:image:width" content="1200"`)
 	assert.Contains(t, result, `property="og:image:height" content="630"`)
-	assert.Contains(t, result, `property="og:image:secure_url" content="https://lakelm.com/lakelm-social-card.jpg"`)
+	assert.Contains(t, result, `property="og:image:secure_url" content="https://nexlane.com/nexlane-social-card.jpg"`)
 	assert.Contains(t, result, `name="twitter:card" content="summary_large_image"`)
-	assert.Contains(t, result, `name="twitter:site" content="@lakelm_api"`)
-	assert.Contains(t, result, `/lakelm-social-card.jpg`)
+	assert.Contains(t, result, `name="twitter:site" content="@nexlane_api"`)
+	assert.Contains(t, result, `/nexlane-social-card.jpg`)
 	assert.False(t, strings.Contains(escaped, "<script>alert(1)</script>"))
 	assert.NotContains(t, result, ">old<")
 }
@@ -775,40 +766,37 @@ func TestStructuredDataIsInjectedForHomeAndSolutionPages(t *testing.T) {
 	shell := []byte("<head>" + seoStartMarker + "old" + seoEndMarker + "</head>")
 	home := string(applyRouteSEO(shell, "/"))
 
-	assert.Contains(t, home, `id="lakelm-site-structured-data"`)
+	assert.Contains(t, home, `id="nexlane-site-structured-data"`)
 	assert.Contains(t, home, `"@type":"Organization"`)
-	assert.Contains(t, home, `"description":"LakeLM helps developers compare AI model quality and token pricing`)
-	assert.Contains(t, home, `"sameAs":["https://x.com/lakelm_api"]`)
-	assert.Contains(t, home, `"alternateName":["LakeLM API","lakelm.com"]`)
-	assert.Contains(t, home, `"url":"https://lakelm.com/lakelm-organization-logo.png"`)
-	assert.Contains(t, home, `"contentUrl":"https://lakelm.com/lakelm-organization-logo.png"`)
+	assert.Contains(t, home, `"description":"Nexlane helps developers compare AI model quality and token pricing`)
+	assert.Contains(t, home, `"sameAs":["https://x.com/nexlane_api"]`)
+	assert.Contains(t, home, `"alternateName":["Nexlane API","nexlane.com"]`)
+	assert.Contains(t, home, `"url":"https://nexlane.com/nexlane-organization-logo.png"`)
+	assert.Contains(t, home, `"contentUrl":"https://nexlane.com/nexlane-organization-logo.png"`)
 	assert.Contains(t, home, `"width":256`)
 	assert.Contains(t, home, `"height":256`)
-	assert.Equal(t, 1, strings.Count(home, `id="lakelm-page-structured-data"`))
+	assert.Equal(t, 1, strings.Count(home, `id="nexlane-page-structured-data"`))
 	assert.Contains(t, home, `"@type":"WebPage"`)
 	assert.Contains(t, home, `"@type":"FAQPage"`)
-	assert.Contains(t, home, `"name":"What is LakeLM?"`)
-	assert.Contains(t, home, `"isPartOf":{"@id":"https://lakelm.com/#webpage"}`)
+	assert.Contains(t, home, `"name":"What is Nexlane?"`)
+	assert.Contains(t, home, `"isPartOf":{"@id":"https://nexlane.com/#webpage"}`)
 
 	tests := []struct {
 		path     string
 		question string
 	}{
-		{path: "/docs", question: "Where do I find a LakeLM model ID?"},
-		{path: "/roleplay-ai-api", question: "What is a roleplay AI API?"},
-		{path: "/character-chat-api", question: "How do I reduce character drift?"},
-		{path: "/ai-companion-api", question: "How should I evaluate an AI companion model?"},
-		{path: "/openai-compatible-api", question: "Is LakeLM a drop-in replacement for every OpenAI endpoint?"},
+		{path: "/docs", question: "Where do I find a Nexlane model ID?"},
+		{path: "/openai-compatible-api", question: "Is Nexlane a drop-in replacement for every OpenAI endpoint?"},
 		{path: "/llm-cost-calculator", question: "How does the LLM cost calculator estimate cost?"},
 	}
 
 	for _, test := range tests {
 		landing := string(applyRouteSEO(shell, test.path))
-		assert.NotContains(t, landing, `id="lakelm-site-structured-data"`)
-		assert.Contains(t, landing, `id="lakelm-page-structured-data"`)
+		assert.NotContains(t, landing, `id="nexlane-site-structured-data"`)
+		assert.Contains(t, landing, `id="nexlane-page-structured-data"`)
 		assert.Contains(t, landing, `"@type":"WebPage"`)
 		assert.Contains(t, landing, `"@type":"BreadcrumbList"`)
-		assert.Contains(t, landing, `"breadcrumb":{"@id":"https://lakelm.com`)
+		assert.Contains(t, landing, `"breadcrumb":{"@id":"https://nexlane.com`)
 		assert.Contains(t, landing, `#breadcrumb"}`)
 		assert.Contains(t, landing, `"@type":"BreadcrumbList"`)
 		assert.Contains(t, landing, `"@type":"FAQPage"`)
@@ -818,13 +806,13 @@ func TestStructuredDataIsInjectedForHomeAndSolutionPages(t *testing.T) {
 		if test.path == "/docs" {
 			assert.Contains(t, landing, `"@type":"HowTo"`)
 			assert.Contains(t, landing, `"@type":"HowToStep"`)
-			assert.Contains(t, landing, `"mainEntity":{"@id":"https://lakelm.com/docs#quickstart"}`)
+			assert.Contains(t, landing, `"mainEntity":{"@id":"https://nexlane.com/docs#quickstart"}`)
 		}
 	}
 
 	private := string(applyRouteSEO(shell, "/dashboard"))
-	assert.NotContains(t, private, `id="lakelm-site-structured-data"`)
-	assert.NotContains(t, private, `id="lakelm-page-structured-data"`)
+	assert.NotContains(t, private, `id="nexlane-site-structured-data"`)
+	assert.NotContains(t, private, `id="nexlane-page-structured-data"`)
 }
 
 func TestStructuredDataIsInjectedForCorePublicPages(t *testing.T) {
@@ -836,14 +824,14 @@ func TestStructuredDataIsInjectedForCorePublicPages(t *testing.T) {
 		pageType string
 		name     string
 	}{
-		{path: "/about", pageType: "AboutPage", name: "About LakeLM"},
+		{path: "/about", pageType: "AboutPage", name: "About Nexlane"},
 		{path: "/pricing", pageType: "CollectionPage", name: "AI model pricing"},
-		{path: "/rankings", pageType: "CollectionPage", name: "LakeLM Model Usage Snapshot"},
+		{path: "/rankings", pageType: "CollectionPage", name: "Nexlane Model Usage Snapshot"},
 	}
 
 	for _, test := range tests {
 		landing := string(applyRouteSEO(shell, test.path))
-		assert.Contains(t, landing, `id="lakelm-page-structured-data"`)
+		assert.Contains(t, landing, `id="nexlane-page-structured-data"`)
 		assert.Contains(t, landing, `"@type":"`+test.pageType+`"`)
 		assert.Contains(t, landing, `"@type":"BreadcrumbList"`)
 		assert.Contains(t, landing, test.name)
@@ -857,8 +845,8 @@ func TestPricingStructuredDataIncludesPricingFAQ(t *testing.T) {
 	landing := string(applyRouteSEO(shell, "/pricing"))
 
 	assert.Contains(t, landing, `"@type":"FAQPage"`)
-	assert.Contains(t, landing, `"@id":"https://lakelm.com/pricing#faq"`)
-	assert.Contains(t, landing, `"isPartOf":{"@id":"https://lakelm.com/pricing#webpage"}`)
+	assert.Contains(t, landing, `"@id":"https://nexlane.com/pricing#faq"`)
+	assert.Contains(t, landing, `"isPartOf":{"@id":"https://nexlane.com/pricing#webpage"}`)
 	for _, item := range pricingSEOFAQItems {
 		assert.Contains(t, landing, item.question)
 		assert.Contains(t, landing, item.answer)
@@ -872,8 +860,8 @@ func TestRankingsStructuredDataIncludesRankingsFAQ(t *testing.T) {
 	landing := string(applyRouteSEO(shell, "/rankings"))
 
 	assert.Contains(t, landing, `"@type":"FAQPage"`)
-	assert.Contains(t, landing, `"@id":"https://lakelm.com/rankings#faq"`)
-	assert.Contains(t, landing, `"isPartOf":{"@id":"https://lakelm.com/rankings#webpage"}`)
+	assert.Contains(t, landing, `"@id":"https://nexlane.com/rankings#faq"`)
+	assert.Contains(t, landing, `"isPartOf":{"@id":"https://nexlane.com/rankings#webpage"}`)
 	for _, item := range rankingsSEOFAQItems {
 		assert.Contains(t, landing, item.question)
 		assert.Contains(t, landing, item.answer)
@@ -895,15 +883,15 @@ func TestRenderSitemapAddsSortedUniqueModelPages(t *testing.T) {
 	result := string(sitemap)
 
 	assert.True(t, strings.HasPrefix(result, xml.Header))
-	assert.Contains(t, result, "https://lakelm.com/pricing/alpha%20%26%20beta")
-	assert.Contains(t, result, "https://lakelm.com/pricing/a%2Bb%3Ac%40d")
-	assert.Contains(t, result, "https://lakelm.com/pricing/%E6%A8%A1%E5%9E%8B%2F%E9%95%BF%E5%AF%B9%E8%AF%9D")
-	assert.Contains(t, result, "https://lakelm.com/pricing/zeta%2Fmodel")
-	assert.Equal(t, 1, strings.Count(result, "https://lakelm.com/pricing/zeta%2Fmodel"))
+	assert.Contains(t, result, "https://nexlane.com/pricing/alpha%20%26%20beta")
+	assert.Contains(t, result, "https://nexlane.com/pricing/a%2Bb%3Ac%40d")
+	assert.Contains(t, result, "https://nexlane.com/pricing/%E6%A8%A1%E5%9E%8B%2F%E9%95%BF%E5%AF%B9%E8%AF%9D")
+	assert.Contains(t, result, "https://nexlane.com/pricing/zeta%2Fmodel")
+	assert.Equal(t, 1, strings.Count(result, "https://nexlane.com/pricing/zeta%2Fmodel"))
 	assert.Less(
 		t,
-		strings.Index(result, "https://lakelm.com/pricing/alpha%20%26%20beta"),
-		strings.Index(result, "https://lakelm.com/pricing/zeta%2Fmodel"),
+		strings.Index(result, "https://nexlane.com/pricing/alpha%20%26%20beta"),
+		strings.Index(result, "https://nexlane.com/pricing/zeta%2Fmodel"),
 	)
 	assert.NotContains(t, result, "/dashboard")
 	assert.NotContains(t, result, "/privacy-policy")
@@ -939,8 +927,8 @@ func TestRenderSitemapAddsOnlyConfiguredInlineLegalPages(t *testing.T) {
 	require.NoError(t, err)
 	result := string(sitemap)
 
-	assert.Equal(t, 1, strings.Count(result, "https://lakelm.com/privacy-policy"))
-	assert.NotContains(t, result, "https://lakelm.com/user-agreement")
+	assert.Equal(t, 1, strings.Count(result, "https://nexlane.com/privacy-policy"))
+	assert.NotContains(t, result, "https://nexlane.com/user-agreement")
 	assert.NotContains(t, result, "/not-a-route")
 }
 
@@ -961,10 +949,10 @@ func TestRenderSitemapRespectsPublicModuleAccess(t *testing.T) {
 	require.NoError(t, err)
 	result := string(sitemap)
 
-	assert.NotContains(t, result, "https://lakelm.com/pricing")
-	assert.NotContains(t, result, "https://lakelm.com/pricing/test-model")
-	assert.NotContains(t, result, "https://lakelm.com/rankings")
-	assert.Contains(t, result, "https://lakelm.com/docs")
+	assert.NotContains(t, result, "https://nexlane.com/pricing")
+	assert.NotContains(t, result, "https://nexlane.com/pricing/test-model")
+	assert.NotContains(t, result, "https://nexlane.com/rankings")
+	assert.Contains(t, result, "https://nexlane.com/docs")
 }
 
 func TestSitemapHandlerReturnsXML(t *testing.T) {
@@ -990,6 +978,6 @@ func TestSitemapHandlerReturnsXML(t *testing.T) {
 	assert.Equal(t, http.StatusOK, recorder.Code)
 	assert.Equal(t, "application/xml; charset=utf-8", recorder.Header().Get("Content-Type"))
 	assert.Equal(t, "public, max-age=300", recorder.Header().Get("Cache-Control"))
-	assert.Contains(t, recorder.Body.String(), "https://lakelm.com/pricing/test-model")
-	assert.Contains(t, recorder.Body.String(), "https://lakelm.com/user-agreement")
+	assert.Contains(t, recorder.Body.String(), "https://nexlane.com/pricing/test-model")
+	assert.Contains(t, recorder.Body.String(), "https://nexlane.com/user-agreement")
 }

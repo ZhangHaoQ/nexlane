@@ -16,14 +16,14 @@ func TestGrowthEndpointRejectsCrossOriginAndUnsafeDimensions(t *testing.T) {
 	}{
 		{"no origin", "", "application/json", "{}", 403},
 		{"foreign origin", "https://evil.example", "application/json", "{}", 403},
-		{"wrong content type", "https://lakelm.com", "text/plain", "{}", 415},
-		{"oversized", "https://lakelm.com", "application/json", strings.Repeat("x", 1025), 413},
-		{"sensitive path", "https://lakelm.com", "application/json", `{"event_id":"51d6d309-6536-4c6e-853a-50b6df5f181c","name":"page_view","source":"unattributed","path":"/?email=private@example.com"}`, 400},
+		{"wrong content type", "https://nexlane.com", "text/plain", "{}", 415},
+		{"oversized", "https://nexlane.com", "application/json", strings.Repeat("x", 1025), 413},
+		{"sensitive path", "https://nexlane.com", "application/json", `{"event_id":"51d6d309-6536-4c6e-853a-50b6df5f181c","name":"page_view","source":"unattributed","path":"/?email=private@example.com"}`, 400},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			router := gin.New()
 			router.POST("/api/growth/events", RecordGrowthEvent)
-			req := httptest.NewRequest(http.MethodPost, "https://lakelm.com/api/growth/events", strings.NewReader(tc.body))
+			req := httptest.NewRequest(http.MethodPost, "https://nexlane.com/api/growth/events", strings.NewReader(tc.body))
 			req.Header.Set("Origin", tc.origin)
 			req.Header.Set("Content-Type", tc.contentType)
 			res := httptest.NewRecorder()

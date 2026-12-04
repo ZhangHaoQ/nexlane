@@ -36,9 +36,9 @@ describe('About loading state', () => {
     try {
       html = renderToStaticMarkup(
         React.createElement(AboutLoadingState, {
-          heading: 'About LakeLM',
+          heading: 'About Nexlane',
           intro:
-            'LakeLM helps developers choose models for conversation products.',
+            'Nexlane helps developers choose models for conversation products.',
           loadingLabel: 'Loading About content',
         })
       )
@@ -48,10 +48,10 @@ describe('About loading state', () => {
     }
 
     assert.equal((html.match(/<h1/g) ?? []).length, 1)
-    assert.match(html, /<h1[^>]*>About LakeLM<\/h1>/)
+    assert.match(html, /<h1[^>]*>About Nexlane<\/h1>/)
     assert.match(
       html,
-      /LakeLM helps developers choose models for conversation products\./
+      /Nexlane helps developers choose models for conversation products\./
     )
     assert.match(html, /role="status"/)
     assert.match(html, /aria-busy="true"/)

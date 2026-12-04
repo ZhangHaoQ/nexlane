@@ -17,7 +17,7 @@ func RelayPanicRecover() gin.HandlerFunc {
 				common.SysLog(fmt.Sprintf("stacktrace from panic: %s", string(debug.Stack())))
 				c.JSON(http.StatusInternalServerError, gin.H{
 					"error": gin.H{
-						"message": fmt.Sprintf("Panic detected, error: %v. Please try again or contact LakeLM support.", err),
+						"message": fmt.Sprintf("Panic detected, error: %v. Please try again or contact Nexlane support.", err),
 						"type":    "new_api_panic",
 					},
 				})

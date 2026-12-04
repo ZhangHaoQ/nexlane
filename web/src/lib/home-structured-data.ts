@@ -27,30 +27,6 @@ export const HOME_STRUCTURED_CONTENT: CorePageStructuredContent =
   homeStructuredContent
 export const HOME_FAQ_ITEMS = HOME_STRUCTURED_CONTENT.faq
 
-export const HOME_USE_CASE_ITEMS = [
-  {
-    id: 'everyday',
-    title: 'Everyday chat and content',
-    description:
-      'Choose practical models for chat, rewriting, extraction, summaries, and content workflows without paying for capacity the task does not need.',
-    href: '/pricing',
-  },
-  {
-    id: 'production',
-    title: 'Cost-sensitive production traffic',
-    description:
-      'Compare token rates, context support, endpoints, and usage records before scaling customer-facing or high-volume workloads.',
-    href: '/llm-cost-calculator',
-  },
-  {
-    id: 'long-form',
-    title: 'Long-form and character experiences',
-    description:
-      'When voice and continuity matter, compare models for roleplay, companion apps, and longer multi-turn conversations.',
-    href: '/roleplay-ai-api',
-  },
-] as const
-
 export const HOME_WORKFLOW_ITEMS = [
   {
     id: 'compare',

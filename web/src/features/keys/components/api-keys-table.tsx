@@ -39,7 +39,6 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from '@/components/ui/empty'
-import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useTableUrlState } from '@/hooks/use-table-url-state'
 import { formatQuota } from '@/lib/format'
@@ -186,6 +185,13 @@ function ApiKeysMobileList({
   )
 }
 
+// Secondary limits stay one click away in the View menu.
+const DEFAULT_HIDDEN_COLUMNS = {
+  model_limits: false,
+  allow_ips: false,
+  expired_time: false,
+}
+
 export function ApiKeysTable() {
   const { t } = useTranslation()
   const { refreshTrigger } = useApiKeys()
@@ -219,16 +225,18 @@ export function ApiKeysTable() {
     ],
   })
 
-  const {
-    value: tokenFilter,
-    inputValue: tokenFilterInput,
-    setInputValue: setTokenFilterInput,
-  } = useDebouncedColumnFilter({
+  const { value: tokenFilter } = useDebouncedColumnFilter({
     columnFilters,
     columnId: '_tokenSearch',
     onColumnFiltersChange,
   })
-  const shouldSearch = Boolean(globalFilter?.trim() || tokenFilter.trim())
+  // One search box: text that starts with "sk-" is matched against keys,
+  // anything else against names. A key filter from older URLs still applies.
+  const searchText = globalFilter?.trim() ?? ''
+  const searchesKey = /^sk-/i.test(searchText)
+  const keywordQuery = searchesKey ? '' : searchText
+  const tokenQuery = searchesKey ? searchText : tokenFilter.trim()
+  const shouldSearch = Boolean(keywordQuery || tokenQuery)
 
   // Fetch data with React Query
   // eslint-disable-next-line @tanstack/query/exhaustive-deps
@@ -244,8 +252,8 @@ export function ApiKeysTable() {
     queryFn: async () => {
       const result = shouldSearch
         ? await searchApiKeys({
-            keyword: globalFilter,
-            token: tokenFilter,
+            keyword: keywordQuery,
+            token: tokenQuery,
             p: pagination.pageIndex + 1,
             size: pagination.pageSize,
           })
@@ -282,6 +290,7 @@ export function ApiKeysTable() {
     enableRowSelection: true,
     columnFilters,
     columnVisibilityStorageKey: API_KEYS_COLUMN_VISIBILITY_STORAGE_KEY,
+    initialColumnVisibility: DEFAULT_HIDDEN_COLUMNS,
     globalFilter,
     pagination,
     globalFilterFn: () => true,
@@ -306,16 +315,7 @@ export function ApiKeysTable() {
       skeletonKeyPrefix='api-keys-skeleton'
       applyHeaderSize
       toolbarProps={{
-        searchPlaceholder: t('Filter by name...'),
-        additionalSearch: (
-          <Input
-            placeholder={t('Filter by API key...')}
-            aria-label={t('Filter by API key...')}
-            value={tokenFilterInput}
-            onChange={(e) => setTokenFilterInput(e.target.value)}
-            className='w-full sm:w-50 lg:w-60'
-          />
-        ),
+        searchPlaceholder: t('Search name or paste a full key'),
         filters: [
           {
             columnId: 'status',

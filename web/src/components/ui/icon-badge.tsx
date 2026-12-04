@@ -21,22 +21,27 @@ import type { ReactNode } from 'react'
 
 import { cn } from '@/lib/utils'
 
+/**
+ * Icon tile used beside card titles and stats. Tiles are monochrome so a page
+ * full of them stays calm; only warning and destructive keep a colored glyph
+ * because the color itself carries meaning.
+ */
 const iconBadgeVariants = cva(
-  'flex shrink-0 items-center justify-center [&>svg]:shrink-0',
+  'border-border/70 from-muted/80 to-muted/25 flex shrink-0 items-center justify-center border bg-linear-to-b shadow-[inset_0_1px_0_color-mix(in_oklch,var(--foreground)_7%,transparent)] [&>svg]:shrink-0',
   {
     variants: {
       tone: {
-        neutral: 'bg-muted text-muted-foreground',
-        primary: 'bg-primary/10 text-primary',
-        success: 'bg-success/10 text-success',
-        warning: 'bg-warning/10 text-warning',
-        info: 'bg-info/10 text-info',
-        destructive: 'bg-destructive/10 text-destructive',
-        'chart-1': 'bg-chart-1/10 text-chart-1',
-        'chart-2': 'bg-chart-2/10 text-chart-2',
-        'chart-3': 'bg-chart-3/10 text-chart-3',
-        'chart-4': 'bg-chart-4/10 text-chart-4',
-        'chart-5': 'bg-chart-5/10 text-chart-5',
+        neutral: 'text-foreground/75',
+        primary: 'text-foreground/75',
+        success: 'text-foreground/75',
+        warning: 'text-warning',
+        info: 'text-foreground/75',
+        destructive: 'text-destructive',
+        'chart-1': 'text-foreground/75',
+        'chart-2': 'text-foreground/75',
+        'chart-3': 'text-foreground/75',
+        'chart-4': 'text-foreground/75',
+        'chart-5': 'text-foreground/75',
       },
       size: {
         xs: 'size-5 rounded-md [&>svg]:size-3',

@@ -16,24 +16,26 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { SidebarTrigger } from '@/components/ui/sidebar'
 import { cn } from '@/lib/utils'
 
 type HeaderProps = React.HTMLAttributes<HTMLElement>
 
+/**
+ * Brand bar frame shared by the console workspace and the public site.
+ * `--app-header-height` keeps both surfaces on the same vertical rhythm.
+ */
 export function Header({ className, children, ...props }: HeaderProps) {
   return (
     <header
       className={cn(
-        'sticky top-0 z-40 h-[var(--app-header-height,3rem)] w-full shrink-0',
-        'bg-background/80 backdrop-blur-md',
-        'border-b border-border/40',
+        'sticky top-0 z-40 h-[var(--app-header-height,3.5rem)] w-full shrink-0',
+        'bg-background/85 backdrop-blur-md',
+        'border-b border-border/60',
         className
       )}
       {...props}
     >
-      <div className='relative flex h-full items-center gap-1.5 px-2 sm:gap-2 sm:px-3'>
-        <SidebarTrigger variant='ghost' className='size-8' />
+      <div className='mx-auto flex h-full w-full max-w-(--workspace-max-width) items-center gap-3 px-4 sm:px-6'>
         {children}
       </div>
     </header>

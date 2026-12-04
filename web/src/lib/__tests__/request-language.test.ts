@@ -39,11 +39,11 @@ test('API requests always request English errors regardless of interface languag
     }
   }
   try {
-    for (const lang of ['en', 'fr', 'zhCN', 'zhTW', 'en']) {
+    for (const lang of ['en', 'zhCN', 'zh', 'en']) {
       await i18n.changeLanguage(lang)
       await api.post('/api/user/login', { username: 'fixture' })
     }
-    assert.deepEqual(languages, ['en', 'en', 'en', 'en', 'en'])
+    assert.deepEqual(languages, ['en', 'en', 'en', 'en'])
   } finally {
     api.defaults.adapter = adapter
     await i18n.changeLanguage('en')
@@ -54,7 +54,7 @@ test('bootstrap requests always request English', async () => {
   const previousLanguage = i18n.language
   const languages: (string | null)[] = []
   try {
-    for (const language of ['en', 'zhTW']) {
+    for (const language of ['en', 'zh']) {
       await i18n.changeLanguage(language)
       await requestBootstrapJson('/api/status', {}, async (_input, init) => {
         languages.push(new Headers(init?.headers).get('Accept-Language'))

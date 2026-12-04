@@ -58,7 +58,7 @@ const BRAND_AND_LITERAL_KEYS = new Set([
   'MokaAI',
   'Moonshot',
   'New API',
-  'LakeLM &lt;noreply@example.com&gt;',
+  'Nexlane &lt;noreply@example.com&gt;',
   'NewAPI',
   'OAuth Client Secret',
   'OhMyGPT',

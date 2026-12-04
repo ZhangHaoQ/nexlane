@@ -28,7 +28,6 @@ const PUBLIC_LAYOUT_CONSUMERS = [
   '../../features/pricing/index.tsx',
   '../../features/pricing/components/model-details.tsx',
   '../../features/rankings/index.tsx',
-  '../../features/solutions/index.tsx',
 ] as const
 
 const PUBLIC_READ_API_MODULES = [

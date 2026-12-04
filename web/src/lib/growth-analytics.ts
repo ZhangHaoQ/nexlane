@@ -27,9 +27,6 @@ const paths = new Set([
   '/sign-in',
   '/wallet',
   '/keys',
-  '/roleplay-ai-api',
-  '/character-chat-api',
-  '/ai-companion-api',
   '/openai-compatible-api',
   '/llm-cost-calculator',
 ])
@@ -93,7 +90,7 @@ export function installGrowthClicks() {
     if (!(event.target instanceof Element)) return
     const anchor = event.target.closest('a')
     if (!anchor) return
-    if (anchor.getAttribute('href') === 'mailto:support@lakelm.com') {
+    if (anchor.getAttribute('href') === 'mailto:support@nexlane.com') {
       trackGrowthEvent('support_click')
       return
     }

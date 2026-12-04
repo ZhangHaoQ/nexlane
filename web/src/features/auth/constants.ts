@@ -78,3 +78,14 @@ export const PASSWORD_RESET_COUNTDOWN = 30 // seconds
 export const OAUTH_BIND_CALLBACK_MESSAGE = 'oauth:binding:callback'
 export const OAUTH_BIND_RESULT_MESSAGE = 'oauth:binding:result'
 export const TELEGRAM_BIND_RESULT_MESSAGE = 'telegram:binding:result'
+
+// ============================================================================
+// Auth form control sizing (shared by every auth page form)
+// ============================================================================
+
+export const AUTH_INPUT_CLASS = 'h-11 rounded-xl'
+export const AUTH_PASSWORD_INPUT_CLASS = '[&_input]:h-11 [&_input]:rounded-xl'
+export const AUTH_SUBMIT_CLASS =
+  'mt-2 h-11 w-full justify-center gap-2 rounded-full'
+export const AUTH_SECONDARY_BUTTON_CLASS =
+  'h-11 w-full justify-center gap-2 rounded-xl'

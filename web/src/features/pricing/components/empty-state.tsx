@@ -16,9 +16,9 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Search } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
+import { LaneEmptyIllustration } from '@/components/brand'
 import { Button } from '@/components/ui/button'
 
 export interface EmptyStateProps {
@@ -32,14 +32,14 @@ export function EmptyState(props: EmptyStateProps) {
   const hasSearch = Boolean(props.searchQuery?.trim())
 
   return (
-    <div className='flex min-h-[320px] flex-col items-center justify-center rounded-lg border border-dashed px-6 py-12 text-center'>
-      <Search className='text-muted-foreground/40 mb-3 size-10' />
+    <div className='bg-muted/40 flex min-h-[320px] flex-col items-center justify-center rounded-2xl px-6 py-12 text-center'>
+      <LaneEmptyIllustration className='mb-4 w-36' />
 
       <h3 className='text-foreground mb-1 text-base font-semibold'>
         {t('No models found')}
       </h3>
 
-      <p className='text-muted-foreground mb-5 max-w-xs text-sm'>
+      <p className='text-muted-foreground mb-5 max-w-sm text-sm leading-6'>
         {hasSearch
           ? t(
               'No results for "{{query}}". Try adjusting your search or filters.',

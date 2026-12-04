@@ -344,7 +344,7 @@ metadata:
 spec:
   ingressClassName: nginx
   rules:
-    - host: lakelm.com
+    - host: nexlane.com
       http:
         paths:
           - path: /

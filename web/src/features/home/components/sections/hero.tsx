@@ -16,18 +16,19 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Link } from '@tanstack/react-router'
-import { ArrowRight, BookOpen } from 'lucide-react'
+import { Link, useNavigate } from '@tanstack/react-router'
+import { ArrowRight, Check, Search } from 'lucide-react'
+import { useState, type FormEvent } from 'react'
 
+import { LaneField } from '@/components/brand'
 import { buttonVariants } from '@/components/ui/button'
-import { useStatus } from '@/hooks/use-status'
-import { resolveDocsLink } from '@/lib/constants'
 import type { ModuleLinkPolicy } from '@/lib/nav-modules'
 import { getPublicAppLinkRel } from '@/lib/seo'
 import { cn } from '@/lib/utils'
 
+import { useHomeCatalog } from '../../hooks'
 import { useHomeTranslation } from '../../use-home-translation'
-import { HeroTerminalDemo } from '../hero-terminal-demo'
+import { HeroAnnouncement } from '../hero-announcement'
 
 interface HeroProps {
   className?: string
@@ -35,209 +36,134 @@ interface HeroProps {
   pricingLinkPolicy: ModuleLinkPolicy
 }
 
-function LakeDepthBackdrop() {
-  return (
-    <div
-      aria-hidden='true'
-      className='pointer-events-none absolute inset-0 overflow-hidden'
-    >
-      <svg
-        viewBox='0 0 1440 760'
-        preserveAspectRatio='xMidYMid slice'
-        className='absolute inset-0 size-full'
-      >
-        <defs>
-          <radialGradient id='lake-hero-depth' cx='78%' cy='42%' r='58%'>
-            <stop offset='0' stopColor='#0878ff' stopOpacity='0.13' />
-            <stop offset='0.58' stopColor='#0bcad3' stopOpacity='0.055' />
-            <stop offset='1' stopColor='#0bcad3' stopOpacity='0' />
-          </radialGradient>
-        </defs>
-
-        <ellipse
-          cx='1160'
-          cy='300'
-          rx='590'
-          ry='510'
-          fill='url(#lake-hero-depth)'
-        />
-        <g
-          fill='none'
-          stroke='#0bcad3'
-          strokeLinecap='round'
-          className='dark:opacity-100'
-        >
-          <path
-            d='M894 120C1040 71 1221 94 1402 201'
-            strokeWidth='2.5'
-            strokeOpacity='0.32'
-          />
-          <path
-            d='M823 202C1025 128 1258 176 1458 319'
-            strokeWidth='2'
-            strokeOpacity='0.22'
-          />
-          <path
-            d='M782 298C1016 202 1285 283 1472 444'
-            strokeWidth='1.8'
-            strokeOpacity='0.15'
-          />
-          <path
-            d='M765 408C1014 292 1290 403 1460 564'
-            strokeWidth='1.6'
-            strokeOpacity='0.1'
-          />
-          <path
-            d='M788 527C1035 396 1285 522 1417 658'
-            strokeWidth='1.4'
-            strokeOpacity='0.07'
-          />
-        </g>
-      </svg>
-    </div>
-  )
-}
+const PRIMARY_BUTTON = 'group h-12 gap-2 rounded-full px-7 text-[15px]'
+const SECONDARY_BUTTON = 'h-12 gap-2 rounded-full px-6 text-[15px]'
+const POPULAR_MODEL_COUNT = 4
 
 export function Hero(props: HeroProps) {
   const { t } = useHomeTranslation()
-  const { status } = useStatus()
-  const docsUrl = resolveDocsLink(status?.docs_link as string | undefined)
+  const navigate = useNavigate()
+  const catalog = useHomeCatalog()
+  const [query, setQuery] = useState('')
+  const canBrowse = props.pricingLinkPolicy.available
+  const pricingRel = getPublicAppLinkRel(
+    '/pricing',
+    !props.pricingLinkPolicy.indexable
+  )
+  const accountHref = props.isAuthenticated ? '/dashboard' : '/sign-up'
+  const popularModels = catalog.featuredModels.slice(0, POPULAR_MODEL_COUNT)
+  const proofPoints = [
+    t('Pay as you go'),
+    t('Keep your existing SDK'),
+    t('One balance for every provider'),
+  ]
 
-  const renderDocsButton = () => {
-    const isExternal = docsUrl.startsWith('http')
-    const className = cn(
-      buttonVariants({ variant: 'ghost', size: 'sm' }),
-      'text-muted-foreground hover:text-foreground h-11 gap-1.5 px-3 text-sm'
-    )
-    const content = (
-      <>
-        <BookOpen className='size-3.5' />
-        <span>{t('footer.columns.docs.links.apiDocs')}</span>
-      </>
-    )
-
-    if (isExternal) {
-      return (
-        <a
-          href={docsUrl}
-          target='_blank'
-          rel='noopener noreferrer'
-          className={className}
-        >
-          {content}
-        </a>
-      )
-    }
-
-    return (
-      <Link to={docsUrl} className={className}>
-        {content}
-      </Link>
-    )
+  const handleSearch = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    const search = query.trim()
+    navigate({ to: '/pricing', search: search ? { search } : {} })
   }
 
   return (
-    <section className='border-border/40 relative isolate z-10 overflow-hidden border-b px-6 pt-28 pb-20 md:pt-32 md:pb-24 lg:pt-36 lg:pb-28'>
-      <LakeDepthBackdrop />
-      <div className='relative mx-auto grid max-w-6xl grid-cols-1 items-start gap-16 lg:grid-cols-12 lg:gap-8'>
-        {/* Left Column */}
-        <div className='flex flex-col items-start text-left lg:col-span-6'>
-          {/* Pill Badge */}
-          <div
-            className='landing-animate-fade-up mb-5 inline-flex items-center gap-1.5 rounded-full border border-cyan-500/25 bg-cyan-500/[0.06] px-3 py-1.5 text-sm font-medium text-cyan-800 dark:text-cyan-200'
-            style={{ animationDelay: '0ms' }}
-          >
-            <span className='relative flex size-1.5'>
-              <span className='absolute inline-flex h-full w-full animate-ping rounded-full bg-cyan-500/45' />
-              <span className='relative inline-flex size-1.5 rounded-full bg-cyan-500' />
-            </span>
-            <span>{t('AI model API with transparent pricing')}</span>
-          </div>
+    <section
+      className={cn(
+        'relative isolate z-10 overflow-hidden px-4 pt-24 pb-16 sm:px-6 md:pt-32 md:pb-24',
+        props.className
+      )}
+    >
+      <LaneField glow className='-z-10' />
+      <div className='landing-animate-fade-up mx-auto flex max-w-3xl flex-col items-center text-center'>
+        <HeroAnnouncement
+          eyebrow={t('Works with OpenAI, Anthropic and Gemini SDKs')}
+        />
 
-          <h1
-            className='landing-animate-fade-up text-[clamp(2rem,4vw,3rem)] leading-[1.15] font-bold tracking-tight'
-            style={{ animationDelay: '60ms' }}
-          >
-            {t('Reliable AI models.')}
-            <br />{' '}
-            <span className='text-cyan-700 dark:text-cyan-300'>
-              {t('Practical API pricing.')}
-            </span>
-          </h1>
+        <h1 className='font-display mt-6 text-[clamp(2.75rem,7vw,5rem)] leading-[1.02] font-bold tracking-[-0.02em] text-balance'>
+          <span className='block'>{t('One API key.')}</span>
+          <span className='text-primary block'>{t('Every model.')}</span>
+        </h1>
 
-          <p
-            className='landing-animate-fade-up text-muted-foreground mt-5 max-w-md text-[14px] leading-relaxed'
-            style={{ animationDelay: '120ms' }}
+        {canBrowse ? (
+          <form
+            role='search'
+            onSubmit={handleSearch}
+            className='mt-8 w-full max-w-xl'
           >
-            {t(
-              'Compare current token rates, choose the right model for each workload, and manage API keys, usage, and billing in one place.'
-            )}
-          </p>
-
-          <div
-            className='landing-animate-fade-up mt-8 flex flex-wrap items-center gap-2'
-            style={{ animationDelay: '180ms' }}
-          >
-            {props.isAuthenticated ? (
-              <>
-                <Link
-                  to='/dashboard'
-                  rel={getPublicAppLinkRel('/dashboard')}
-                  className={cn(
-                    buttonVariants(),
-                    'group h-11 gap-1.5 px-4 text-sm'
-                  )}
-                >
-                  {t('Dashboard')}
-                  <ArrowRight className='size-3.5 transition-transform group-hover:translate-x-0.5' />
-                </Link>
-                {renderDocsButton()}
-              </>
-            ) : (
-              <>
-                {props.pricingLinkPolicy.available ? (
+            <div className='bg-card focus-within:border-primary/50 focus-within:ring-primary/15 flex items-center gap-2 rounded-full border p-1.5 pl-5 shadow-lg shadow-black/5 transition focus-within:ring-4'>
+              <Search
+                aria-hidden='true'
+                className='text-muted-foreground size-5 shrink-0'
+              />
+              <label htmlFor='home-model-search' className='sr-only'>
+                {t('Search models')}
+              </label>
+              <input
+                id='home-model-search'
+                type='search'
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder={t('Search models, e.g. Claude, Gemini, image')}
+                className='placeholder:text-muted-foreground/80 min-h-11 min-w-0 flex-1 bg-transparent text-base outline-none'
+              />
+              <button
+                type='submit'
+                className={cn(
+                  buttonVariants(),
+                  'h-11 shrink-0 rounded-full px-5 text-sm'
+                )}
+              >
+                {t('Search')}
+              </button>
+            </div>
+            {popularModels.length > 0 ? (
+              <div className='text-muted-foreground mt-3 flex flex-wrap items-center justify-center gap-2 text-xs'>
+                <span>{t('Popular:')}</span>
+                {popularModels.map((model) => (
                   <Link
-                    to='/pricing'
-                    rel={getPublicAppLinkRel(
-                      '/pricing',
-                      !props.pricingLinkPolicy.indexable
-                    )}
-                    className={cn(
-                      buttonVariants(),
-                      'group h-11 gap-1.5 px-4 text-sm'
-                    )}
+                    key={model.model_name}
+                    to='/pricing/$modelId'
+                    params={{ modelId: model.model_name }}
+                    rel={pricingRel}
+                    className='bg-muted/70 text-foreground/80 hover:bg-muted hover:text-foreground focus-visible:ring-ring/40 inline-flex min-h-8 items-center rounded-full px-3 font-mono transition-colors outline-none focus-visible:ring-2'
                   >
-                    {t('Compare model prices')}
-                    <ArrowRight className='size-3.5 transition-transform group-hover:translate-x-0.5' />
+                    {model.model_name}
                   </Link>
-                ) : null}
-                <Link
-                  to='/sign-up'
-                  rel={getPublicAppLinkRel('/sign-up')}
-                  className={cn(
-                    buttonVariants(
-                      props.pricingLinkPolicy.available
-                        ? { variant: 'outline', size: 'sm' }
-                        : undefined
-                    ),
-                    'h-11 px-4 text-sm'
-                  )}
-                >
-                  {t('Create account')}
-                </Link>
-                {renderDocsButton()}
-              </>
-            )}
-          </div>
+                ))}
+              </div>
+            ) : null}
+          </form>
+        ) : null}
+
+        <div className='mt-8 flex flex-wrap items-center justify-center gap-3'>
+          <Link
+            to={accountHref}
+            rel={getPublicAppLinkRel(accountHref)}
+            className={cn(buttonVariants(), PRIMARY_BUTTON)}
+          >
+            {props.isAuthenticated ? t('Open console') : t('Get started free')}
+            <ArrowRight className='size-4 transition-transform group-hover:translate-x-0.5' />
+          </Link>
+          {canBrowse ? (
+            <Link
+              to='/pricing'
+              rel={pricingRel}
+              className={cn(
+                buttonVariants({ variant: 'outline' }),
+                SECONDARY_BUTTON
+              )}
+            >
+              {t('Browse models')}
+            </Link>
+          ) : null}
         </div>
 
-        {/* Right Column */}
-        <div
-          className='landing-animate-fade-up flex w-full justify-center lg:col-span-6'
-          style={{ animationDelay: '300ms' }}
-        >
-          <HeroTerminalDemo className='mt-4 lg:mt-0' />
-        </div>
+        <ul className='text-muted-foreground mt-6 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm'>
+          {proofPoints.map((point) => (
+            <li key={point} className='flex items-center gap-1.5'>
+              <Check aria-hidden='true' className='text-primary size-4' />
+              {point}
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   )

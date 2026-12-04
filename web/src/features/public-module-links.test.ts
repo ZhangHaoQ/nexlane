@@ -27,12 +27,12 @@ const hookSource = readSource('../hooks/use-public-module-link-policy.ts')
 const homeSource = readSource('./home/index.tsx')
 const heroSource = readSource('./home/components/sections/hero.tsx')
 const homeCtaSource = readSource('./home/components/sections/cta.tsx')
-const howItWorksSource = readSource(
-  './home/components/sections/how-it-works.tsx'
+const featuredModelsSource = readSource(
+  './home/components/sections/featured-models.tsx'
 )
+const providersSource = readSource('./home/components/sections/providers.tsx')
 const aboutSource = readSource('./about/index.tsx')
 const docsSource = readSource('./docs/index.tsx')
-const solutionsSource = readSource('./solutions/index.tsx')
 
 test('derives public module link policy from the shared status parser', () => {
   assert.match(hookSource, /getModuleAccessFromStatus/)
@@ -42,13 +42,13 @@ test('derives public module link policy from the shared status parser', () => {
 
 test('guards pricing links across public marketing pages', () => {
   assert.match(homeSource, /usePublicModuleLinkPolicy\('pricing'\)/)
-  for (const source of [heroSource, homeCtaSource, howItWorksSource]) {
+  for (const source of [heroSource, featuredModelsSource, providersSource]) {
     assert.match(source, /pricingLinkPolicy\.available/)
     assert.match(source, /pricingLinkPolicy\.indexable/)
     assert.match(source, /getPublicAppLinkRel/)
   }
 
-  for (const source of [aboutSource, docsSource, solutionsSource]) {
+  for (const source of [aboutSource, docsSource]) {
     assert.match(source, /usePublicModuleLinkPolicy\('pricing'\)/)
     assert.match(source, /pricingLinkPolicy\.available/)
     assert.match(source, /pricingLinkPolicy\.indexable/)
@@ -57,12 +57,7 @@ test('guards pricing links across public marketing pages', () => {
 })
 
 test('marks account and console destinations from public marketing pages', () => {
-  for (const source of [
-    heroSource,
-    homeCtaSource,
-    docsSource,
-    solutionsSource,
-  ]) {
+  for (const source of [heroSource, homeCtaSource, docsSource]) {
     assert.match(source, /getPublicAppLinkRel/)
   }
 })
@@ -70,16 +65,4 @@ test('marks account and console destinations from public marketing pages', () =>
 test('keeps homepage conversion links away from third-party client sites', () => {
   assert.doesNotMatch(heroSource, /cherry-ai\.com/)
   assert.doesNotMatch(heroSource, /ccswitch\.io/)
-})
-
-test('keeps rankings promotion disabled and preserves a docs fallback on solution pages', () => {
-  assert.match(solutionsSource, /PROMOTE_RANKINGS_IN_PUBLIC_NAVIGATION/)
-  assert.match(solutionsSource, /usePublicModuleLinkPolicy\('rankings'\)/)
-  assert.match(solutionsSource, /rankingsLinkPolicy\.available/)
-  assert.match(solutionsSource, /rankingsLinkPolicy\.indexable/)
-  assert.match(
-    solutionsSource,
-    /!PROMOTE_RANKINGS_IN_PUBLIC_NAVIGATION \|\|\s*!rankingsLinkPolicy\.available/
-  )
-  assert.match(solutionsSource, /Open API quickstart/)
 })

@@ -19,11 +19,6 @@ For commercial licensing, please contact support@quantumnous.com
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
-import {
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-} from '@/components/ui/sidebar'
 import { useStatus } from '@/hooks/use-status'
 import { useSystemConfig } from '@/hooks/use-system-config'
 import { cn } from '@/lib/utils'
@@ -37,6 +32,7 @@ type SystemBrandProps = {
    * - 'inline': compact horizontal pill (used inside the top app bar).
    */
   variant?: 'sidebar' | 'inline'
+  className?: string
 }
 
 /**
@@ -61,15 +57,16 @@ export function SystemBrand(props: SystemBrandProps) {
         to='/'
         aria-label={t('Go to home')}
         className={cn(
-          'text-foreground inline-flex h-7 items-center gap-1.5 rounded-md px-1.5 text-sm font-medium transition-colors outline-none select-none',
-          'hover:bg-accent focus-visible:ring-ring/40 focus-visible:ring-2'
+          'text-foreground inline-flex h-9 items-center gap-2 rounded-lg px-1.5 text-[15px] font-bold tracking-tight transition-colors outline-none select-none',
+          'hover:bg-accent focus-visible:ring-ring/40 focus-visible:ring-2',
+          props.className
         )}
       >
-        <div className='flex size-5 items-center justify-center overflow-hidden rounded-md'>
+        <div className='bg-primary/10 ring-primary/15 flex size-7 items-center justify-center overflow-hidden rounded-lg ring-1'>
           <img
             src={logo}
             alt={t('Logo')}
-            className='size-full rounded-md object-cover'
+            className='size-full rounded-lg object-cover'
           />
         </div>
         <span className='max-w-[12rem] truncate'>{name}</span>
@@ -78,26 +75,30 @@ export function SystemBrand(props: SystemBrandProps) {
   }
 
   return (
-    <SidebarMenu>
-      <SidebarMenuItem>
-        <SidebarMenuButton
-          size='lg'
-          className='hover:text-sidebar-foreground active:text-sidebar-foreground cursor-default hover:bg-transparent active:bg-transparent'
-          render={<div />}
-        >
-          <div className='flex aspect-square size-8 items-center justify-center overflow-hidden rounded-lg'>
-            <img
-              src={logo}
-              alt={t('Logo')}
-              className='size-full rounded-lg object-cover'
-            />
-          </div>
-          <div className='grid flex-1 text-start text-sm leading-tight group-data-[collapsible=icon]:hidden'>
-            <span className='truncate font-semibold'>{name}</span>
-            <span className='truncate text-xs'>{version}</span>
-          </div>
-        </SidebarMenuButton>
-      </SidebarMenuItem>
-    </SidebarMenu>
+    <Link
+      to='/'
+      aria-label={t('Go to home')}
+      className={cn(
+        'flex items-center gap-2.5 rounded-xl p-1 outline-none',
+        'hover:bg-accent focus-visible:ring-ring/40 focus-visible:ring-2',
+        props.className
+      )}
+    >
+      <div className='bg-primary/10 ring-primary/15 flex aspect-square size-9 shrink-0 items-center justify-center overflow-hidden rounded-xl ring-1'>
+        <img
+          src={logo}
+          alt={t('Logo')}
+          className='size-full rounded-xl object-cover'
+        />
+      </div>
+      <div className='grid min-w-0 flex-1 text-start leading-tight'>
+        <span className='text-foreground truncate text-[15px] font-bold tracking-tight'>
+          {name}
+        </span>
+        <span className='text-muted-foreground truncate text-[11px] font-medium'>
+          {version}
+        </span>
+      </div>
+    </Link>
   )
 }

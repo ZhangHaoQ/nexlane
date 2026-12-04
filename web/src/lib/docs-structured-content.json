@@ -1,12 +1,12 @@
 {
-  "pageName": "LakeLM API Quickstart",
-  "pageDescription": "Create an API key, choose an available model ID, and send your first LakeLM Chat Completions request with cURL or Python.",
+  "pageName": "Nexlane API Quickstart",
+  "pageDescription": "Create an API key, choose an available model ID, and send your first Nexlane Chat Completions request with cURL or Python.",
   "breadcrumbName": "API Quickstart",
-  "howToName": "Send your first LakeLM chat request",
+  "howToName": "Send your first Nexlane chat request",
   "howToDescription": "Create an account and API key, choose an available model, and call the Chat Completions endpoint.",
   "steps": [
     {
-      "title": "Create your LakeLM account",
+      "title": "Create your Nexlane account",
       "description": "Register, sign in, and open the developer console. Your account is where you manage keys, usage, and billing.",
       "link": { "label": "Create API account", "href": "/sign-up" }
     },
@@ -30,16 +30,16 @@
   ],
   "faq": [
     {
-      "question": "Where do I find a LakeLM model ID?",
+      "question": "Where do I find a Nexlane model ID?",
       "answer": "Open the model pricing catalog and copy the exact ID of a currently available model. Model availability and supported parameters can change, so check the model details before moving production traffic."
     },
     {
-      "question": "Can I put a LakeLM API key in frontend code?",
+      "question": "Can I put a Nexlane API key in frontend code?",
       "answer": "No. Keep the API key on a trusted server or in a server-side secret store. A browser bundle, mobile application, public repository, screenshot, or client log can expose embedded credentials."
     },
     {
-      "question": "Can I use an OpenAI client with LakeLM?",
-      "answer": "For the Chat Completions workflow shown on this page, configure an OpenAI-compatible client with the LakeLM base URL and your API key. Confirm the selected model supports the parameters your application sends."
+      "question": "Can I use an OpenAI client with Nexlane?",
+      "answer": "For the Chat Completions workflow shown on this page, configure an OpenAI-compatible client with the Nexlane base URL and your API key. Confirm the selected model supports the parameters your application sends."
     }
   ]
 }

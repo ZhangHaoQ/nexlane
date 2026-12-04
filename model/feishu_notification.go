@@ -101,7 +101,7 @@ func ReconcileFeishuTopUps(ctx context.Context, now int64) error {
 		for _, o := range orders {
 			// No username, email, provider identifiers or unverified currency symbols.
 			body := fmt.Sprintf("API credits were recorded as paid.\nInternal order ID: %d\nRecorded order amount: %.2f (see the payment provider for currency)\nCompleted: %s\nOpen Wallet order history to reconcile.", o.Id, o.Money, time.Unix(o.CompleteTime, 0).UTC().Format(time.RFC3339))
-			if err := InsertFeishuNotification(tx, FeishuNotification{EventKey: fmt.Sprintf("topup:%d", o.Id), Kind: "topup_success", Title: "LakeLM top-up completed", Body: body, SourceType: "topup_success", SourceID: o.Id, CreatedAt: now}); err != nil {
+			if err := InsertFeishuNotification(tx, FeishuNotification{EventKey: fmt.Sprintf("topup:%d", o.Id), Kind: "topup_success", Title: "Nexlane top-up completed", Body: body, SourceType: "topup_success", SourceID: o.Id, CreatedAt: now}); err != nil {
 				return err
 			}
 		}

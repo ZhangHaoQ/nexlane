@@ -32,15 +32,7 @@ const pricingUnavailableSource = readFileSync(
   new URL('./components/pricing-unavailable.tsx', import.meta.url),
   'utf8'
 )
-const interfaceLanguages = [
-  'en',
-  'zh',
-  'zh-TW',
-  'fr',
-  'ru',
-  'ja',
-  'vi',
-] as const
+const interfaceLanguages = ['en', 'zh'] as const
 
 test('keeps pricing catalog failures visible for the full retry lifecycle', () => {
   assert.match(pricingSource, /useCatalogRetry\(refetch\)/)

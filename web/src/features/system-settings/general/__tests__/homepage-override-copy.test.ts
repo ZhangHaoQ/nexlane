@@ -21,11 +21,6 @@ import { readFileSync } from 'node:fs'
 import { describe, test } from 'node:test'
 
 import english from '../../../../i18n/locales/en.json'
-import french from '../../../../i18n/locales/fr.json'
-import japanese from '../../../../i18n/locales/ja.json'
-import russian from '../../../../i18n/locales/ru.json'
-import vietnamese from '../../../../i18n/locales/vi.json'
-import traditionalChinese from '../../../../i18n/locales/zh-TW.json'
 import simplifiedChinese from '../../../../i18n/locales/zh.json'
 
 const source = readFileSync(
@@ -36,18 +31,10 @@ const source = readFileSync(
 const label = 'Custom homepage override (advanced)'
 const title = 'Full-page override'
 const warning =
-  'Leave this empty to use the built-in LakeLM homepage. Adding Markdown, HTML, or a URL completely replaces the built-in homepage, including its sections and structured data.'
+  'Leave this empty to use the built-in Nexlane homepage. Adding Markdown, HTML, or a URL completely replaces the built-in homepage, including its sections and structured data.'
 const format = 'Accepts Markdown, HTML, or a complete URL.'
 
-const catalogs = [
-  english,
-  simplifiedChinese,
-  traditionalChinese,
-  french,
-  japanese,
-  russian,
-  vietnamese,
-]
+const catalogs = [english, simplifiedChinese]
 
 describe('custom homepage override copy', () => {
   test('identifies the setting as an advanced full-page override', () => {

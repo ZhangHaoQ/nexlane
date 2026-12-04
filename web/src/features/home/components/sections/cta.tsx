@@ -20,8 +20,8 @@ import { Link } from '@tanstack/react-router'
 import { ArrowRight } from 'lucide-react'
 
 import { AnimateInView } from '@/components/animate-in-view'
-import { buttonVariants } from '@/components/ui/button'
-import type { ModuleLinkPolicy } from '@/lib/nav-modules'
+import { useStatus } from '@/hooks/use-status'
+import { resolveDocsLink } from '@/lib/constants'
 import { getPublicAppLinkRel } from '@/lib/seo'
 import { cn } from '@/lib/utils'
 
@@ -30,63 +30,66 @@ import { useHomeTranslation } from '../../use-home-translation'
 interface CTAProps {
   className?: string
   isAuthenticated?: boolean
-  pricingLinkPolicy: ModuleLinkPolicy
 }
+
+const BUTTON_CLASS =
+  'focus-visible:ring-primary-foreground/60 inline-flex h-12 items-center gap-2 rounded-full px-7 text-[15px] font-semibold transition-colors outline-none focus-visible:ring-2'
 
 export function CTA(props: CTAProps) {
   const { t } = useHomeTranslation()
-
-  if (props.isAuthenticated) return null
+  const { status } = useStatus()
+  const docsUrl = resolveDocsLink(status?.docs_link as string | undefined)
+  const keyHref = props.isAuthenticated ? '/keys' : '/sign-up'
+  const docsClassName = cn(
+    BUTTON_CLASS,
+    'border-primary-foreground/40 text-primary-foreground hover:bg-primary-foreground/10 border'
+  )
 
   return (
-    <section className='relative z-10 px-6 py-20 md:py-28'>
+    <section
+      className={cn(
+        'relative z-10 px-4 pt-8 pb-20 sm:px-6 md:pb-28',
+        props.className
+      )}
+    >
       <AnimateInView
-        className='mx-auto max-w-lg text-center'
         animation='scale-in'
+        className='bg-primary text-primary-foreground mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-8 rounded-[2rem] px-6 py-12 md:px-12 md:py-16'
       >
-        <h2 className='text-2xl leading-tight font-bold tracking-tight md:text-3xl'>
-          {t('Spend less on model traffic')}
-          <br />{' '}
-          <span className='text-foreground/70'>
-            {t('without lowering your quality bar')}
-          </span>
-        </h2>
-        <p className='text-muted-foreground mx-auto mt-4 max-w-sm text-sm leading-relaxed'>
-          {t(
-            'Compare current rates, test representative requests, and start with a model that fits both your workload and budget.'
-          )}
-        </p>
-        <div className='mt-6 flex flex-wrap items-center justify-center gap-2'>
-          {props.pricingLinkPolicy.available ? (
-            <Link
-              to='/pricing'
-              rel={getPublicAppLinkRel(
-                '/pricing',
-                !props.pricingLinkPolicy.indexable
-              )}
-              className={cn(
-                buttonVariants(),
-                'group h-11 gap-1.5 px-4 text-sm'
-              )}
-            >
-              {t('Compare model prices')}
-              <ArrowRight className='size-3.5 transition-transform group-hover:translate-x-0.5' />
-            </Link>
-          ) : null}
+        <div className='max-w-2xl'>
+          <h2 className='font-display text-[clamp(1.9rem,3.6vw,2.75rem)] leading-tight font-bold tracking-tight text-balance'>
+            {t('All models. One balance.')}
+          </h2>
+          <p className='text-primary-foreground/80 mt-3 text-base leading-7 md:text-lg'>
+            {t('Create an account to get started. No credit card required.')}
+          </p>
+        </div>
+        <div className='flex flex-wrap gap-3'>
           <Link
-            to='/sign-up'
-            rel={getPublicAppLinkRel('/sign-up')}
+            to={keyHref}
+            rel={getPublicAppLinkRel(keyHref)}
             className={cn(
-              buttonVariants(
-                props.pricingLinkPolicy.available
-                  ? { variant: 'outline', size: 'sm' }
-                  : undefined
-              ),
-              'h-11 px-4 text-sm'
+              BUTTON_CLASS,
+              'bg-background text-foreground hover:bg-background/90 group'
             )}
           >
-            {t('Create account')}
+            {t('Get your API key')}
+            <ArrowRight className='size-4 transition-transform group-hover:translate-x-0.5' />
           </Link>
+          {docsUrl.startsWith('http') ? (
+            <a
+              href={docsUrl}
+              target='_blank'
+              rel='noopener noreferrer'
+              className={docsClassName}
+            >
+              {t('Read the docs')}
+            </a>
+          ) : (
+            <Link to={docsUrl} className={docsClassName}>
+              {t('Read the docs')}
+            </Link>
+          )}
         </div>
       </AnimateInView>
     </section>

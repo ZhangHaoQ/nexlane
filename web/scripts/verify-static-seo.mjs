@@ -120,7 +120,7 @@ assert.equal(getMetaContent('name', 'twitter:image'), socialImageUrl)
 assert.equal(getMetaContent('name', 'twitter:image:alt'), socialImageAlt)
 
 const siteScript = html.match(
-  /<script\b[^>]*id=["']lakelm-site-structured-data["'][^>]*>([\s\S]*?)<\/script>/i
+  /<script\b[^>]*id=["']nexlane-site-structured-data["'][^>]*>([\s\S]*?)<\/script>/i
 )
 assert.ok(siteScript)
 const organizationLogoUrl = `${identity.origin}${identity.organization.logo.path}`

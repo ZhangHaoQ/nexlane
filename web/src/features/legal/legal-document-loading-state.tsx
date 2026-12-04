@@ -49,8 +49,10 @@ export function LegalDocumentLoadingState({
   loadingLabel,
 }: LegalDocumentLoadingStateProps) {
   return (
-    <div className='mx-auto flex max-w-4xl flex-col gap-6 py-12'>
-      <h1 className='text-3xl font-semibold tracking-tight'>{title}</h1>
+    <div className='mx-auto flex max-w-4xl flex-col gap-8 py-12'>
+      <h1 className='font-display border-border/60 border-b pb-8 text-[clamp(2.5rem,6vw,4.25rem)] leading-[1.02] font-bold tracking-tight text-balance'>
+        {title}
+      </h1>
       <LegalDocumentBodyLoadingState loadingLabel={loadingLabel} />
     </div>
   )

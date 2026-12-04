@@ -216,3 +216,7 @@ var ChannelSpecialBases = map[string]ChannelSpecialBase{
 		OpenAIBaseURL: "https://ark.cn-beijing.volces.com/api/coding/v3",
 	},
 }
+
+// VoiceCloneModelName is the billing and routing model for POST /v1/audio/voices.
+// Admins add it to a MiniMax channel and give it a per-call price.
+const VoiceCloneModelName = "minimax-voice-clone"

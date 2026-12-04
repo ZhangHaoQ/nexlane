@@ -16,8 +16,8 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { ArrowUpDown, Check, Filter, Grid2X2, Table2 } from 'lucide-react'
-import { useCallback, useState } from 'react'
+import { ArrowUpDown, Check, Filter, LayoutGrid, List } from 'lucide-react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import {
@@ -53,8 +53,10 @@ import {
   type SortOption,
   type ViewMode,
 } from '../constants'
-import type { PricingModel, PricingVendor, TokenUnit } from '../types'
-import { PricingSidebar } from './pricing-sidebar'
+import type { PricingModel, TokenUnit } from '../types'
+import type { CatalogFacets } from './catalog-facets'
+import { CatalogTypeTabs } from './catalog-type-tabs'
+import { PricingSidebar, type PricingSidebarProps } from './pricing-sidebar'
 
 type SegmentOption = {
   value: string
@@ -74,25 +76,13 @@ export interface PricingToolbarProps {
   onRechargePriceChange: (value: boolean) => void
   viewMode: ViewMode
   onViewModeChange: (value: ViewMode) => void
-  quotaTypeFilter: string
-  endpointTypeFilter: string
-  vendorFilter: string
-  groupFilter: string
-  tagFilter: string
-  onQuotaTypeChange: (value: string) => void
-  onEndpointTypeChange: (value: string) => void
-  onVendorChange: (value: string) => void
-  onGroupChange: (value: string) => void
-  onTagChange: (value: string) => void
-  vendors: PricingVendor[]
-  groups: string[]
-  groupRatios?: Record<string, number>
-  tags: string[]
+  facets: CatalogFacets
+  onFacetsChange: (facets: CatalogFacets) => void
   models: PricingModel[]
-  hasActiveFilters: boolean
   isResultSetFiltered: boolean
   activeFilterCount: number
-  onClearFilters: () => void
+  /** The same filter set the desktop sidebar renders, reused in the sheet. */
+  sidebar: PricingSidebarProps
 }
 
 function SegmentedControl(props: {
@@ -105,7 +95,7 @@ function SegmentedControl(props: {
     <div
       role='group'
       aria-label={props.ariaLabel}
-      className='bg-muted/60 inline-flex items-center rounded-lg border p-0.5'
+      className='bg-muted/70 inline-flex items-center rounded-lg p-0.5'
     >
       {props.options.map((option) => {
         const Icon = option.icon
@@ -116,15 +106,16 @@ function SegmentedControl(props: {
             type='button'
             onClick={() => props.onChange(option.value)}
             aria-pressed={isActive}
+            aria-label={option.label ? undefined : option.tooltip}
             className={cn(
               'inline-flex h-11 items-center justify-center rounded-md text-xs font-medium transition-all sm:h-[26px]',
-              Icon && !option.label ? 'w-11 sm:w-7' : 'gap-1.5 px-3',
+              Icon && !option.label ? 'w-11 sm:w-7' : 'gap-1.5 px-2.5',
               isActive
-                ? 'bg-primary text-primary-foreground shadow-sm'
+                ? 'bg-card text-foreground shadow-[0_0_0_0.5px_var(--border),0_1px_2px_rgb(0_0_0/0.06)]'
                 : 'text-muted-foreground hover:text-foreground'
             )}
           >
-            {Icon && <Icon className='size-3.5' />}
+            {Icon && <Icon aria-hidden='true' className='size-3.5' />}
             {option.label}
           </button>
         )
@@ -185,24 +176,15 @@ export function PricingToolbar(props: PricingToolbarProps) {
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false)
   const sortLabels = getSortLabels(t)
 
-  const handleTokenUnitChange = useCallback(
-    (value: string) => props.onTokenUnitChange(value as TokenUnit),
-    [props]
-  )
-
-  const handleViewModeChange = useCallback(
-    (value: string) => props.onViewModeChange(value as ViewMode),
-    [props]
-  )
-
-  const handleRechargePriceChange = useCallback(
-    (value: string) => props.onRechargePriceChange(value === 'recharge'),
-    [props]
-  )
-
   return (
-    <div className='rounded-xl border p-3'>
-      <div className='flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between'>
+    <div className='space-y-3'>
+      <CatalogTypeTabs
+        models={props.models}
+        facets={props.facets}
+        onFacetsChange={props.onFacetsChange}
+      />
+
+      <div className='flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between'>
         <div className='flex items-center gap-2'>
           <Button
             type='button'
@@ -211,7 +193,7 @@ export function PricingToolbar(props: PricingToolbarProps) {
             onClick={() => setMobileFiltersOpen(true)}
             className='h-11 gap-1.5 sm:h-8 xl:hidden'
           >
-            <Filter className='size-4' />
+            <Filter aria-hidden='true' className='size-4' />
             {t('Filter')}
             {props.activeFilterCount > 0 && (
               <Badge className='ml-0.5 size-5 justify-center p-0 text-[10px]'>
@@ -228,14 +210,16 @@ export function PricingToolbar(props: PricingToolbarProps) {
         </div>
 
         <div className='flex flex-wrap items-center gap-2'>
-          <div className='hidden items-center gap-2 sm:flex'>
+          <div className='hidden items-center gap-2 md:flex'>
             <SegmentedControl
               options={[
                 { value: 'standard', label: t('Standard') },
                 { value: 'recharge', label: t('Recharge') },
               ]}
               value={props.showRechargePrice ? 'recharge' : 'standard'}
-              onChange={handleRechargePriceChange}
+              onChange={(value) =>
+                props.onRechargePriceChange(value === 'recharge')
+              }
               ariaLabel={t('Price display mode')}
             />
             <SegmentedControl
@@ -244,7 +228,7 @@ export function PricingToolbar(props: PricingToolbarProps) {
                 { value: 'K', label: '/1K' },
               ]}
               value={props.tokenUnit}
-              onChange={handleTokenUnitChange}
+              onChange={(value) => props.onTokenUnitChange(value as TokenUnit)}
               ariaLabel={t('Token unit')}
             />
           </div>
@@ -260,10 +244,11 @@ export function PricingToolbar(props: PricingToolbarProps) {
                 />
               }
             >
-              <ArrowUpDown className='size-3.5' />
-              <span>{sortLabels[props.sortBy as SortOption] || t('Sort')}</span>
+              <ArrowUpDown aria-hidden='true' className='size-3.5' />
+              <span className='text-muted-foreground'>{t('Sort')}:</span>
+              <span>{sortLabels[props.sortBy as SortOption] || t('Name')}</span>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align='end' className='w-44'>
+            <DropdownMenuContent align='end' className='w-48'>
               {Object.entries(sortLabels).map(([value, label]) => (
                 <DropdownMenuItem
                   key={value}
@@ -271,6 +256,7 @@ export function PricingToolbar(props: PricingToolbarProps) {
                   className='gap-2'
                 >
                   <Check
+                    aria-hidden='true'
                     className={cn(
                       'size-4 shrink-0',
                       props.sortBy === value ? 'opacity-100' : 'opacity-0'
@@ -286,17 +272,17 @@ export function PricingToolbar(props: PricingToolbarProps) {
             options={[
               {
                 value: VIEW_MODES.CARD,
-                icon: Grid2X2,
+                icon: LayoutGrid,
                 tooltip: t('Card view'),
               },
               {
                 value: VIEW_MODES.TABLE,
-                icon: Table2,
+                icon: List,
                 tooltip: t('Table view'),
               },
             ]}
             value={props.viewMode}
-            onChange={handleViewModeChange}
+            onChange={(value) => props.onViewModeChange(value as ViewMode)}
             ariaLabel={t('View mode')}
           />
         </div>
@@ -314,26 +300,7 @@ export function PricingToolbar(props: PricingToolbarProps) {
             </SheetDescription>
           </SheetHeader>
           <div className={sideDrawerFormClassName('gap-0')}>
-            <PricingSidebar
-              quotaTypeFilter={props.quotaTypeFilter}
-              endpointTypeFilter={props.endpointTypeFilter}
-              vendorFilter={props.vendorFilter}
-              groupFilter={props.groupFilter}
-              tagFilter={props.tagFilter}
-              onQuotaTypeChange={props.onQuotaTypeChange}
-              onEndpointTypeChange={props.onEndpointTypeChange}
-              onVendorChange={props.onVendorChange}
-              onGroupChange={props.onGroupChange}
-              onTagChange={props.onTagChange}
-              vendors={props.vendors}
-              groups={props.groups}
-              groupRatios={props.groupRatios}
-              tags={props.tags}
-              models={props.models}
-              hasActiveFilters={props.hasActiveFilters}
-              onClearFilters={props.onClearFilters}
-              className='border-0 bg-transparent p-0 shadow-none'
-            />
+            <PricingSidebar {...props.sidebar} className='p-0' />
           </div>
         </SheetContent>
       </Sheet>

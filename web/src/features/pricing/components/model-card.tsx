@@ -17,287 +17,158 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { Link } from '@tanstack/react-router'
-import { ChevronRight, Copy, Layers } from 'lucide-react'
-import { memo, type ReactNode } from 'react'
+import { ChevronRight, Copy } from 'lucide-react'
+import type { CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import {
+  formatLatency,
+  formatThroughput,
+} from '@/features/performance-metrics/lib/format'
 import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard'
 import { getLobeIcon } from '@/lib/lobe-icon'
 import { cn } from '@/lib/utils'
 
 import { DEFAULT_TOKEN_UNIT } from '../constants'
-import {
-  getDynamicDisplayGroupRatio,
-  getDynamicPricingSummary,
-} from '../lib/dynamic-price'
-import { parseTags } from '../lib/filters'
-import {
-  formatCatalogTokenCount,
-  isTokenBasedModel,
-} from '../lib/model-helpers'
-import { formatPrice, formatRequestPrice } from '../lib/price'
+import { getVendorAccent } from '../lib/vendor-accent'
 import type { PricingModel, TokenUnit } from '../types'
-import { ModelBillingModeBadge } from './model-billing-mode-badge'
-import { ModelPerfBadge, type ModelPerfBadgeData } from './model-perf-badge'
+import { ModelCardSpecs } from './model-card-specs'
+import { ModelHealthTrack, type ModelPerfBadgeData } from './model-perf-badge'
 
 export interface ModelCardProps {
   model: PricingModel
-  onClick: () => void
+  /** Opens the in-page details drawer; omit to hide the Details action. */
+  onClick?: () => void
   priceRate?: number
   usdExchangeRate?: number
   tokenUnit?: TokenUnit
   showRechargePrice?: boolean
   selectedGroup?: string
   perf?: ModelPerfBadgeData
+  className?: string
 }
 
-export const ModelCard = memo(function ModelCard(props: ModelCardProps) {
+/**
+ * Catalog model card. Renders a list item so callers wrap it in a `<ul>`.
+ * Every value comes from the catalog or the public perf summary; values the
+ * catalog lacks are left out rather than shown as placeholder dashes.
+ */
+export function ModelCard(props: ModelCardProps) {
   const { t } = useTranslation()
   const { copyToClipboard } = useCopyToClipboard()
-  const tokenUnit = props.tokenUnit ?? DEFAULT_TOKEN_UNIT
-  const priceRate = props.priceRate ?? 1
-  const usdExchangeRate = props.usdExchangeRate ?? 1
-  const showRechargePrice = props.showRechargePrice ?? false
   const modelName = props.model.model_name
   const detailsLabel = t('View {{modelName}} details', { modelName })
   const copyLabel = t('Copy {{modelName}} model ID', { modelName })
-  const isTokenBased = isTokenBasedModel(props.model)
-  const tokenUnitLabel = tokenUnit === 'K' ? '1K' : '1M'
-  const tags = parseTags(props.model.tags)
-  const groups = props.model.enable_groups || []
-  const endpoints = props.model.supported_endpoint_types || []
+  const vendorName = props.model.vendor_name
   const modelIconKey = props.model.icon || props.model.vendor_icon
-  const modelIcon = modelIconKey ? getLobeIcon(modelIconKey, 28) : null
+  const modelIcon = modelIconKey ? getLobeIcon(modelIconKey, 22) : null
   const initial = modelName.charAt(0).toUpperCase() || '?'
-  const isDynamicPricing =
-    props.model.billing_mode === 'tiered_expr' &&
-    Boolean(props.model.billing_expr)
-  const hasCachedPrice = isTokenBased && props.model.cache_ratio != null
-  const dynamicSummary = isDynamicPricing
-    ? getDynamicPricingSummary(props.model, {
-        tokenUnit,
-        showRechargePrice,
-        priceRate,
-        usdExchangeRate,
-        groupRatioMultiplier: getDynamicDisplayGroupRatio(
-          props.model,
-          props.selectedGroup
-        ),
-      })
-    : null
-
-  const primaryGroup = groups[0]
-  const bottomTags = [...endpoints.slice(0, 2), ...tags.slice(0, 2)]
-  const contextLength = formatCatalogTokenCount(props.model.context_length)
-  const hiddenCount =
-    Math.max(groups.length - 1, 0) +
-    Math.max(endpoints.length - 2, 0) +
-    Math.max(tags.length - 2, 0)
-
-  const handleCopy = (e: React.MouseEvent) => {
-    e.stopPropagation()
-    copyToClipboard(modelName)
-  }
-
-  let priceSummary: ReactNode
-  if (dynamicSummary) {
-    if (dynamicSummary.isSpecialExpression) {
-      priceSummary = (
-        <span className='min-w-0'>
-          <span className='text-amber-700 dark:text-amber-300'>
-            {t('Special billing expression')}
-          </span>
-          <code className='text-muted-foreground/70 mt-0.5 line-clamp-1 block font-mono text-[11px] break-all'>
-            {dynamicSummary.rawExpression}
-          </code>
-        </span>
-      )
-    } else if (dynamicSummary.primaryEntries.length > 0) {
-      priceSummary = (
-        <>
-          {dynamicSummary.primaryEntries.map((entry) => (
-            <span
-              key={entry.key}
-              className='text-muted-foreground whitespace-nowrap'
-            >
-              {t(entry.shortLabel)}{' '}
-              <span className='text-foreground font-mono font-semibold'>
-                {entry.formatted}
-              </span>
-            </span>
-          ))}
-        </>
-      )
-    } else {
-      priceSummary = (
-        <span className='text-muted-foreground text-sm'>
-          {t('Dynamic Pricing')}
-        </span>
-      )
-    }
-  } else if (isTokenBased) {
-    priceSummary = (
-      <>
-        <span className='text-muted-foreground whitespace-nowrap'>
-          {t('Input')}{' '}
-          <span className='text-foreground font-mono font-semibold'>
-            {formatPrice(
-              props.model,
-              'input',
-              tokenUnit,
-              showRechargePrice,
-              priceRate,
-              usdExchangeRate,
-              props.selectedGroup
-            )}
-          </span>
-        </span>
-        <span className='text-muted-foreground whitespace-nowrap'>
-          {t('Output')}{' '}
-          <span className='text-foreground font-mono font-semibold'>
-            {formatPrice(
-              props.model,
-              'output',
-              tokenUnit,
-              showRechargePrice,
-              priceRate,
-              usdExchangeRate,
-              props.selectedGroup
-            )}
-          </span>
-        </span>
-        {hasCachedPrice && (
-          <span className='text-muted-foreground whitespace-nowrap'>
-            {t('Cached')}{' '}
-            <span className='text-foreground font-mono font-semibold'>
-              {formatPrice(
-                props.model,
-                'cache',
-                tokenUnit,
-                showRechargePrice,
-                priceRate,
-                usdExchangeRate,
-                props.selectedGroup
-              )}
-            </span>
-          </span>
-        )}
-      </>
-    )
-  } else {
-    priceSummary = (
-      <span className='text-muted-foreground whitespace-nowrap'>
-        <span className='text-foreground font-mono font-semibold'>
-          {formatRequestPrice(
-            props.model,
-            showRechargePrice,
-            priceRate,
-            usdExchangeRate,
-            props.selectedGroup
-          )}
-        </span>{' '}
-        / {t('request')}
-      </span>
-    )
-  }
+  const description = props.model.description?.trim()
+  const accent = getVendorAccent(vendorName, modelIconKey)
+  const perf =
+    props.perf && (props.perf.recent_success_rates?.length ?? 0) > 0
+      ? props.perf
+      : undefined
 
   return (
     <li
+      style={{ '--card-accent': accent } as CSSProperties}
       className={cn(
-        'group relative flex flex-col rounded-xl border p-3 transition-colors sm:p-5',
-        'hover:bg-muted/20'
+        'group/card bg-card relative isolate flex flex-col overflow-hidden rounded-2xl p-5 shadow-[0_0_0_0.5px_var(--border),0_1px_2px_rgb(0_0_0/0.03)] transition-[box-shadow,transform] duration-200 hover:-translate-y-px hover:shadow-[0_0_0_0.5px_color-mix(in_oklab,var(--card-accent)_55%,transparent),0_14px_34px_-16px_color-mix(in_oklab,var(--card-accent)_55%,transparent)] motion-reduce:hover:translate-y-0',
+        props.className
       )}
     >
-      {/* Header: icon + name + price + actions */}
-      <div className='flex items-start justify-between gap-2.5 sm:gap-3'>
-        <div className='flex min-w-0 items-start gap-2.5 sm:gap-3'>
-          <div className='bg-muted/40 flex size-9 shrink-0 items-center justify-center rounded-lg sm:size-10 sm:rounded-xl'>
-            {modelIcon || (
-              <span className='text-muted-foreground text-sm font-bold'>
-                {initial}
-              </span>
-            )}
-          </div>
-          <div className='min-w-0'>
-            <h3 className='truncate font-mono text-[15px] leading-tight font-bold'>
-              <Link
-                to='/pricing/$modelId'
-                params={{ modelId: modelName }}
-                className='text-foreground hover:text-primary focus-visible:ring-ring rounded-sm outline-none hover:underline focus-visible:ring-2 focus-visible:ring-offset-2'
-              >
-                {modelName}
-              </Link>
-            </h3>
-            <div className='mt-0.5 flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-sm sm:mt-1 sm:gap-x-3'>
-              {priceSummary}
-            </div>
+      <div
+        aria-hidden='true'
+        className='pointer-events-none absolute inset-x-0 top-0 -z-10 h-40 bg-[radial-gradient(75%_100%_at_0%_0%,color-mix(in_oklab,var(--card-accent)_22%,transparent),transparent_72%)] opacity-80 transition-opacity duration-300 group-hover/card:opacity-100'
+      />
+      <div className='flex items-start gap-3'>
+        <span className='flex size-10 shrink-0 items-center justify-center rounded-xl bg-[color-mix(in_oklab,var(--card-accent)_14%,var(--card))] shadow-[inset_0_0_0_0.5px_color-mix(in_oklab,var(--card-accent)_30%,transparent)]'>
+          {modelIcon || (
+            <span className='text-muted-foreground text-sm font-bold'>
+              {initial}
+            </span>
+          )}
+        </span>
+        <div className='min-w-0 flex-1'>
+          <h3 className='truncate text-[15px] leading-6 font-semibold tracking-[-0.01em]'>
+            <Link
+              to='/pricing/$modelId'
+              params={{ modelId: modelName }}
+              title={modelName}
+              className='text-foreground focus-visible:ring-ring rounded-sm outline-none after:absolute after:inset-0 focus-visible:ring-2'
+            >
+              {modelName}
+            </Link>
+          </h3>
+          <div className='text-muted-foreground flex min-w-0 items-center gap-1.5 text-xs leading-5'>
+            {vendorName ? (
+              <>
+                <span className='truncate'>{vendorName}</span>
+                <span aria-hidden='true' className='opacity-50'>
+                  ·
+                </span>
+              </>
+            ) : null}
+            <button
+              type='button'
+              onClick={(event) => {
+                event.stopPropagation()
+                copyToClipboard(modelName)
+              }}
+              aria-label={copyLabel}
+              title={copyLabel}
+              className='hover:text-foreground focus-visible:ring-ring/40 relative z-10 inline-flex min-h-11 shrink-0 items-center gap-1 rounded transition-colors outline-none focus-visible:ring-2 sm:min-h-5'
+            >
+              <Copy aria-hidden='true' className='size-3' />
+              {t('Copy ID')}
+            </button>
           </div>
         </div>
-
-        <div className='flex shrink-0 items-center gap-1.5'>
+        {props.onClick && (
           <button
             type='button'
             onClick={props.onClick}
             aria-label={detailsLabel}
-            className='text-muted-foreground hover:text-foreground hover:bg-muted inline-flex min-h-11 items-center gap-1 rounded-md border px-2 text-xs transition-colors sm:px-2.5'
+            title={detailsLabel}
+            className='text-muted-foreground/70 group-hover/card:text-foreground hover:bg-muted focus-visible:ring-ring/40 relative z-10 -mt-0.5 -mr-1.5 inline-flex size-11 shrink-0 items-center justify-center rounded-lg transition-colors outline-none focus-visible:ring-2 sm:size-8'
           >
-            {t('Details')}
-            <ChevronRight aria-hidden='true' className='size-3.5' />
+            <ChevronRight
+              aria-hidden='true'
+              className='size-4 transition-transform group-hover/card:translate-x-0.5'
+            />
           </button>
-          <button
-            type='button'
-            onClick={handleCopy}
-            aria-label={copyLabel}
-            className='text-muted-foreground hover:text-foreground hover:bg-muted inline-flex size-11 items-center justify-center rounded-md border transition-colors'
-            title={copyLabel}
-          >
-            <Copy aria-hidden='true' className='size-3.5' />
-          </button>
-        </div>
+        )}
       </div>
 
-      {/* Description */}
-      <p className='text-muted-foreground mt-2 line-clamp-1 flex-1 text-[13px] leading-relaxed sm:mt-4 sm:line-clamp-2 sm:min-h-[2.5rem]'>
-        {props.model.description || t('No description available.')}
-      </p>
+      {description ? (
+        <p className='text-muted-foreground mt-3 line-clamp-2 text-[13px] leading-5'>
+          {description}
+        </p>
+      ) : null}
 
-      {/* Footer: left metadata and right performance summary share row alignment */}
-      <div className='mt-2 grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-2 gap-y-1 sm:mt-4'>
-        <div className='flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1'>
-          {primaryGroup && (
-            <span className='text-muted-foreground text-sm font-medium'>
-              {primaryGroup}
-            </span>
-          )}
-          <ModelBillingModeBadge model={props.model} />
-        </div>
-        <ModelPerfBadge perf={props.perf} className='row-span-2 self-start' />
+      <ModelCardSpecs
+        model={props.model}
+        tokenUnit={props.tokenUnit ?? DEFAULT_TOKEN_UNIT}
+        priceRate={props.priceRate ?? 1}
+        usdExchangeRate={props.usdExchangeRate ?? 1}
+        showRechargePrice={props.showRechargePrice ?? false}
+        selectedGroup={props.selectedGroup}
+      />
 
-        <div className='flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-0.5 sm:gap-x-3 sm:gap-y-1'>
-          {contextLength && (
-            <span
-              className='text-muted-foreground/70 inline-flex items-center gap-1 text-xs'
-              title={t('Context length')}
-            >
-              <Layers aria-hidden='true' className='size-3' />
-              {t('Context')} {contextLength}
+      {perf ? (
+        <div className='border-border/60 mt-auto flex min-h-9 items-center justify-between gap-4 border-t pt-3.5 text-xs tabular-nums'>
+          <div className='text-muted-foreground flex items-center gap-3'>
+            <span title={t('Average latency')}>
+              {formatLatency(perf.avg_latency_ms)}
             </span>
-          )}
-          {bottomTags.map((item) => (
-            <span key={item} className='text-muted-foreground/70 text-xs'>
-              {item}
+            <span title={t('Throughput')}>
+              {formatThroughput(perf.avg_tps)}
             </span>
-          ))}
-          <span className='text-muted-foreground/50 text-xs'>
-            {tokenUnitLabel}
-          </span>
-          {hiddenCount > 0 && (
-            <span className='text-muted-foreground/40 text-xs'>
-              +{hiddenCount}
-            </span>
-          )}
+          </div>
+          <ModelHealthTrack perf={perf} compact />
         </div>
-      </div>
+      ) : null}
     </li>
   )
-})
+}

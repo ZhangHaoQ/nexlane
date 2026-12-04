@@ -22,11 +22,10 @@ import { describe, test } from 'node:test'
 
 import {
   HOME_FAQ_ITEMS,
-  HOME_USE_CASE_ITEMS,
   HOME_WORKFLOW_ITEMS,
 } from '../../../lib/home-structured-data'
 
-const LANGUAGES = ['en', 'zh', 'zh-TW', 'fr', 'ru', 'ja', 'vi'] as const
+const LANGUAGES = ['en', 'zh'] as const
 const TRANSLATION_CALL = /\bt\(\s*(["'`])([\s\S]*?)\1/g
 
 function getHomeCopyKeys() {
@@ -54,10 +53,6 @@ function getHomeCopyKeys() {
   for (const item of HOME_FAQ_ITEMS) {
     keys.add(item.question)
     keys.add(item.answer)
-  }
-  for (const item of HOME_USE_CASE_ITEMS) {
-    keys.add(item.title)
-    keys.add(item.description)
   }
   for (const item of HOME_WORKFLOW_ITEMS) {
     keys.add(item.title)

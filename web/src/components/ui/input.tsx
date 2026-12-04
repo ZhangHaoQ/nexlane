@@ -27,16 +27,15 @@ function Input({ className, type, ...props }: React.ComponentProps<'input'>) {
       type={type}
       data-slot='input'
       className={cn(
-        'border-border file:text-foreground placeholder:text-muted-foreground/50',
-        'focus-visible:border-primary/60 focus-visible:ring-1 focus-visible:ring-primary/20',
+        'bg-muted/70 border-transparent hover:border-border file:text-foreground placeholder:text-muted-foreground/70',
+        'focus-visible:bg-background focus-visible:border-primary/60 focus-visible:ring-2 focus-visible:ring-primary/15',
         'disabled:bg-muted/50 disabled:text-muted-foreground',
         'aria-invalid:border-destructive aria-invalid:ring-destructive/20',
-        'dark:bg-transparent dark:disabled:bg-muted/30',
+        'dark:bg-muted/60 dark:focus-visible:bg-transparent dark:disabled:bg-muted/30',
         'dark:aria-invalid:border-destructive/60 dark:aria-invalid:ring-destructive/30',
-        'h-8 w-full min-w-0 rounded-sm border bg-transparent px-3 py-1 text-[13px]',
+        'h-8 w-full min-w-0 rounded-lg border px-3 py-1 text-[13px]',
         'transition-all duration-75 outline-none',
         'file:inline-flex file:h-6 file:border-0 file:bg-transparent file:text-[13px] file:font-medium',
-        'focus-visible:ring-inset',
         'disabled:pointer-events-none disabled:cursor-not-allowed',
         'aria-invalid:ring-1 aria-invalid:ring-inset',
         'md:text-[13px]',

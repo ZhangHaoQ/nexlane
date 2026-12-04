@@ -26,7 +26,6 @@ const publicPageSources = [
   '../../../features/home/index.tsx',
   '../../../features/about/index.tsx',
   '../../../features/docs/index.tsx',
-  '../../../features/solutions/index.tsx',
   '../../../features/openai-compatible-api/index.tsx',
   '../../../features/cost-calculator/index.tsx',
 ] as const
@@ -38,8 +37,7 @@ describe('public language and header consistency', () => {
       'utf8'
     )
 
-    assert.match(rootRouteSource, /PublicEnglishBoundary/)
-    assert.match(rootRouteSource, /isEnglishMarketingPath\(pathname\)/)
+    assert.doesNotMatch(rootRouteSource, /PublicEnglishBoundary/)
 
     for (const relativePath of publicPageSources) {
       const source = readFileSync(
@@ -60,9 +58,6 @@ describe('public language and header consistency', () => {
       '/pricing',
       '/pricing/example-model',
       '/rankings',
-      '/roleplay-ai-api',
-      '/character-chat-api',
-      '/ai-companion-api',
       '/openai-compatible-api',
       '/llm-cost-calculator',
     ]) {
@@ -70,7 +65,7 @@ describe('public language and header consistency', () => {
     }
   })
 
-  test('keeps the public header on the native console frame and coordinates', () => {
+  test('uses one shared header for the public site and the console', () => {
     const publicHeaderSource = readFileSync(
       new URL('../components/public-header.tsx', import.meta.url),
       'utf8'
@@ -79,8 +74,8 @@ describe('public language and header consistency', () => {
       new URL('../components/header.tsx', import.meta.url),
       'utf8'
     )
-    const appHeaderSource = readFileSync(
-      new URL('../components/app-header.tsx', import.meta.url),
+    const authenticatedLayoutSource = readFileSync(
+      new URL('../components/authenticated-layout.tsx', import.meta.url),
       'utf8'
     )
     const themeSource = readFileSync(
@@ -94,23 +89,17 @@ describe('public language and header consistency', () => {
       publicHeaderSource,
       /!isEnglishMarketingPath\(pathname\)/
     )
-    assert.match(publicHeaderSource, /h-\[var\(--app-header-height,3rem\)\]/)
+    assert.match(publicHeaderSource, /h-\[var\(--app-header-height,3\.5rem\)\]/)
     assert.match(publicHeaderSource, /size-8 shrink-0/)
     assert.match(
-      publicHeaderSource,
-      /absolute inset-0 hidden items-center justify-center lg:flex/
+      authenticatedLayoutSource,
+      /<PublicHeader showSearch showConfigDrawer seamless \/>/
     )
-    assert.match(
-      appHeaderSource,
-      /absolute inset-0 hidden items-center justify-center lg:flex/
-    )
-    assert.match(appHeaderSource, /<Search compact \/>/)
-    assert.match(
-      headerFrameSource,
-      /relative flex h-full items-center gap-1\.5 px-2 sm:gap-2 sm:px-3/
-    )
-    assert.match(headerFrameSource, /h-\[var\(--app-header-height,3rem\)\]/)
-    assert.match(themeSource, /--app-header-height:\s*3rem/)
+    assert.match(publicHeaderSource, /<WorkspaceHeaderMenus/)
+    assert.match(publicHeaderSource, /<Search compact \/>/)
+    assert.match(headerFrameSource, /max-w-\(--workspace-max-width\)/)
+    assert.match(headerFrameSource, /h-\[var\(--app-header-height,3\.5rem\)\]/)
+    assert.match(themeSource, /--app-header-height:\s*3\.5rem/)
   })
 
   test('keeps global navigation language independent of English page content', () => {

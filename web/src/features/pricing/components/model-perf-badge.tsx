@@ -16,110 +16,103 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { memo } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { getSuccessRateDotClass } from '@/features/performance-metrics/lib/format'
+import {
+  getSuccessRateLevel,
+  type SuccessRateLevel,
+} from '@/features/performance-metrics/lib/format'
 import { cn } from '@/lib/utils'
 
 export type ModelPerfBadgeData = {
   avg_latency_ms: number
   success_rate: number
   avg_tps: number
+  /** Oldest first; one value per perf-metrics bucket with traffic. */
   recent_success_rates?: number[]
 }
 
-export interface ModelPerfBadgeProps extends React.HTMLAttributes<HTMLDivElement> {
-  perf: ModelPerfBadgeData | undefined
+/** Fixed slot count so every card's health track has the same rhythm. */
+const HEALTH_SLOTS = 24
+
+const TICK_CLASS: Record<SuccessRateLevel, string> = {
+  excellent: 'bg-emerald-500',
+  good: 'bg-emerald-400/80',
+  warning: 'bg-amber-400',
+  critical: 'bg-red-500',
+  unknown: 'bg-muted-foreground/30',
 }
 
-function formatCompactNumber(value: number): string {
-  if (!Number.isFinite(value) || value <= 0) return '—'
-  return value > 1 ? String(Math.round(value)) : value.toFixed(1)
-}
-
-function formatCompactLatency(ms: number): string {
-  if (!Number.isFinite(ms) || ms <= 0) return '—'
-  if (ms >= 1_000) return `${formatCompactNumber(ms / 1_000)}s`
-  return `${formatCompactNumber(ms)}ms`
-}
-
-function formatCompactThroughput(tps: number): string {
-  if (!Number.isFinite(tps) || tps <= 0) return '—'
-  if (tps >= 1_000) return `${formatCompactNumber(tps / 1_000)}Kt`
-  return `${formatCompactNumber(tps)}t`
-}
-
-export const ModelPerfBadge = memo(function ModelPerfBadge(
-  props: ModelPerfBadgeProps
-) {
+/**
+ * Thin tick track of recent perf buckets, newest on the right, with the
+ * overall success rate above it. Empty slots keep tracks the same width.
+ */
+export function ModelHealthTrack(props: {
+  perf?: ModelPerfBadgeData
+  /** Bars only, sized for a card footer; the rate moves to the tooltip. */
+  compact?: boolean
+}) {
   const { t } = useTranslation()
+  const rates = (props.perf?.recent_success_rates ?? [])
+    .filter((rate) => Number.isFinite(rate))
+    .slice(-HEALTH_SLOTS)
+  const healthy = rates.filter((rate) => rate >= 90).length
+  const ticks = [
+    ...Array.from({ length: HEALTH_SLOTS - rates.length }, (_, slot) => ({
+      id: `empty-${slot}`,
+      rate: null,
+    })),
+    ...rates.map((rate, slot) => ({ id: `bucket-${slot}`, rate })),
+  ]
+  const successRate =
+    props.perf && Number.isFinite(props.perf.success_rate)
+      ? `${props.perf.success_rate.toFixed(2)}%`
+      : '—'
 
-  if (!props.perf) {
-    return null
-  }
-
-  const { avg_latency_ms, avg_tps, success_rate } = props.perf
-
-  const recentRates =
-    props.perf.recent_success_rates?.filter((rate) => Number.isFinite(rate)) ??
-    []
-  const statusRates =
-    recentRates.length > 0 ? recentRates.slice(-3) : [success_rate]
-  const statusBars = [
-    ...Array(Math.max(0, 3 - statusRates.length)).fill(null),
-    ...statusRates,
-  ].slice(-3)
-
-  return (
+  const track = (
     <div
+      role='img'
+      aria-label={t('{{healthy}} of {{total}} recent periods healthy', {
+        healthy,
+        total: rates.length,
+      })}
+      title={props.compact ? `${t('Recent health')} ${successRate}` : undefined}
       className={cn(
-        'hidden w-[132px] grid-cols-[38px_48px_30px] gap-x-2 text-right tabular-nums min-[460px]:grid',
-        props.className
+        'flex justify-between',
+        props.compact ? 'h-3.5 w-[5.5rem] gap-px' : 'h-4'
       )}
     >
-      <div title={t('Average latency')} className='min-w-0'>
-        <div className='text-muted-foreground/55 text-[10px] leading-4'>
-          {t('Latency short')}
-        </div>
-        <div className='text-muted-foreground/80 font-mono text-xs leading-4 whitespace-nowrap'>
-          {formatCompactLatency(avg_latency_ms)}
-        </div>
-      </div>
-      <div title={t('Throughput')} className='min-w-0'>
-        <div className='text-muted-foreground/55 truncate text-[10px] leading-4'>
-          {t('Throughput short')}
-        </div>
-        <div className='text-muted-foreground/80 font-mono text-xs leading-4 whitespace-nowrap'>
-          {formatCompactThroughput(avg_tps)}
-        </div>
-      </div>
-      <div
-        title={`${t('Success rate')}: ${success_rate.toFixed(1)}%`}
-        className='min-w-0'
-      >
-        <div className='text-muted-foreground/55 truncate text-[10px] leading-4'>
-          {t('Status short')}
-        </div>
-        <div className='flex h-4 items-center justify-end gap-0.5'>
-          {statusBars.map((rate, index) => (
-            <span
-              key={`${index}-${rate ?? 'empty'}`}
-              className={cn(
-                'w-1 rounded-full',
-                index === 0 && 'h-2',
-                index === 1 && 'h-2.5',
-                index === 2 && 'h-3',
-                rate == null
-                  ? index === 0
-                    ? 'bg-muted-foreground/10'
-                    : 'bg-muted-foreground/15'
-                  : getSuccessRateDotClass(rate)
-              )}
-            />
-          ))}
-        </div>
-      </div>
+      {(props.compact ? ticks.slice(-16) : ticks).map((tick) => (
+        <span
+          key={tick.id}
+          title={
+            props.compact || tick.rate == null
+              ? undefined
+              : `${tick.rate.toFixed(1)}%`
+          }
+          className={cn(
+            'rounded-[1px]',
+            props.compact ? 'w-[2.5px]' : 'w-[3px]',
+            tick.rate == null
+              ? 'bg-muted-foreground/15'
+              : TICK_CLASS[getSuccessRateLevel(tick.rate)]
+          )}
+        />
+      ))}
     </div>
   )
-})
+
+  if (props.compact) return track
+
+  return (
+    <div className='flex w-[11.5rem] shrink-0 flex-col gap-1.5'>
+      <div className='text-muted-foreground flex items-center justify-between text-xs'>
+        <span>{t('Recent health')}</span>
+        <span className='text-foreground font-medium tabular-nums'>
+          {successRate}
+        </span>
+      </div>
+      {track}
+    </div>
+  )
+}

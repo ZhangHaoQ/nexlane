@@ -29,9 +29,6 @@ test('keeps passive public pages free of the toast runtime by default', () => {
     '/pricing',
     '/pricing/example-model',
     '/rankings',
-    '/roleplay-ai-api',
-    '/character-chat-api',
-    '/ai-companion-api',
     '/privacy-policy',
     '/user-agreement',
   ]

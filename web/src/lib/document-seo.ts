@@ -66,7 +66,7 @@ function setOptionalMetaContent(
 }
 
 function setSiteStructuredData(enabled: boolean, systemName: string) {
-  const id = 'lakelm-site-structured-data'
+  const id = 'nexlane-site-structured-data'
   let element = document.head.querySelector<HTMLScriptElement>(`#${id}`)
 
   if (!enabled) {

@@ -26,7 +26,7 @@ test('Chinese page copy loads while errors and validation stay English', async (
   await i18nReady
   const previousLanguage = i18n.language
   try {
-    for (const language of ['zh', 'zhTW']) {
+    for (const language of ['zh']) {
       await changeInterfaceLanguage(language)
       assert.equal(i18n.language, language)
       assert.notEqual(i18n.t('Sign in'), 'Sign in')

@@ -85,10 +85,10 @@ export function ModelCardGrid(props: ModelCardGridProps) {
   }
 
   return (
-    <div className='space-y-4 sm:space-y-5'>
+    <div className='space-y-4'>
       <ul
         aria-label={t('Model results')}
-        className='grid list-none grid-cols-1 gap-3 p-0 sm:gap-4 md:grid-cols-2 lg:grid-cols-3'
+        className='grid list-none grid-cols-1 gap-3 p-0 lg:grid-cols-2 2xl:grid-cols-3'
       >
         {pagedModels.map((model) => (
           <ModelCard
@@ -108,7 +108,7 @@ export function ModelCardGrid(props: ModelCardGridProps) {
       {totalPages > 1 && (
         <nav
           aria-label={t('Model catalog pagination')}
-          className='text-muted-foreground flex flex-col items-center justify-between gap-3 border-t px-4 py-3 text-sm sm:flex-row'
+          className='text-muted-foreground border-border/60 flex flex-col items-center justify-between gap-3 border-t pt-4 text-sm sm:flex-row'
         >
           <p
             aria-live='polite'
@@ -132,7 +132,7 @@ export function ModelCardGrid(props: ModelCardGridProps) {
                 })
               }
               disabled={currentPage <= 1}
-              className='gap-1.5'
+              className='h-11 gap-1.5 sm:h-8'
             >
               <ChevronLeft aria-hidden='true' className='size-4' />
               {t('Previous page')}
@@ -148,7 +148,7 @@ export function ModelCardGrid(props: ModelCardGridProps) {
                 })
               }
               disabled={currentPage >= totalPages}
-              className='gap-1.5'
+              className='h-11 gap-1.5 sm:h-8'
             >
               {t('Next page')}
               <ChevronRight aria-hidden='true' className='size-4' />

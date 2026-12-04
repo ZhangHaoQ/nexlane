@@ -18,6 +18,8 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { useMemo } from 'react'
 
+import { cn } from '@/lib/utils'
+
 import {
   buildStackedHistoryData,
   type StackedHistoryPoint,
@@ -68,7 +70,7 @@ export function StackedHistoryChart(props: StackedHistoryChartProps) {
 
   return (
     <div>
-      <div className='grid grid-cols-[3rem_minmax(0,1fr)] gap-x-2'>
+      <div className='mt-4 grid grid-cols-[3rem_minmax(0,1fr)] gap-x-2'>
         <div aria-hidden className='relative h-56'>
           {chart.ticks.map((tick, index) => (
             <span
@@ -109,11 +111,15 @@ export function StackedHistoryChart(props: StackedHistoryChartProps) {
                     key={bucket.key}
                     className='flex h-full min-w-2 flex-1 items-center justify-end'
                   >
-                    <div className='flex h-full w-[72%] min-w-2 flex-col-reverse justify-start overflow-hidden rounded-t-sm'>
-                      {bucket.segments.map((segment) => (
+                    <div className='flex h-full w-[72%] max-w-10 min-w-2 flex-col-reverse justify-start'>
+                      {bucket.segments.map((segment, segmentIndex) => (
                         <span
                           key={segment.series}
-                          className='block shrink-0 transition-opacity hover:opacity-80 motion-reduce:transition-none'
+                          className={cn(
+                            'block shrink-0 transition-opacity hover:opacity-80 motion-reduce:transition-none',
+                            segmentIndex === bucket.segments.length - 1 &&
+                              'rounded-t-[5px]'
+                          )}
                           style={{
                             backgroundColor:
                               colourMap.get(segment.series) ?? '#94a3b8',

@@ -16,7 +16,6 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { dataScheme as vchartDefaultDataScheme } from '@visactor/vchart/esm/theme/color-scheme/builtin/default'
 
 import { MAX_CHART_TREND_POINTS } from '@/features/dashboard/constants'
 import type {
@@ -39,14 +38,33 @@ type TooltipLineItem = {
   shapeSize?: number
 }
 
-export function getDashboardChartColors(domainLength: number): string[] {
-  const scheme =
-    vchartDefaultDataScheme.find(
-      (item) => !item.maxDomainLength || domainLength <= item.maxDomainLength
-    ) ?? vchartDefaultDataScheme[vchartDefaultDataScheme.length - 1]
+/**
+ * Series colors for every dashboard chart: indigo first, then calm hues that
+ * stay distinct side by side on light and dark backgrounds.
+ */
+const DASHBOARD_CHART_PALETTE = [
+  '#6366f1',
+  '#38bdf8',
+  '#a78bfa',
+  '#34d399',
+  '#fbbf24',
+  '#f472b6',
+  '#2dd4bf',
+  '#fb923c',
+  '#818cf8',
+  '#94a3b8',
+  '#60a5fa',
+  '#c084fc',
+]
 
-  return scheme.scheme.filter(
-    (color): color is string => typeof color === 'string'
+export function getDashboardChartColors(domainLength: number): string[] {
+  if (domainLength <= DASHBOARD_CHART_PALETTE.length) {
+    return DASHBOARD_CHART_PALETTE
+  }
+  return Array.from(
+    { length: domainLength },
+    (_, index) =>
+      DASHBOARD_CHART_PALETTE[index % DASHBOARD_CHART_PALETTE.length]
   )
 }
 
@@ -497,9 +515,11 @@ export function processChartData(
       stack: true,
       legends: { visible: true, selectMode: 'single' },
       color: modelColor,
+      barMaxWidth: 28,
+      stackCornerRadius: [4, 4, 0, 0],
       bar: {
         state: {
-          hover: { stroke: '#000', lineWidth: 1 },
+          hover: { fillOpacity: 0.85 },
         },
       },
       tooltip: {
@@ -826,8 +846,10 @@ export function processUserChartData(
         subtext: `${tt('Total:')} ${formatVal(totalQuota)}`,
       },
       legends: { visible: false },
+      barMaxWidth: 22,
       bar: {
-        state: { hover: { stroke: '#000', lineWidth: 1 } },
+        style: { cornerRadius: [0, 4, 4, 0] },
+        state: { hover: { fillOpacity: 0.85 } },
       },
       label: {
         visible: true,

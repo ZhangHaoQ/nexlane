@@ -50,7 +50,7 @@ function StatCard(props: {
 }) {
   const Icon = props.icon
   return (
-    <div className='bg-background flex flex-col gap-1 rounded-lg border p-3'>
+    <div className='bg-muted/20 flex flex-col gap-1 rounded-lg border px-3.5 py-3'>
       <span className='text-muted-foreground inline-flex items-center gap-1.5 text-[10px] font-medium tracking-wider uppercase'>
         <Icon className='size-3' />
         {props.label}
@@ -195,7 +195,7 @@ export function ModelDetailsPerformance(props: { model: PricingModel }) {
 
   if (metricsQuery.isLoading || performances.length === 0) {
     return (
-      <div className='text-muted-foreground rounded-lg border p-6 text-center text-sm'>
+      <div className='text-muted-foreground rounded-lg border border-dashed p-6 text-center text-sm'>
         {t('Performance data is not yet available for this model.')}
       </div>
     )
@@ -220,7 +220,7 @@ export function ModelDetailsPerformance(props: { model: PricingModel }) {
   const incidentCount = uptimeSeries.reduce((s, p) => s + p.incidents, 0)
 
   return (
-    <div className='flex flex-col gap-4'>
+    <div className='flex flex-col gap-5'>
       <div className='grid grid-cols-1 gap-2 sm:grid-cols-3'>
         <StatCard
           icon={Timer}
@@ -255,9 +255,9 @@ export function ModelDetailsPerformance(props: { model: PricingModel }) {
           description={t('Average latency, TTFT, TPS, and success rate')}
         />
         <StaticDataTable
-          className='rounded-lg'
+          className={tableStyles.sectionContainer}
           tableClassName='text-sm'
-          headerRowClassName={tableStyles.compactHeaderRow}
+          headerRowClassName={tableStyles.mutedHeaderRow}
           data={performances}
           getRowKey={(perf) => perf.group}
           columns={[
@@ -305,7 +305,7 @@ export function ModelDetailsPerformance(props: { model: PricingModel }) {
         />
       </section>
 
-      <section>
+      <section className='rounded-lg border p-3 sm:p-4'>
         <SectionHeader
           icon={Timer}
           title={t('Latency trend (last 24h)')}
@@ -314,7 +314,7 @@ export function ModelDetailsPerformance(props: { model: PricingModel }) {
         <LatencyTrendChart series={latencySeries} />
       </section>
 
-      <section>
+      <section className='rounded-lg border p-3 sm:p-4'>
         <SectionHeader
           icon={HeartPulse}
           title={t('Availability (last 24h)')}

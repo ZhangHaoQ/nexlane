@@ -23,6 +23,7 @@ import { SectionPageLayout } from '@/components/layout'
 import { ApiKeysDialogs } from './components/api-keys-dialogs'
 import { ApiKeysPrimaryButtons } from './components/api-keys-primary-buttons'
 import { ApiKeysProvider } from './components/api-keys-provider'
+import { ApiKeysSummary } from './components/api-keys-summary'
 import { ApiKeysTable } from './components/api-keys-table'
 
 export function ApiKeys() {
@@ -35,6 +36,12 @@ export function ApiKeys() {
           <ApiKeysPrimaryButtons />
         </SectionPageLayout.Actions>
         <SectionPageLayout.Content>
+          <p className='text-muted-foreground mb-5 max-w-3xl text-sm leading-6'>
+            {t(
+              'Each key can be limited by model, IP and quota. Never share a key, and never put one in browser or client-side code.'
+            )}
+          </p>
+          <ApiKeysSummary />
           <ApiKeysTable />
         </SectionPageLayout.Content>
       </SectionPageLayout>

@@ -43,7 +43,7 @@ describe('home structured data handoff', () => {
     assert.match(homeSource, /if \(!content\) return/)
     assert.match(
       homeSource,
-      /querySelector\(\s*'#lakelm-page-structured-data'\s*\)\s*\?\.remove\(\)/
+      /querySelector\(\s*'#nexlane-page-structured-data'\s*\)\s*\?\.remove\(\)/
     )
   })
 })

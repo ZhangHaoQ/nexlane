@@ -21,10 +21,10 @@ import { ChevronDown } from 'lucide-react'
 import { lazy, Suspense } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { LaneField } from '@/components/brand'
 import { Footer } from '@/components/layout/components/footer'
 import { PublicLayout } from '@/components/layout/components/public-layout'
 import { PublicPageTransition } from '@/components/public-page-transition'
-import { PublicProductGuideLinks } from '@/components/public-product-guide-links'
 import { StructuredData } from '@/components/structured-data'
 import { buttonVariants } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -32,7 +32,6 @@ import { usePromiseRetry } from '@/hooks/use-promise-retry'
 import { normalizeInterfaceLanguage, toIntlLocale } from '@/i18n/languages'
 import { localizeStructuredFAQItems } from '@/lib/core-page-structured-data'
 import { getModuleLinkPolicy, type ModuleAccess } from '@/lib/nav-modules'
-import { RANKINGS_PRODUCT_GUIDE_COPY } from '@/lib/public-product-scenarios'
 import {
   createRankingsStructuredData,
   RANKINGS_FAQ_ITEMS,
@@ -92,7 +91,7 @@ export function Rankings(props: { pricingAccess: ModuleAccess }) {
     faqLanguage,
     snapshot?.models.map((model) => model.model_name) ?? [],
     period,
-    `${t('LakeLM Model Usage Snapshot')} · ${t(PERIOD_LABEL_KEYS[period])}`,
+    `${t('Nexlane Model Usage Snapshot')} · ${t(PERIOD_LABEL_KEYS[period])}`,
     pricingLinkPolicy.indexable,
     {
       name: t(RANKINGS_STRUCTURED_CONTENT.page.name),
@@ -144,26 +143,15 @@ export function Rankings(props: { pricingAccess: ModuleAccess }) {
     <PublicLayout showMainContainer={false}>
       <main id='main-content' tabIndex={-1} className='relative outline-none'>
         <StructuredData
-          id='lakelm-page-structured-data'
+          id='nexlane-page-structured-data'
           data={structuredData}
           preserveExisting={preserveServerStructuredData}
         />
-        <div
-          aria-hidden
-          className='pointer-events-none absolute inset-x-0 top-0 h-[600px] opacity-20 dark:opacity-[0.10]'
-          style={{
-            background: [
-              'radial-gradient(ellipse 60% 50% at 20% 20%, oklch(0.72 0.18 250 / 80%) 0%, transparent 70%)',
-              'radial-gradient(ellipse 50% 40% at 80% 15%, oklch(0.65 0.15 200 / 60%) 0%, transparent 70%)',
-              'radial-gradient(ellipse 40% 35% at 50% 70%, oklch(0.70 0.12 280 / 40%) 0%, transparent 70%)',
-            ].join(', '),
-            maskImage:
-              'linear-gradient(to bottom, black 40%, transparent 100%)',
-            WebkitMaskImage:
-              'linear-gradient(to bottom, black 40%, transparent 100%)',
-          }}
+        <LaneField
+          glow
+          className='h-[32rem] [mask-image:linear-gradient(to_bottom,black_40%,transparent_100%)] opacity-70'
         />
-        <PublicPageTransition className='relative mx-auto w-full max-w-[1280px] space-y-8 px-3 pt-16 pb-10 sm:px-6 sm:pt-20 sm:pb-12 xl:px-8'>
+        <PublicPageTransition className='relative mx-auto w-full max-w-[1280px] space-y-8 px-3 pt-20 pb-10 sm:px-6 sm:pt-24 sm:pb-12 xl:px-8'>
           <RankingsHero
             period={period}
             coverageLabel={coverageLabel}
@@ -173,37 +161,11 @@ export function Rankings(props: { pricingAccess: ModuleAccess }) {
           {rankingsContent}
 
           <RankingsGuide pricingAccess={props.pricingAccess} />
-          <RankingsProductGuides />
           <RankingsFAQ items={rankingsFaqItems} />
         </PublicPageTransition>
       </main>
       <Footer />
     </PublicLayout>
-  )
-}
-
-function RankingsProductGuides() {
-  const { t } = useTranslation()
-
-  return (
-    <section
-      aria-labelledby='rankings-product-guides-title'
-      className='border-border/50 grid gap-10 border-t py-10 lg:grid-cols-[0.76fr_1.24fr] lg:gap-20'
-    >
-      <div>
-        <h2
-          id='rankings-product-guides-title'
-          className='max-w-lg text-2xl font-bold tracking-tight text-balance sm:text-3xl'
-        >
-          {t(RANKINGS_PRODUCT_GUIDE_COPY.title)}
-        </h2>
-        <p className='text-muted-foreground mt-4 max-w-xl text-sm leading-7'>
-          {t(RANKINGS_PRODUCT_GUIDE_COPY.description)}
-        </p>
-      </div>
-
-      <PublicProductGuideLinks labelledBy='rankings-product-guides-title' />
-    </section>
   )
 }
 
@@ -215,7 +177,7 @@ function RankingsFAQ(props: {
   return (
     <section className='border-border/50 border-t pt-10 pb-4'>
       <div className='max-w-4xl'>
-        <h2 className='text-2xl font-bold tracking-tight sm:text-3xl'>
+        <h2 className='font-display text-[clamp(1.75rem,3.2vw,2.5rem)] leading-tight font-bold tracking-tight'>
           {t('AI model ranking questions')}
         </h2>
         <p className='text-muted-foreground mt-3 max-w-2xl text-sm leading-7'>
@@ -279,12 +241,12 @@ function RankingsGuide(props: { pricingAccess: ModuleAccess }) {
   return (
     <section className='border-border/50 grid gap-10 border-t py-10 lg:grid-cols-[1.1fr_0.9fr] lg:gap-20'>
       <div>
-        <h2 className='max-w-xl text-2xl font-bold tracking-tight'>
+        <h2 className='font-display max-w-xl text-[clamp(1.75rem,3.2vw,2.5rem)] leading-tight font-bold tracking-tight'>
           {t('How to use AI model rankings')}
         </h2>
         <p className='text-muted-foreground mt-4 max-w-2xl text-sm leading-7'>
           {t(
-            'Rankings show which models and providers are attracting usage on LakeLM. Treat popularity and momentum as discovery signals, then validate each candidate with your own roleplay, character chat, companion, or long-form conversation prompts.'
+            'Rankings show which models and providers are attracting usage on Nexlane. Treat popularity and momentum as discovery signals, then validate each candidate with your own production prompts.'
           )}
         </p>
         <p className='text-muted-foreground mt-3 max-w-2xl text-sm leading-7'>
@@ -297,7 +259,10 @@ function RankingsGuide(props: { pricingAccess: ModuleAccess }) {
             <Link
               to='/pricing'
               rel={pricingLinkPolicy.indexable ? undefined : 'nofollow'}
-              className={cn(buttonVariants(), 'h-11 px-4 text-sm')}
+              className={cn(
+                buttonVariants(),
+                'bg-primary text-primary-foreground hover:bg-primary/90 h-11 rounded-full px-6 text-sm hover:opacity-100'
+              )}
             >
               {t('Compare model pricing')}
             </Link>
@@ -306,7 +271,7 @@ function RankingsGuide(props: { pricingAccess: ModuleAccess }) {
             to='/docs'
             className={cn(
               buttonVariants({ variant: 'outline' }),
-              'h-11 px-4 text-sm'
+              'h-11 rounded-full px-6 text-sm'
             )}
           >
             {t('API Documentation')}
@@ -326,7 +291,7 @@ function RankingsGuide(props: { pricingAccess: ModuleAccess }) {
             >
               <span
                 aria-hidden='true'
-                className='bg-foreground mt-2 size-1.5 shrink-0 rounded-full'
+                className='bg-primary mt-2 size-1.5 shrink-0 rounded-full'
               />
               <span>{check}</span>
             </li>

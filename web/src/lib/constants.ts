@@ -23,15 +23,23 @@ import { SITE_BRAND, SITE_ORGANIZATION_LOGO_PATH } from '@/lib/site-identity'
 
 // System Configuration Defaults
 export const DEFAULT_SYSTEM_NAME = SITE_BRAND
-export const DEFAULT_LOGO = '/lakelm-interface-logo.png'
+export const DEFAULT_LOGO_PATH = '/nexlane-interface-logo.png'
+// Static images are cached for a week; bump the version whenever the mark
+// changes so browsers fetch the new file instead of the cached one.
+export const DEFAULT_LOGO = `${DEFAULT_LOGO_PATH}?v=2`
 export const ORGANIZATION_LOGO = SITE_ORGANIZATION_LOGO_PATH
 
-// Migrate browser caches created before the LakeLM branding layer was added.
+// Migrate browser caches created before the Nexlane branding layer was added.
 export const LEGACY_DEFAULT_SYSTEM_NAME = 'New API'
-export const LEGACY_LAKELM_SYSTEM_NAME = 'LakeLM API'
+export const LEGACY_NEXLANE_SYSTEM_NAME = 'LakeLM API'
+export const PREVIOUS_SYSTEM_NAME = 'LakeLM'
 export const LEGACY_DEFAULT_LOGO = '/logo.png'
-export const PREVIOUS_DEFAULT_LOGO = '/lakelm-logo.png'
-export const LEGACY_LAKELM_LOGO =
+export const PREVIOUS_DEFAULT_LOGO = '/nexlane-logo.png'
+export const PREVIOUS_BRAND_LOGOS = [
+  '/lakelm-logo.png',
+  '/lakelm-interface-logo.png',
+]
+export const LEGACY_NEXLANE_LOGO =
   'https://pbs.twimg.com/media/HPBd3H0bUAA_upA?format=jpg&name=900x900'
 export const LEGACY_DEFAULT_DOCS_LINK = 'https://docs.newapi.pro'
 export const DEFAULT_DOCS_LINK = '/docs'
@@ -41,7 +49,8 @@ export function resolveSystemName(value?: string): string {
   if (
     !name ||
     name === LEGACY_DEFAULT_SYSTEM_NAME ||
-    name === LEGACY_LAKELM_SYSTEM_NAME
+    name === LEGACY_NEXLANE_SYSTEM_NAME ||
+    name === PREVIOUS_SYSTEM_NAME
   ) {
     return DEFAULT_SYSTEM_NAME
   }
@@ -53,9 +62,11 @@ export function resolveLogo(value?: string): string {
   if (
     !logo ||
     logo === LEGACY_DEFAULT_LOGO ||
+    logo === DEFAULT_LOGO_PATH ||
     logo === PREVIOUS_DEFAULT_LOGO ||
+    PREVIOUS_BRAND_LOGOS.includes(logo) ||
     logo === ORGANIZATION_LOGO ||
-    logo === LEGACY_LAKELM_LOGO
+    logo === LEGACY_NEXLANE_LOGO
   ) {
     return DEFAULT_LOGO
   }

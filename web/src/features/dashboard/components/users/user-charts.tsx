@@ -18,11 +18,10 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { useQuery } from '@tanstack/react-query'
 import { VChart } from '@visactor/react-vchart'
-import { Users, Loader2 } from 'lucide-react'
+import { Loader2 } from 'lucide-react'
 import { useEffect, useMemo, useState, useRef, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { IconBadge } from '@/components/ui/icon-badge'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useTheme } from '@/context/theme-provider'
@@ -226,18 +225,12 @@ export function UserCharts(props: UserChartsProps) {
           const spec = chartData[chart.specKey]
 
           return (
-            <div
+            <section
               key={chart.value}
-              className='overflow-hidden rounded-lg border'
+              aria-label={t(chart.labelKey)}
+              className='bg-card overflow-hidden rounded-2xl shadow-[0_0_0_0.5px_var(--border),0_1px_2px_rgb(0_0_0/0.03)]'
             >
-              <div className='flex w-full items-center gap-2 border-b px-3 py-2 sm:px-5 sm:py-3'>
-                <IconBadge tone='info' size='sm'>
-                  <Users />
-                </IconBadge>
-                <div className='text-sm font-semibold'>{t(chart.labelKey)}</div>
-              </div>
-
-              <div className='h-[300px] p-1.5 sm:h-96 sm:p-2'>
+              <div className='h-[300px] p-2 sm:h-96 sm:p-3'>
                 {isLoading ? (
                   <Skeleton className='h-full w-full' />
                 ) : (
@@ -255,7 +248,7 @@ export function UserCharts(props: UserChartsProps) {
                   )
                 )}
               </div>
-            </div>
+            </section>
           )
         })}
       </div>

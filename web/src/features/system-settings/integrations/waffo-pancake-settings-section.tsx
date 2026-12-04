@@ -66,8 +66,8 @@ interface Props {
 }
 
 const PANCAKE_DASHBOARD_URL = 'https://pancake.waffo.ai/merchant/dashboard'
-const DEFAULT_NEW_STORE_NAME = 'lakelm-store'
-const DEFAULT_NEW_PRODUCT_NAME = 'lakelm-wallet-topup'
+const DEFAULT_NEW_STORE_NAME = 'nexlane-store'
+const DEFAULT_NEW_PRODUCT_NAME = 'nexlane-wallet-topup'
 const DEFAULT_NEW_PAIR_NAME = `${DEFAULT_NEW_STORE_NAME} + ${DEFAULT_NEW_PRODUCT_NAME}`
 
 export function WaffoPancakeSettingsSection({
@@ -481,12 +481,12 @@ export function WaffoPancakeSettingsSection({
             <ul className='list-inside list-disc space-y-1'>
               <li>
                 {t(
-                  'The bound Store contains the Pancake products LakeLM creates here, including wallet top-ups and subscription plans. One store is usually enough; choose another only for a separate Pancake catalog.'
+                  'The bound Store contains the Pancake products Nexlane creates here, including wallet top-ups and subscription plans. One store is usually enough; choose another only for a separate Pancake catalog.'
                 )}
               </li>
               <li>
                 {t(
-                  'The bound Product processes wallet top-ups. LakeLM uses this product for any amount and sets the price for each checkout, so you do not need separate $1, $5, or $10 products.'
+                  'The bound Product processes wallet top-ups. Nexlane uses this product for any amount and sets the price for each checkout, so you do not need separate $1, $5, or $10 products.'
                 )}
               </li>
               <li>

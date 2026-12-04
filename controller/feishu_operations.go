@@ -28,7 +28,7 @@ func (feishuOperationsHandler) Run(ctx context.Context, task *model.SystemTask, 
 	if collectErr != nil {
 		healthBody = "The operations check could not finish. Review database connectivity and task status; the absence of other alerts does not prove service health."
 	}
-	if err := model.QueueFeishuSignal(ctx, "monitor_health", collectErr != nil, 2, "LakeLM operations monitoring incomplete", healthBody, now); err != nil {
+	if err := model.QueueFeishuSignal(ctx, "monitor_health", collectErr != nil, 2, "Nexlane operations monitoring incomplete", healthBody, now); err != nil {
 		collectErr = err
 	}
 	// Pending notifications must still drain if a different data source is down.
@@ -60,7 +60,7 @@ func TestFeishuOperations(c *gin.Context) {
 		return
 	}
 	now := common.GetTimestamp()
-	err := model.InsertFeishuNotification(model.DB.WithContext(c.Request.Context()), model.FeishuNotification{EventKey: fmt.Sprintf("test:%d", now/60), Kind: "delivery_test", Severity: 2, Title: "LakeLM Feishu delivery test", Body: "This test contains no customer data. Confirm that the card appears in the intended operations group.", CreatedAt: now})
+	err := model.InsertFeishuNotification(model.DB.WithContext(c.Request.Context()), model.FeishuNotification{EventKey: fmt.Sprintf("test:%d", now/60), Kind: "delivery_test", Severity: 2, Title: "Nexlane Feishu delivery test", Body: "This test contains no customer data. Confirm that the card appears in the intended operations group.", CreatedAt: now})
 	if err != nil {
 		common.ApiError(c, err)
 		return

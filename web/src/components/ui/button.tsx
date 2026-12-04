@@ -23,14 +23,14 @@ import { isValidElement } from 'react'
 import { cn } from '@/lib/utils'
 
 const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center rounded-md border text-[13px] font-medium whitespace-nowrap transition-all duration-100 outline-none select-none focus-visible:ring-2 focus-visible:ring-ring/40 active:not-aria-[haspopup]:scale-[0.98] disabled:pointer-events-none disabled:opacity-40 aria-invalid:ring-2 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button inline-flex shrink-0 items-center justify-center rounded-lg border text-[13px] font-medium whitespace-nowrap transition-all duration-100 outline-none select-none focus-visible:ring-2 focus-visible:ring-ring/40 active:not-aria-[haspopup]:scale-[0.98] disabled:pointer-events-none disabled:opacity-40 aria-invalid:ring-2 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
         default:
-          'bg-foreground text-background border-transparent hover:opacity-90',
+          'bg-primary text-primary-foreground border-transparent hover:bg-primary/90',
         outline:
-          'bg-transparent text-foreground border-border hover:bg-muted hover:border-border/80 dark:hover:bg-muted/60',
+          'bg-card text-foreground border-border shadow-[0_1px_1px_rgb(0_0_0/0.03)] hover:bg-muted dark:bg-transparent dark:hover:bg-muted/60',
         secondary:
           'bg-secondary text-secondary-foreground border-transparent hover:bg-secondary/80',
         ghost:

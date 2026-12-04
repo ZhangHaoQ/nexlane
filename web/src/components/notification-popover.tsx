@@ -21,6 +21,10 @@ import { Bell, Megaphone } from 'lucide-react'
 import { lazy, Suspense } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import {
+  HEADER_ICON_BUTTON_CLASS,
+  HEADER_ICON_CLASS,
+} from '@/components/layout/header-controls'
 import { getNotificationAccessibleLabel } from '@/components/notification-accessibility'
 import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
@@ -353,17 +357,17 @@ export function NotificationPopover({
           <Button
             variant='ghost'
             size='icon'
-            className={cn('relative size-11', className)}
+            className={cn('relative', HEADER_ICON_BUTTON_CLASS, className)}
             aria-label={accessibleLabel}
           />
         }
       >
-        <Bell aria-hidden='true' className='size-[1.2rem]' />
+        <Bell aria-hidden='true' className={HEADER_ICON_CLASS} />
         {unreadCount > 0 ? (
           <Badge
             aria-hidden='true'
             variant='destructive'
-            className='absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center px-1 text-[10px] font-semibold tabular-nums'
+            className='ring-background absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[9px] font-semibold tabular-nums ring-2'
           >
             {unreadCount > 99 ? '99+' : unreadCount}
           </Badge>

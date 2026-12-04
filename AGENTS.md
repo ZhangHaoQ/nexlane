@@ -36,7 +36,7 @@ i18n/          — Backend messages (go-i18n, English standard)
 oauth/         — OAuth provider implementations
 pkg/           — Internal packages (cachex, ionet)
 web/           — Frontend (React 19, Rsbuild, Base UI, Tailwind)
-  src/i18n/    — Frontend internationalization (i18next, en/zh/zh-TW/fr/ru/ja/vi)
+  src/i18n/    — Frontend internationalization (i18next, en/zh)
 ```
 
 ## Internationalization (i18n)
@@ -47,7 +47,7 @@ web/           — Frontend (React 19, Rsbuild, Base UI, Tailwind)
 
 ### Frontend (`web/src/i18n/`)
 - Library: `i18next` + `react-i18next` + `i18next-browser-languagedetector`
-- Languages, in priority order: en (default/fallback), fr, ru, ja, vi, zh, zhTW (Traditional Chinese resource: zh-TW.json). Never select Chinese from browser detection; respect explicit saved choices.
+- Languages: en (default/fallback) and zh (Traditional Chinese locales map to zh). Never select Chinese from browser detection; respect explicit saved choices. Public marketing pages follow the selected language like the console.
 - All errors and validation messages use English. Add new translated error keys to `web/src/i18n/english-errors.json`; locale loading applies their English standard while preserving normal UI translations.
 - Translation files: `web/src/i18n/locales/{lang}.json` — flat JSON, keys are English source strings
 - Usage: `useTranslation()` hook, call `t('English key')` in components

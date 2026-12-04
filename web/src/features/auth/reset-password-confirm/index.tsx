@@ -31,6 +31,7 @@ import { api } from '@/lib/api'
 import { copyToClipboard } from '@/lib/copy-to-clipboard'
 
 import { AuthLayout } from '../auth-layout'
+import { AUTH_INPUT_CLASS } from '../constants'
 
 export type ResetPasswordSearchParams = {
   email?: string
@@ -109,10 +110,10 @@ export function ResetPasswordConfirm({
     <AuthLayout>
       <div className='w-full space-y-8'>
         <div className='space-y-2'>
-          <h2 className='text-center text-2xl font-semibold tracking-tight sm:text-left'>
+          <h2 className='font-display text-3xl font-bold tracking-tight'>
             {t('Reset password')}
           </h2>
-          <p className='text-muted-foreground text-left text-sm sm:text-base'>
+          <p className='text-muted-foreground text-sm'>
             {newPassword
               ? t('auth.resetPasswordConfirm.success')
               : t('auth.resetPasswordConfirm.description')}
@@ -132,6 +133,7 @@ export function ResetPasswordConfirm({
             <Label htmlFor='email'>{t('Email')}</Label>
             <Input
               id='email'
+              className={AUTH_INPUT_CLASS}
               type='email'
               value={email || ''}
               disabled
@@ -147,12 +149,13 @@ export function ResetPasswordConfirm({
                   id='password'
                   value={newPassword}
                   disabled
-                  className='font-mono'
+                  className='h-11 rounded-xl font-mono'
                 />
                 <Button
                   type='button'
                   size='icon'
                   variant='outline'
+                  className='size-11 rounded-xl'
                   onClick={handleCopy}
                 >
                   {copied ? (
@@ -169,7 +172,7 @@ export function ResetPasswordConfirm({
           )}
 
           <Button
-            className='w-full'
+            className='h-11 w-full rounded-full'
             onClick={
               newPassword
                 ? () => navigate({ to: '/sign-in', replace: true })

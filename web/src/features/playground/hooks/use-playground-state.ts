@@ -27,7 +27,17 @@ import {
   getInitialParameterEnabled,
   getInitialPlaygroundConfig,
   loadMessages,
+  createConversation,
+  getConversationMessagesKey,
+  getConversationTitle,
+  loadActiveConversationId,
+  loadConversations,
+  removeConversationMessages,
+  saveActiveConversationId,
+  saveConversations,
+  upsertConversation,
   type MessageStateUpdater,
+  type PlaygroundConversation,
 } from '../lib'
 import type {
   Message,
@@ -61,28 +71,77 @@ export function usePlaygroundState() {
   const [models, setModels] = useState<ModelOption[]>([])
   const [groups, setGroups] = useState<GroupOption[]>([])
 
-  const persistMessages = useCallback((messagesToSave: Message[]) => {
-    latestMessagesRef.current = messagesToSave
+  const [conversations, setConversations] =
+    useState<PlaygroundConversation[]>(loadConversations)
+  const [activeConversationId, setActiveConversationId] = useState(
+    loadActiveConversationId
+  )
+  const activeConversationIdRef = useRef(activeConversationId)
+  const configRef = useRef(config)
+  configRef.current = config
 
-    if (!hasLoadedMessagesRef.current) {
-      return
-    }
+  // Keep the list in step: listed once it has a user message, dropped when
+  // cleared.
+  const touchConversation = useCallback(
+    (id: string, messagesToSave: Message[]) => {
+      const title = getConversationTitle(messagesToSave)
+      setConversations((prev) => {
+        // A cleared conversation leaves the list until it is used again.
+        if (!title && !prev.some((item) => item.id === id)) return prev
+        const next = title
+          ? upsertConversation(prev, {
+              id,
+              title,
+              model: configRef.current.model,
+              updatedAt: Date.now(),
+            })
+          : prev.filter((item) => item.id !== id)
+        saveConversations(next)
+        return next
+      })
+    },
+    []
+  )
 
-    if (messagesSaveTimerRef.current !== null) {
-      window.clearTimeout(messagesSaveTimerRef.current)
-    }
+  const writeMessagesNow = useCallback(() => {
+    const id = activeConversationIdRef.current
+    saveMessages(latestMessagesRef.current, getConversationMessagesKey(id))
+    touchConversation(id, latestMessagesRef.current)
+  }, [touchConversation])
 
-    messagesSaveTimerRef.current = window.setTimeout(() => {
-      messagesSaveTimerRef.current = null
-      saveMessages(latestMessagesRef.current)
-    }, MESSAGE_SAVE_DEBOUNCE_MS)
-  }, [])
+  const flushPendingSave = useCallback(() => {
+    if (messagesSaveTimerRef.current === null) return
+    window.clearTimeout(messagesSaveTimerRef.current)
+    messagesSaveTimerRef.current = null
+    writeMessagesNow()
+  }, [writeMessagesNow])
+
+  const persistMessages = useCallback(
+    (messagesToSave: Message[]) => {
+      latestMessagesRef.current = messagesToSave
+
+      if (!hasLoadedMessagesRef.current) {
+        return
+      }
+
+      if (messagesSaveTimerRef.current !== null) {
+        window.clearTimeout(messagesSaveTimerRef.current)
+      }
+
+      messagesSaveTimerRef.current = window.setTimeout(() => {
+        messagesSaveTimerRef.current = null
+        writeMessagesNow()
+      }, MESSAGE_SAVE_DEBOUNCE_MS)
+    },
+    [writeMessagesNow]
+  )
 
   useEffect(() => {
     let cancelled = false
 
     window.setTimeout(() => {
-      const loadedMessages = loadMessages() ?? []
+      const id = activeConversationIdRef.current
+      const loadedMessages = loadMessages(getConversationMessagesKey(id)) ?? []
       if (cancelled) {
         return
       }
@@ -91,21 +150,67 @@ export function usePlaygroundState() {
       hasLoadedMessagesRef.current = true
       setMessages(loadedMessages)
       setIsLoadingMessages(false)
+      // History saved before conversations existed gets a list entry.
+      touchConversation(id, loadedMessages)
     }, 0)
 
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [touchConversation])
 
   useEffect(
     () => () => {
       if (messagesSaveTimerRef.current !== null) {
         window.clearTimeout(messagesSaveTimerRef.current)
-        saveMessages(latestMessagesRef.current)
+        saveMessages(
+          latestMessagesRef.current,
+          getConversationMessagesKey(activeConversationIdRef.current)
+        )
       }
     },
     []
+  )
+
+  const switchConversation = useCallback((id: string, next: Message[]) => {
+    activeConversationIdRef.current = id
+    saveActiveConversationId(id)
+    setActiveConversationId(id)
+    latestMessagesRef.current = next
+    setMessages(next)
+  }, [])
+
+  const selectConversation = useCallback(
+    (id: string) => {
+      if (id === activeConversationIdRef.current) return
+      flushPendingSave()
+      switchConversation(id, loadMessages(getConversationMessagesKey(id)) ?? [])
+    },
+    [flushPendingSave, switchConversation]
+  )
+
+  const startConversation = useCallback(() => {
+    flushPendingSave()
+    if (latestMessagesRef.current.length === 0) return
+    switchConversation(createConversation(configRef.current.model).id, [])
+  }, [flushPendingSave, switchConversation])
+
+  const deleteConversation = useCallback(
+    (id: string) => {
+      removeConversationMessages(id)
+      setConversations((prev) => {
+        const next = prev.filter((item) => item.id !== id)
+        saveConversations(next)
+        return next
+      })
+      if (id !== activeConversationIdRef.current) return
+      if (messagesSaveTimerRef.current !== null) {
+        window.clearTimeout(messagesSaveTimerRef.current)
+        messagesSaveTimerRef.current = null
+      }
+      switchConversation(createConversation(configRef.current.model).id, [])
+    },
+    [switchConversation]
   )
 
   // Update config with automatic save
@@ -165,6 +270,8 @@ export function usePlaygroundState() {
     isLoadingMessages,
     models,
     groups,
+    conversations,
+    activeConversationId,
 
     // Setters
     setModels,
@@ -176,5 +283,8 @@ export function usePlaygroundState() {
     updateMessages,
     clearMessages,
     resetConfig,
+    selectConversation,
+    startConversation,
+    deleteConversation,
   }
 }

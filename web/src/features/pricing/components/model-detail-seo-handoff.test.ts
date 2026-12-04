@@ -46,7 +46,7 @@ test('preserves server schema while loading and clears it for terminal empty sta
   )
   assert.match(
     modelDetailsSource,
-    /<StructuredData[\s\S]*id='lakelm-page-structured-data'[\s\S]*data=\{structuredData\}/
+    /<StructuredData[\s\S]*id='nexlane-page-structured-data'[\s\S]*data=\{structuredData\}/
   )
   assert.equal(modelDetailsSource.match(/\{structuredDataOwner\}/g)?.length, 4)
 })

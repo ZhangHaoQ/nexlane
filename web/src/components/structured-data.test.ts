@@ -154,14 +154,13 @@ describe('structured data lifecycle', () => {
       new URL('../features/docs/index.tsx', import.meta.url),
       'utf8'
     )
-    const solutionsSource = readFileSync(
-      new URL('../features/solutions/index.tsx', import.meta.url),
+    const openAICompatibleSource = readFileSync(
+      new URL('../features/openai-compatible-api/index.tsx', import.meta.url),
       'utf8'
     )
 
     assert.match(docsSource, /data=\{DOCS_STRUCTURED_DATA\}/)
     assert.match(docsSource, /preserveExisting/)
-    assert.match(solutionsSource, /data=\{structuredData\}/)
-    assert.match(solutionsSource, /preserveExisting/)
+    assert.match(openAICompatibleSource, /preserveExisting/)
   })
 })

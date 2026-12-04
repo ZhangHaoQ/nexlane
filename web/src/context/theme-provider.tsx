@@ -22,8 +22,10 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react'
+import { flushSync } from 'react-dom'
 
 import { getCookie, setCookie, removeCookie } from '@/lib/cookies'
 import {
@@ -73,6 +75,25 @@ function resolveTheme(theme: Theme): ResolvedTheme {
   return theme === 'system' ? getSystemTheme() : theme
 }
 
+/** Puts the resolved theme on <html> and keeps the browser chrome in step. */
+function applyThemeToDocument(resolved: ResolvedTheme) {
+  const root = window.document.documentElement
+  const presentation = getThemePresentation(resolved)
+  root.classList.remove('light', 'dark')
+  root.classList.add(resolved)
+  for (const meta of document.querySelectorAll<HTMLMetaElement>(
+    "meta[name='theme-color']"
+  )) {
+    meta.content = presentation.themeColor
+  }
+  const colorSchemeMeta = document.querySelector<HTMLMetaElement>(
+    "meta[name='color-scheme']"
+  )
+  if (colorSchemeMeta) {
+    colorSchemeMeta.content = presentation.colorScheme
+  }
+}
+
 function getStoredTheme(storageKey: string, fallback: Theme): Theme {
   const storedTheme = getCookie(storageKey) as Theme | undefined
   return storedTheme && THEMES.has(storedTheme) ? storedTheme : fallback
@@ -91,26 +112,24 @@ export function ThemeProvider({
     resolveTheme(getStoredTheme(storageKey, defaultTheme))
   )
 
+  // Where the last click landed: the theme change spreads out from there.
+  const lastPointer = useRef<{ x: number; y: number } | null>(null)
+
   useEffect(() => {
-    const root = window.document.documentElement
+    const remember = (event: PointerEvent) => {
+      lastPointer.current = { x: event.clientX, y: event.clientY }
+    }
+    window.addEventListener('pointerdown', remember, { capture: true })
+    return () =>
+      window.removeEventListener('pointerdown', remember, { capture: true })
+  }, [])
+
+  useEffect(() => {
     const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
 
     const applyTheme = () => {
       const nextResolvedTheme = theme === 'system' ? getSystemTheme() : theme
-      const presentation = getThemePresentation(nextResolvedTheme)
-      root.classList.remove('light', 'dark')
-      root.classList.add(nextResolvedTheme)
-      for (const meta of document.querySelectorAll<HTMLMetaElement>(
-        "meta[name='theme-color']"
-      )) {
-        meta.content = presentation.themeColor
-      }
-      const colorSchemeMeta = document.querySelector<HTMLMetaElement>(
-        "meta[name='color-scheme']"
-      )
-      if (colorSchemeMeta) {
-        colorSchemeMeta.content = presentation.colorScheme
-      }
+      applyThemeToDocument(nextResolvedTheme)
       setResolvedTheme(nextResolvedTheme)
     }
 
@@ -122,9 +141,51 @@ export function ThemeProvider({
   }, [theme])
 
   const setTheme = useCallback(
-    (theme: Theme) => {
-      setCookie(storageKey, theme, THEME_COOKIE_MAX_AGE)
-      _setTheme(theme)
+    (nextTheme: Theme) => {
+      setCookie(storageKey, nextTheme, THEME_COOKIE_MAX_AGE)
+      const root = document.documentElement
+      const nextResolved = resolveTheme(nextTheme)
+      const changesColors = !root.classList.contains(nextResolved)
+      const reduceMotion = window.matchMedia(
+        '(prefers-reduced-motion: reduce)'
+      ).matches
+      if (!changesColors || reduceMotion || !document.startViewTransition) {
+        _setTheme(nextTheme)
+        return
+      }
+
+      // Reveal the new theme as a circle growing from the click.
+      const x = lastPointer.current?.x ?? window.innerWidth - 40
+      const y = lastPointer.current?.y ?? 32
+      const radius = Math.hypot(
+        Math.max(x, window.innerWidth - x),
+        Math.max(y, window.innerHeight - y)
+      )
+      root.classList.add('theme-switching')
+      const transition = document.startViewTransition(() => {
+        applyThemeToDocument(nextResolved)
+        flushSync(() => _setTheme(nextTheme))
+      })
+      transition.ready
+        .then(() => {
+          root.animate(
+            {
+              clipPath: [
+                `circle(0px at ${x}px ${y}px)`,
+                `circle(${radius}px at ${x}px ${y}px)`,
+              ],
+            },
+            {
+              duration: 520,
+              easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
+              pseudoElement: '::view-transition-new(root)',
+            }
+          )
+        })
+        .catch(() => undefined)
+      transition.finished
+        .finally(() => root.classList.remove('theme-switching'))
+        .catch(() => undefined)
     },
     [storageKey]
   )

@@ -28,23 +28,12 @@ import {
   SITE_SOCIAL_IMAGE_PATH,
 } from '@/lib/site-identity'
 
-const INDEXABLE_PUBLIC_PATHS = [
-  '/',
-  '/pricing',
-  '/about',
-  '/docs',
-  '/roleplay-ai-api',
-  '/character-chat-api',
-  '/ai-companion-api',
-] as const
+const INDEXABLE_PUBLIC_PATHS = ['/', '/pricing', '/about', '/docs'] as const
 
 describe('social image metadata', () => {
   test('matches the compact physical JPEG', () => {
     const image = readFileSync(
       new URL(`../../public${SITE_SOCIAL_IMAGE_PATH}`, import.meta.url)
-    )
-    const sourcePng = readFileSync(
-      new URL('../../public/lakelm-social-card.png', import.meta.url)
     )
     const startOfFrameMarkers = new Set([
       0xc0, 0xc1, 0xc2, 0xc3, 0xc5, 0xc6, 0xc7, 0xc9, 0xca, 0xcb, 0xcd, 0xce,
@@ -80,7 +69,6 @@ describe('social image metadata', () => {
       height: SOCIAL_IMAGE_METADATA.height,
     })
     assert.equal(SOCIAL_IMAGE_METADATA.type, 'image/jpeg')
-    assert.ok(image.byteLength < sourcePng.byteLength * 0.25)
   })
 
   test('keeps the static HTML fallback aligned', () => {

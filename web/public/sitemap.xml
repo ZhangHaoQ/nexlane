@@ -1,47 +1,32 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://lakelm.com/</loc>
+    <loc>https://nexlane.com/</loc>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://lakelm.com/pricing</loc>
+    <loc>https://nexlane.com/pricing</loc>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://lakelm.com/docs</loc>
+    <loc>https://nexlane.com/docs</loc>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://lakelm.com/openai-compatible-api</loc>
+    <loc>https://nexlane.com/openai-compatible-api</loc>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://lakelm.com/llm-cost-calculator</loc>
+    <loc>https://nexlane.com/llm-cost-calculator</loc>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://lakelm.com/roleplay-ai-api</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://lakelm.com/character-chat-api</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://lakelm.com/ai-companion-api</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://lakelm.com/about</loc>
+    <loc>https://nexlane.com/about</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>

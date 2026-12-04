@@ -25,7 +25,7 @@ const hookSource = readFileSync(
   'utf8'
 )
 
-test('opens the default LakeLM documentation route as an internal page', () => {
+test('opens the default Nexlane documentation route as an internal page', () => {
   assert.match(hookSource, /href: '\/docs'/)
   assert.match(hookSource, /external: \/\^https\?:\\\/\\\//)
 })

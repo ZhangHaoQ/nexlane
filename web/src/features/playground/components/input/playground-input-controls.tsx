@@ -39,6 +39,8 @@ type PlaygroundInputControlsProps = {
   onStop?: () => void
   text: string
   tools: ReactNode
+  /** The page header already shows the selector on desktop. */
+  hideDesktopSelector?: boolean
 }
 
 export function PlaygroundInputControls({
@@ -54,6 +56,7 @@ export function PlaygroundInputControls({
   onStop,
   text,
   tools,
+  hideDesktopSelector = false,
 }: PlaygroundInputControlsProps) {
   const { t } = useTranslation()
   const { canSubmit, isSelectorDisabled, shouldShowStop } =
@@ -117,7 +120,7 @@ export function PlaygroundInputControls({
       </div>
 
       <div className='hidden min-w-0 items-center gap-2 md:flex'>
-        {renderSelector()}
+        {hideDesktopSelector ? null : renderSelector()}
         {renderSubmitButton()}
       </div>
     </div>

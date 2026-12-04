@@ -34,16 +34,17 @@ const PERIOD_DESCRIPTIONS: Record<RankingPeriod, string> = {
   year: 'Weekly token usage by model across the past year',
 }
 
+// Same palette as the console charts, so a model keeps one colour across pages.
 const MODEL_COLOURS = [
-  '#3765f0',
-  '#55b9e9',
-  '#8b5cf6',
-  '#14b8a6',
-  '#f59e0b',
-  '#ec4899',
-  '#84cc16',
-  '#f97316',
   '#6366f1',
+  '#38bdf8',
+  '#a78bfa',
+  '#34d399',
+  '#fbbf24',
+  '#f472b6',
+  '#2dd4bf',
+  '#fb923c',
+  '#818cf8',
   '#94a3b8',
 ]
 

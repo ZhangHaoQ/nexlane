@@ -16,18 +16,15 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-export const TOAST_HOST_REQUESTED_EVENT = 'lakelm:toast-host-requested'
+export const TOAST_HOST_REQUESTED_EVENT = 'nexlane:toast-host-requested'
 
 const TOASTLESS_PUBLIC_PATHS = new Set([
   '/',
   '/about',
-  '/ai-companion-api',
-  '/character-chat-api',
   '/docs',
   '/pricing',
   '/privacy-policy',
   '/rankings',
-  '/roleplay-ai-api',
   '/user-agreement',
 ])
 

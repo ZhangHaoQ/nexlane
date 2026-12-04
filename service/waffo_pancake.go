@@ -251,8 +251,8 @@ func ResolveWaffoPancakeSubscriptionTradeNo(event *WaffoPancakeWebhookEvent) (st
 // Deterministic default names for "+ Create": stable bodies mean stable
 // X-Idempotency-Key, which lets Pancake dedupe retries server-side.
 const (
-	defaultWaffoPancakeStoreName   = "lakelm-store"
-	defaultWaffoPancakeProductName = "lakelm-wallet-topup"
+	defaultWaffoPancakeStoreName   = "nexlane-store"
+	defaultWaffoPancakeProductName = "nexlane-wallet-topup"
 )
 
 // CreateWaffoPancakePrimaryStore creates a Pancake Store using in-flight

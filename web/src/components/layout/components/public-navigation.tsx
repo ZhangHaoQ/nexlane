@@ -23,6 +23,16 @@ import { cn } from '@/lib/utils'
 
 import type { TopNavLink } from '../types'
 
+/** Brand bar entry: indigo underline rail marks the active route. */
+const NAV_LINK_CLASS = cn(
+  'relative inline-flex h-9 items-center rounded-lg px-3 text-sm font-medium whitespace-nowrap',
+  'text-muted-foreground transition-colors outline-none select-none',
+  'hover:text-foreground hover:bg-accent/60 focus-visible:ring-ring/40 focus-visible:ring-2',
+  'data-active:text-foreground',
+  'after:bg-primary after:absolute after:inset-x-3 after:-bottom-[calc((var(--app-header-height,3.5rem)-2.25rem)/2)] after:h-0.5 after:rounded-full after:opacity-0 after:transition-opacity',
+  'data-active:after:opacity-100'
+)
+
 interface PublicNavigationProps {
   /**
    * Custom navigation links
@@ -48,7 +58,7 @@ export function PublicNavigation({
   const links = providedLinks ?? dynamicLinks
 
   return (
-    <nav className={cn('hidden items-center gap-1 md:flex', className)}>
+    <nav className={cn('hidden items-center gap-0.5 md:flex', className)}>
       {links.map((link) => {
         // Handle external links
         if (link.external) {
@@ -63,7 +73,7 @@ export function PublicNavigation({
                   : 'noopener noreferrer'
               }
               className={cn(
-                'text-muted-foreground hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground inline-flex h-9 w-max items-center justify-center rounded-md bg-transparent px-4 py-2 text-sm font-medium transition-colors focus:outline-none',
+                NAV_LINK_CLASS,
                 link.disabled && 'pointer-events-none opacity-50'
               )}
             >
@@ -77,8 +87,9 @@ export function PublicNavigation({
             key={`${link.href}-${link.title}`}
             to={link.href}
             rel={link.nofollow ? 'nofollow' : undefined}
+            activeProps={{ 'data-active': true }}
             className={cn(
-              'text-muted-foreground hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground inline-flex h-9 w-max items-center justify-center rounded-md bg-transparent px-4 py-2 text-sm font-medium transition-colors focus:outline-none',
+              NAV_LINK_CLASS,
               link.disabled && 'pointer-events-none opacity-50'
             )}
           >

@@ -64,8 +64,9 @@ interface LogsFilterFieldProps {
 export function LogsFilterField(props: LogsFilterFieldProps) {
   return (
     <div
+      data-wide={props.wide || undefined}
       className={cn(
-        'min-w-0 [&_[data-slot=select-trigger]]:w-full [&_[data-slot=select-trigger]]:text-sm [&_[data-slot=select-value]]:leading-5',
+        'min-w-0 [&_[data-slot=select-trigger]]:h-9 [&_[data-slot=select-trigger]]:w-full [&_[data-slot=select-trigger]]:rounded-lg [&_[data-slot=select-trigger]]:text-sm [&_[data-slot=select-value]]:leading-5',
         props.wide && 'sm:col-span-2',
         props.className
       )}
@@ -79,7 +80,10 @@ export function LogsFilterInput(props: ComponentProps<typeof Input>) {
   return (
     <Input
       {...props}
-      className={cn('h-8 min-w-0 text-sm leading-5', props.className)}
+      className={cn(
+        'h-9 min-w-0 rounded-lg text-sm leading-5',
+        props.className
+      )}
     />
   )
 }
@@ -242,37 +246,30 @@ export function LogsFilterToolbar<TData>(props: LogsFilterToolbarProps<TData>) {
     )
   }
 
+  // Desktop: the filters fill one row, advanced filters follow in the same
+  // rhythm, then the result stats sit opposite the actions.
+  const fieldRowClass =
+    'flex min-w-0 flex-wrap items-center gap-2 [&>*]:w-full sm:[&>*]:w-auto sm:[&>*]:min-w-36 sm:[&>*]:flex-1 sm:[&>[data-wide]]:w-72 sm:[&>[data-wide]]:flex-none'
+
   return (
-    <div
-      className={cn(
-        'bg-card/50 rounded-lg border p-2.5 sm:p-3',
-        props.className
-      )}
-    >
-      <div className='flex flex-wrap items-start gap-2'>
-        <div className='grid min-w-0 flex-1 grid-cols-1 gap-2 sm:grid-cols-[repeat(auto-fit,minmax(10rem,1fr))]'>
-          {props.primaryFilters}
-        </div>
-        {advancedToggle && (
-          <div className='flex shrink-0 items-center justify-end'>
-            {advancedToggle}
-          </div>
-        )}
-      </div>
+    <div className={cn('flex flex-col gap-3', props.className)}>
+      <div className={fieldRowClass}>{props.primaryFilters}</div>
 
       {advancedOpen && props.advancedFilters && (
-        <div className='mt-2 grid grid-cols-1 gap-2 sm:grid-cols-[repeat(auto-fit,minmax(10rem,1fr))]'>
-          {props.advancedFilters}
-        </div>
+        <div className={fieldRowClass}>{props.advancedFilters}</div>
       )}
 
-      <div className='mt-2 flex flex-wrap items-center gap-2'>
-        {props.stats}
-        <div className='ms-auto flex flex-wrap items-center justify-end gap-1.5 sm:gap-2'>
+      <div className='flex flex-wrap items-center justify-between gap-2'>
+        <div className='flex min-w-0 flex-wrap items-center gap-2'>
+          {props.stats}
+        </div>
+        <div className='ms-auto flex shrink-0 flex-wrap items-center gap-1.5 sm:gap-2'>
+          {advancedToggle}
           {props.actionStart}
           <Button
             type='button'
             variant='outline'
+            className='rounded-lg'
             onClick={props.onReset}
             disabled={!props.hasActiveFilters}
           >
@@ -280,6 +277,7 @@ export function LogsFilterToolbar<TData>(props: LogsFilterToolbarProps<TData>) {
           </Button>
           <Button
             type='button'
+            className='rounded-lg'
             onClick={props.onSearch}
             disabled={props.searchLoading}
           >

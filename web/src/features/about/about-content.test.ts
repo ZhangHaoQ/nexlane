@@ -19,10 +19,10 @@ For commercial licensing, please contact support@quantumnous.com
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 
-import { isLegacyLakeLMAboutContent } from './about-content'
+import { isLegacyNexlaneAboutContent } from './about-content'
 
 describe('About content fallback', () => {
-  test('recognizes the temporary LakeLM About fragment from production', () => {
+  test('recognizes the temporary Nexlane About fragment from production', () => {
     const legacyHtml = `
       <section>
         <p>LakeLM gives developers one API for accessing the AI models they need.</p>
@@ -32,12 +32,12 @@ describe('About content fallback', () => {
       </section>
     `
 
-    assert.equal(isLegacyLakeLMAboutContent(legacyHtml), true)
+    assert.equal(isLegacyNexlaneAboutContent(legacyHtml), true)
   })
 
   test('preserves genuinely custom About content', () => {
     assert.equal(
-      isLegacyLakeLMAboutContent(
+      isLegacyNexlaneAboutContent(
         '<article><h1>Our infrastructure</h1><p>Regional routing details.</p></article>'
       ),
       false

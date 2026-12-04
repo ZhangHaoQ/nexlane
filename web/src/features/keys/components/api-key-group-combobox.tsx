@@ -105,7 +105,7 @@ export function ApiKeyGroupCombobox({
             data-auto-group-effect={isAutoSelected ? 'trigger' : undefined}
             disabled={disabled}
             className={cn(
-              'border-input bg-muted/40 hover:bg-muted/55 hover:text-foreground active:bg-background data-popup-open:border-ring data-popup-open:bg-background data-popup-open:ring-ring/20 relative h-auto min-h-14 w-full justify-between gap-2 rounded-lg px-3 py-2 text-start shadow-none transition-[background-color,border-color,box-shadow] duration-150 data-popup-open:ring-[3px] sm:min-h-20 sm:gap-3 sm:px-4 sm:py-3',
+              'bg-muted/70 hover:border-border hover:bg-muted/70 hover:text-foreground active:bg-background data-popup-open:border-primary/60 data-popup-open:bg-background data-popup-open:ring-primary/15 dark:bg-muted/60 relative h-auto min-h-11 w-full justify-between gap-2 rounded-lg border-transparent px-3 py-1.5 text-start shadow-none transition-[background-color,border-color,box-shadow] duration-150 data-popup-open:ring-2 sm:gap-3',
               isAutoSelected &&
                 cn(
                   AUTO_GROUP_FRAME_CLASS_NAME,

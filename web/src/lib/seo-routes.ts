@@ -26,9 +26,6 @@ const ENGLISH_MARKETING_PATHS = new Set([
   '/docs',
   '/pricing',
   '/rankings',
-  '/roleplay-ai-api',
-  '/character-chat-api',
-  '/ai-companion-api',
   '/openai-compatible-api',
   '/llm-cost-calculator',
 ])

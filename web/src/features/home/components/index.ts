@@ -17,10 +17,9 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 export { CTA } from './sections/cta'
-export { ConversationPlatform } from './sections/conversation-platform'
-export { ConversationProof } from './sections/conversation-proof'
-export { Features } from './sections/features'
 export { FAQ } from './sections/faq'
+export { FeaturedModels } from './sections/featured-models'
 export { Hero } from './sections/hero'
 export { HowItWorks } from './sections/how-it-works'
-export { Stats } from './sections/stats'
+export { Providers } from './sections/providers'
+export { Steps } from './sections/steps'

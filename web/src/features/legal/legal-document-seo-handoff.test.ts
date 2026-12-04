@@ -49,6 +49,6 @@ test('owns page structured data only after inline content is verified', () => {
   assert.match(legalDocumentSource, /hasInlineContent\s*\?\s*\(/)
   assert.match(
     legalDocumentSource,
-    /querySelector\('#lakelm-page-structured-data'\)\?\.remove\(\)/
+    /querySelector\('#nexlane-page-structured-data'\)\?\.remove\(\)/
   )
 })

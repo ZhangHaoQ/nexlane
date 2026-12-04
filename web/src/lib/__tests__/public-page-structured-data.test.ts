@@ -76,7 +76,7 @@ import {
 } from '../solution-structured-data'
 
 describe('site structured data', () => {
-  test('describes the LakeLM entity without leaking it into custom brands', () => {
+  test('describes the Nexlane entity without leaking it into custom brands', () => {
     const lakeLm = JSON.stringify(createSiteStructuredData(SITE_BRAND))
     const customBrand = JSON.stringify(createSiteStructuredData('Example API'))
 
@@ -99,7 +99,7 @@ describe('home structured data', () => {
 
     assert.match(serialized, /"@type":"WebPage"/)
     assert.match(serialized, /"@type":"FAQPage"/)
-    assert.match(serialized, /https:\/\/lakelm\.com\/#website/)
+    assert.match(serialized, /https:\/\/nexlane\.com\/#website/)
     assert.equal(HOME_FAQ_ITEMS.length, 6)
     for (const item of HOME_FAQ_ITEMS) {
       assert.ok(serialized.includes(item.question))
@@ -145,8 +145,8 @@ describe('core public page structured data', () => {
     const serialized = JSON.stringify(PRICING_STRUCTURED_DATA)
 
     assert.match(serialized, /"@type":"FAQPage"/)
-    assert.match(serialized, /https:\/\/lakelm\.com\/pricing#faq/)
-    assert.match(serialized, /https:\/\/lakelm\.com\/pricing#webpage/)
+    assert.match(serialized, /https:\/\/nexlane\.com\/pricing#faq/)
+    assert.match(serialized, /https:\/\/nexlane\.com\/pricing#webpage/)
     assert.equal(PRICING_FAQ_ITEMS.length, 3)
     for (const item of PRICING_FAQ_ITEMS) {
       assert.ok(serialized.includes(item.question))
@@ -171,7 +171,7 @@ describe('core public page structured data', () => {
     assert.ok(page)
     assert.ok(catalog)
     assert.deepEqual(page.mainEntity, {
-      '@id': 'https://lakelm.com/pricing#model-catalog',
+      '@id': 'https://nexlane.com/pricing#model-catalog',
     })
     assert.equal(catalog['numberOfItems'], 2)
     assert.deepEqual(catalog['itemListElement'], [
@@ -179,13 +179,13 @@ describe('core public page structured data', () => {
         '@type': 'ListItem',
         position: 1,
         name: 'zeta/model',
-        url: 'https://lakelm.com/pricing/zeta%2Fmodel',
+        url: 'https://nexlane.com/pricing/zeta%2Fmodel',
       },
       {
         '@type': 'ListItem',
         position: 2,
         name: 'alpha & beta',
-        url: 'https://lakelm.com/pricing/alpha%20%26%20beta',
+        url: 'https://nexlane.com/pricing/alpha%20%26%20beta',
       },
     ])
     assert.ok(data['@graph'].some((item) => item['@type'] === 'FAQPage'))
@@ -221,8 +221,8 @@ describe('core public page structured data', () => {
     const serialized = JSON.stringify(RANKINGS_STRUCTURED_DATA)
 
     assert.match(serialized, /"@type":"FAQPage"/)
-    assert.match(serialized, /https:\/\/lakelm\.com\/rankings#faq/)
-    assert.match(serialized, /https:\/\/lakelm\.com\/rankings#webpage/)
+    assert.match(serialized, /https:\/\/nexlane\.com\/rankings#faq/)
+    assert.match(serialized, /https:\/\/nexlane\.com\/rankings#webpage/)
     assert.equal(RANKINGS_FAQ_ITEMS.length, 3)
     for (const item of RANKINGS_FAQ_ITEMS) {
       assert.ok(serialized.includes(item.question))
@@ -248,7 +248,7 @@ describe('core public page structured data', () => {
     assert.ok(page)
     assert.ok(rankingList)
     assert.deepEqual(page.mainEntity, {
-      '@id': 'https://lakelm.com/rankings#model-ranking',
+      '@id': 'https://nexlane.com/rankings#model-ranking',
     })
     assert.equal(rankingList['name'], 'AI Model Rankings · Month')
     assert.equal(rankingList['inLanguage'], 'en')
@@ -262,13 +262,13 @@ describe('core public page structured data', () => {
         '@type': 'ListItem',
         position: 1,
         name: 'zeta/model',
-        url: 'https://lakelm.com/pricing/zeta%2Fmodel',
+        url: 'https://nexlane.com/pricing/zeta%2Fmodel',
       },
       {
         '@type': 'ListItem',
         position: 2,
         name: 'alpha & beta',
-        url: 'https://lakelm.com/pricing/alpha%20%26%20beta',
+        url: 'https://nexlane.com/pricing/alpha%20%26%20beta',
       },
     ])
     assert.ok(data['@graph'].some((item) => item['@type'] === 'FAQPage'))
@@ -415,9 +415,9 @@ describe('core public page structured data', () => {
 
   test('keeps the default About page aligned with the visible language', () => {
     const localizedPage = {
-      name: '关于 LakeLM',
+      name: '关于 Nexlane',
       description: '本地化的 About 页面说明',
-      breadcrumbName: '关于 LakeLM',
+      breadcrumbName: '关于 Nexlane',
     }
     const data = createAboutStructuredData(localizedPage, 'zh-CN')
     const page = data['@graph'][0]
@@ -460,9 +460,8 @@ describe('English guide structured data', () => {
       solutionStructuredContentManifest
     )
     const slugs: SolutionSlug[] = [
-      'roleplay-ai-api',
-      'character-chat-api',
-      'ai-companion-api',
+      'openai-compatible-api',
+      'llm-cost-calculator',
     ]
     for (const slug of slugs) {
       const content = solutionStructuredContentManifest[slug]
@@ -482,7 +481,7 @@ describe('English guide structured data', () => {
 describe('model detail FAQ content', () => {
   test('keeps the model H1, visible evaluation intro, and pricing breadcrumb in Schema', () => {
     const modelName = 'vendor/example-model'
-    const canonical = 'https://lakelm.com/pricing/vendor%2Fexample-model'
+    const canonical = 'https://nexlane.com/pricing/vendor%2Fexample-model'
     const description = '本地化的可见模型评估简介'
     const breadcrumbName = 'AI 模型定价'
     const faqItems = createLocalizedModelDetailFaqItems(
@@ -531,7 +530,7 @@ describe('model detail FAQ content', () => {
   test('uses one translated FAQ result for visible copy and structured data', () => {
     const translations = new Map([
       [
-        'How should I test {{modelName}} for roleplay or character chat?',
+        'How should I test {{modelName}} for my workload?',
         '如何测试 {{modelName}} 是否适合角色扮演或角色聊天？',
       ],
       [

@@ -235,14 +235,14 @@ func (a *Adaptor) SetupRequestHeader(c *gin.Context, header *http.Header, info *
 		if header.Get("HTTP-Referer") == "" {
 			referer := strings.TrimSpace(system_setting.ServerAddress)
 			if referer == "" || referer == "http://localhost:3000" {
-				referer = "https://lakelm.com"
+				referer = "https://nexlane.com"
 			}
 			header.Set("HTTP-Referer", referer)
 		}
 		if header.Get("X-OpenRouter-Title") == "" {
 			title := strings.TrimSpace(common.SystemName)
 			if title == "" {
-				title = "LakeLM"
+				title = "Nexlane"
 			}
 			header.Set("X-OpenRouter-Title", title)
 		}

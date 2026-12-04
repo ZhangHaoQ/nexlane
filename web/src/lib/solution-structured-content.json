@@ -1,73 +1,16 @@
 {
-  "roleplay-ai-api": {
-    "label": "Roleplay AI API",
-    "title": "Roleplay AI API for character-driven products",
-    "summary": "Compare and access language models for roleplay, scene-based dialogue, and long-form character interaction. Evaluate persona consistency, creative pacing, context support, and token cost before you commit traffic.",
-    "faq": [
-      {
-        "question": "What is a roleplay AI API?",
-        "answer": "A roleplay AI API lets an application send character instructions, conversation history, and user messages to a language model, then receive generated dialogue or narration. The important product work is choosing a model and prompt structure that fit the intended characters, audience, and session length."
-      },
-      {
-        "question": "How should I choose a model for roleplay?",
-        "answer": "Compare persona consistency, scene tracking, prose style, initiative, latency, safety behavior, context support, and total session cost. Use your own characters and multi-turn test scripts because short generic benchmarks do not represent a complete roleplay session."
-      },
-      {
-        "question": "Can I compare roleplay model pricing on LakeLM?",
-        "answer": "Yes. The model catalog shows available input and output token pricing and other model details. Cost estimates should include the full conversation history, output length, retries, and any provider-specific charges."
-      }
-    ]
-  },
-  "character-chat-api": {
-    "label": "Character Chat API",
-    "title": "Character chat API for consistent multi-turn dialogue",
-    "summary": "Build character chat with models selected around voice, memory context, natural dialogue, and longer conversations. Compare token pricing and test model changes without tying the product to a single candidate.",
-    "faq": [
-      {
-        "question": "What does a character chat API need to support?",
-        "answer": "At minimum, the application needs to send character instructions, recent conversation history, and the new user message. Production systems also need token budgeting, error handling, model-specific parameter checks, moderation appropriate to the product, and a clear data policy."
-      },
-      {
-        "question": "How do I reduce character drift?",
-        "answer": "Keep character rules concise and non-contradictory, manage the conversation context deliberately, summarize durable facts when needed, and test the same long-form scenarios across model candidates. Model choice matters, but prompt and memory design matter too."
-      },
-      {
-        "question": "Can I switch character chat models later?",
-        "answer": "A familiar request workflow can make model evaluation easier, but models differ in supported parameters, context behavior, safety settings, and output style. Validate those differences before moving production traffic."
-      }
-    ]
-  },
-  "ai-companion-api": {
-    "label": "AI Companion API",
-    "title": "AI companion API for thoughtful conversation products",
-    "summary": "Compare models for companion experiences that need conversational warmth, continuity, response speed, safety, and predictable operating cost. Build for user agency without manipulative or dependency-oriented product claims.",
-    "faq": [
-      {
-        "question": "What is an AI companion API?",
-        "answer": "An AI companion API connects a conversational application to a language model that generates responses from the product’s instructions and conversation context. The surrounding application remains responsible for memory design, privacy, safety, user controls, and how the experience is presented."
-      },
-      {
-        "question": "How should I evaluate an AI companion model?",
-        "answer": "Test emotional nuance, continuity, latency, repetition, safety behavior, user agency, context support, and full-session cost. Include difficult and ambiguous prompts rather than only friendly demonstrations."
-      },
-      {
-        "question": "Does LakeLM store companion conversations?",
-        "answer": "Review the current LakeLM privacy policy and the terms of the selected model or provider before production use. Your own application should disclose what it sends, how long it retains data, and what controls are available to users."
-      }
-    ]
-  },
   "openai-compatible-api": {
     "label": "OpenAI-Compatible API",
     "title": "Move a Chat Completions integration with a small, reviewable change",
-    "summary": "Use the OpenAI SDK pattern you already know with the LakeLM base URL, an API key, and an available model ID. Check model-specific parameters and endpoint support before moving production traffic.",
+    "summary": "Use the OpenAI SDK pattern you already know with the Nexlane base URL, an API key, and an available model ID. Check model-specific parameters and endpoint support before moving production traffic.",
     "faq": [
       {
-        "question": "Is LakeLM a drop-in replacement for every OpenAI endpoint?",
-        "answer": "No. The compatibility guidance on this page covers the Chat Completions workflow shown in the LakeLM quickstart. Endpoint availability, request parameters, tool behavior, and response details can vary by model and provider, so validate the exact workflow your application uses."
+        "question": "Is Nexlane a drop-in replacement for every OpenAI endpoint?",
+        "answer": "No. The compatibility guidance on this page covers the Chat Completions workflow shown in the Nexlane quickstart. Endpoint availability, request parameters, tool behavior, and response details can vary by model and provider, so validate the exact workflow your application uses."
       },
       {
         "question": "What usually changes in an OpenAI SDK integration?",
-        "answer": "For the supported Chat Completions workflow, configure the LakeLM base URL, use a LakeLM API key, and replace the model value with an available LakeLM model ID. Keep secrets on a trusted server and test streaming, tools, structured output, and error handling separately when your application depends on them."
+        "answer": "For the supported Chat Completions workflow, configure the Nexlane base URL, use a Nexlane API key, and replace the model value with an available Nexlane model ID. Keep secrets on a trusted server and test streaming, tools, structured output, and error handling separately when your application depends on them."
       },
       {
         "question": "Can I switch models without changing application code?",

@@ -16,7 +16,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-const LEGACY_LAKELM_ABOUT_MARKERS = [
+const LEGACY_NEXLANE_ABOUT_MARKERS = [
   'LakeLM gives developers one API for accessing the AI models they need.',
   'Why developers choose LakeLM',
   'Competitive pricing that makes every budget go further',
@@ -26,10 +26,12 @@ const LEGACY_LAKELM_ABOUT_MARKERS = [
 /**
  * The production database may still contain the short, pre-redesign About
  * fragment. It was intended as temporary copy and has no layout system, so it
- * must not override the richer built-in LakeLM page.
+ * must not override the richer built-in Nexlane page.
  */
-export function isLegacyLakeLMAboutContent(content: string): boolean {
-  return LEGACY_LAKELM_ABOUT_MARKERS.every((marker) => content.includes(marker))
+export function isLegacyNexlaneAboutContent(content: string): boolean {
+  return LEGACY_NEXLANE_ABOUT_MARKERS.every((marker) =>
+    content.includes(marker)
+  )
 }
 
 export function hasContentHeading(

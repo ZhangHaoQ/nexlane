@@ -295,6 +295,7 @@ func migrateDB() error {
 		&FeishuNotification{},
 		&FeishuMonitorCursor{},
 		&StripeNotificationLink{},
+		&VoiceClone{},
 		&CasbinRule{},
 		&AuthzRole{},
 	)
@@ -363,6 +364,7 @@ func migrateDBFast() error {
 		{&FeishuNotification{}, "FeishuNotification"},
 		{&FeishuMonitorCursor{}, "FeishuMonitorCursor"},
 		{&StripeNotificationLink{}, "StripeNotificationLink"},
+		{&VoiceClone{}, "VoiceClone"},
 	}
 	// 动态计算migration数量，确保errChan缓冲区足够大
 	errChan := make(chan error, len(migrations))

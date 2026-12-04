@@ -43,26 +43,22 @@ export function Search({
     <Button
       variant='outline'
       className={cn(
-        'bg-muted/25 group text-muted-foreground hover:bg-accent relative h-8 rounded-md text-sm font-normal shadow-none',
+        'bg-muted/70 hover:border-border group text-muted-foreground hover:bg-muted/70 hover:text-foreground relative h-9 gap-2 rounded-full border-transparent text-[13px] font-normal shadow-none dark:bg-muted/60',
         compact
-          ? 'w-8 shrink-0 justify-center p-0 2xl:w-64 2xl:justify-start 2xl:pe-12'
-          : 'w-full flex-1 justify-start sm:w-40 sm:pe-12 md:flex-none lg:w-52 xl:w-64',
+          ? 'w-9 shrink-0 justify-center p-0 2xl:w-44 2xl:justify-start 2xl:ps-3 2xl:pe-12'
+          : 'w-full flex-1 justify-start ps-3 sm:w-40 sm:pe-14 md:flex-none lg:w-52 xl:w-64',
         className
       )}
       onClick={() => setOpen(true)}
       aria-label={resolvedPlaceholder}
     >
-      <SearchIcon
-        aria-hidden='true'
-        className='absolute start-1.5 top-1/2 -translate-y-1/2'
-        size={16}
-      />
-      <span className={cn('ms-4', compact && 'hidden 2xl:inline')}>
+      <SearchIcon aria-hidden='true' className='shrink-0' size={16} />
+      <span className={cn('truncate', compact && 'hidden 2xl:inline')}>
         {resolvedPlaceholder}
       </span>
       <kbd
         className={cn(
-          'bg-muted group-hover:bg-accent pointer-events-none absolute end-[0.3rem] top-[0.3rem] hidden h-5 items-center gap-1 rounded border px-1.5 font-mono text-[10px] font-medium opacity-100 select-none',
+          'bg-background text-muted-foreground pointer-events-none absolute end-1.5 top-1/2 hidden h-6 -translate-y-1/2 items-center gap-0.5 rounded-full border px-2 font-mono text-[10px] font-medium select-none',
           compact ? '2xl:flex' : 'sm:flex'
         )}
       >

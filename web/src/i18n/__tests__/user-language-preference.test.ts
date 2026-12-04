@@ -31,7 +31,7 @@ test('latest language selection wins and account writes remain ordered', async (
   const previousAuth = useAuthStore.getState().auth
   const previousAdapter = api.defaults.adapter
   try {
-    const older = changeInterfaceLanguage('ja')
+    const older = changeInterfaceLanguage('zh')
     const latest = changeInterfaceLanguage('en')
     assert.equal(await older, false)
     assert.equal(await latest, true)
@@ -67,12 +67,12 @@ test('latest language selection wins and account writes remain ordered', async (
         headers: {},
       }
     }
-    const first = setUserInterfaceLanguage('ja')
+    const first = setUserInterfaceLanguage('zh')
     await requested
     const second = setUserInterfaceLanguage('en')
     release()
     await Promise.all([first, second])
-    assert.deepEqual(writes, ['ja', 'en'])
+    assert.deepEqual(writes, ['zh', 'en'])
     assert.equal(i18n.language, 'en')
     assert.deepEqual(
       JSON.parse(useAuthStore.getState().auth.user?.setting as string),
@@ -87,10 +87,10 @@ test('latest language selection wins and account writes remain ordered', async (
       headers: {},
     })
     await assert.rejects(
-      setUserInterfaceLanguage('ja'),
+      setUserInterfaceLanguage('zh'),
       /Failed to update settings/
     )
-    assert.equal(i18n.language, 'ja')
+    assert.equal(i18n.language, 'zh')
     assert.equal(
       JSON.parse(useAuthStore.getState().auth.user?.setting as string).language,
       'en'

@@ -18,14 +18,10 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { Link } from '@tanstack/react-router'
 import type { ColumnDef } from '@tanstack/react-table'
+import type { CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import {
-  BadgeCell,
-  BadgeListCell,
-  DataTableColumnHeader,
-} from '@/components/data-table'
-import { StatusBadge } from '@/components/status-badge'
+import { BadgeListCell, DataTableColumnHeader } from '@/components/data-table'
 import { getLobeIcon } from '@/lib/lobe-icon'
 
 import { DEFAULT_TOKEN_UNIT } from '../constants'
@@ -43,8 +39,8 @@ import {
   formatRequestPrice,
   stripTrailingZeros,
 } from '../lib/price'
+import { getVendorAccent } from '../lib/vendor-accent'
 import type { PricingModel, TokenUnit } from '../types'
-import { ModelBillingModeBadge } from './model-billing-mode-badge'
 
 // ----------------------------------------------------------------------------
 // Pricing Table Columns
@@ -83,34 +79,40 @@ export function usePricingColumns(
       cell: ({ row }) => {
         const model = row.original
         const modelIconKey = model.icon || model.vendor_icon
-        const modelIcon = modelIconKey ? getLobeIcon(modelIconKey, 14) : null
+        const modelIcon = modelIconKey ? getLobeIcon(modelIconKey, 16) : null
+        const accent = getVendorAccent(model.vendor_name, modelIconKey)
 
         return (
-          <div className='flex max-w-full min-w-0 items-center gap-2'>
-            {modelIcon}
-            <Link
-              to='/pricing/$modelId'
-              params={{ modelId: model.model_name }}
-              onClick={(event) => event.stopPropagation()}
-              className='text-foreground hover:text-primary focus-visible:ring-ring min-w-0 truncate rounded-sm font-mono text-sm font-medium outline-none hover:underline focus-visible:ring-2 focus-visible:ring-offset-2'
+          <div className='flex max-w-full min-w-0 items-center gap-3 py-0.5'>
+            <span
+              style={{ '--card-accent': accent } as CSSProperties}
+              className='flex size-8 shrink-0 items-center justify-center rounded-lg bg-[color-mix(in_oklab,var(--card-accent)_14%,var(--card))] shadow-[inset_0_0_0_0.5px_color-mix(in_oklab,var(--card-accent)_30%,transparent)]'
             >
-              {model.model_name}
-            </Link>
+              {modelIcon || (
+                <span className='text-muted-foreground text-xs font-bold'>
+                  {model.model_name.charAt(0).toUpperCase()}
+                </span>
+              )}
+            </span>
+            <div className='min-w-0'>
+              <Link
+                to='/pricing/$modelId'
+                params={{ modelId: model.model_name }}
+                onClick={(event) => event.stopPropagation()}
+                className='text-foreground hover:text-primary focus-visible:ring-ring block min-w-0 truncate rounded-sm text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-offset-2'
+              >
+                {model.model_name}
+              </Link>
+              {model.vendor_name ? (
+                <span className='text-muted-foreground block truncate text-xs'>
+                  {model.vendor_name}
+                </span>
+              ) : null}
+            </div>
           </div>
         )
       },
       minSize: 200,
-    },
-
-    // Type column
-    {
-      accessorKey: 'quota_type',
-      header: t('Type'),
-      cell: ({ row }) => (
-        <ModelBillingModeBadge model={row.original} className='-ml-1.5' />
-      ),
-      size: 110,
-      enableSorting: false,
     },
 
     // Price column
@@ -161,7 +163,7 @@ export function usePricingColumns(
 
           return (
             <div className='max-w-full min-w-0'>
-              <span className='font-mono text-sm tabular-nums'>
+              <span className='text-sm font-medium tabular-nums'>
                 {primaryEntries.map((entry, index) => (
                   <span key={entry.key}>
                     {index > 0 && (
@@ -210,7 +212,7 @@ export function usePricingColumns(
 
           return (
             <div className='max-w-full min-w-0'>
-              <span className='font-mono text-sm tabular-nums'>
+              <span className='text-sm font-medium tabular-nums'>
                 {inputPrice}
                 <span className='text-muted-foreground/40 mx-1'>/</span>
                 {outputPrice}
@@ -234,7 +236,7 @@ export function usePricingColumns(
 
         return (
           <div className='max-w-full min-w-0'>
-            <span className='font-mono text-sm tabular-nums'>{price}</span>
+            <span className='text-sm font-medium tabular-nums'>{price}</span>
             <div className='text-muted-foreground/50 text-[10px]'>
               / {t('request')}
             </div>
@@ -261,7 +263,7 @@ export function usePricingColumns(
 
         return (
           <div className='max-w-full min-w-0'>
-            <span className='font-mono text-sm font-medium tabular-nums'>
+            <span className='text-sm font-medium tabular-nums'>
               {contextLength}
             </span>
             <div className='text-muted-foreground/50 text-[10px]'>
@@ -309,7 +311,7 @@ export function usePricingColumns(
 
           return (
             <div className='max-w-full min-w-0'>
-              <span className='font-mono text-sm tabular-nums'>
+              <span className='text-sm font-medium tabular-nums'>
                 {stripTrailingZeros(cacheEntry.formatted)}
               </span>
               <div className='text-muted-foreground/50 text-[10px]'>
@@ -339,7 +341,7 @@ export function usePricingColumns(
 
         return (
           <div className='max-w-full min-w-0'>
-            <span className='font-mono text-sm tabular-nums'>
+            <span className='text-sm font-medium tabular-nums'>
               {cachedPrice}
             </span>
             <div className='text-muted-foreground/50 text-[10px]'>
@@ -352,34 +354,6 @@ export function usePricingColumns(
       enableSorting: false,
     },
 
-    // Vendor column
-    {
-      accessorKey: 'vendor_name',
-      header: t('Vendor'),
-      cell: ({ row }) => {
-        const model = row.original
-        if (!model.vendor_name) {
-          return <span className='text-muted-foreground/50 text-xs'>—</span>
-        }
-        const vendorIcon = model.vendor_icon
-          ? getLobeIcon(model.vendor_icon, 12)
-          : null
-        return (
-          <BadgeCell className='gap-1.5'>
-            {vendorIcon}
-            <StatusBadge
-              label={model.vendor_name}
-              autoColor={model.vendor_name}
-              size='sm'
-              copyable={false}
-            />
-          </BadgeCell>
-        )
-      },
-      size: 130,
-      enableSorting: false,
-    },
-
     // Tags column
     {
       accessorKey: 'tags',
@@ -389,13 +363,12 @@ export function usePricingColumns(
         return (
           <BadgeListCell
             items={tags.map((tag) => (
-              <StatusBadge
+              <span
                 key={tag}
-                label={tag}
-                autoColor={tag}
-                size='sm'
-                copyable={false}
-              />
+                className='text-muted-foreground inline-flex h-5 items-center rounded-md px-1.5 text-[11px] shadow-[inset_0_0_0_0.5px_var(--border)]'
+              >
+                {tag}
+              </span>
             ))}
           />
         )
@@ -413,13 +386,12 @@ export function usePricingColumns(
         return (
           <BadgeListCell
             items={endpoints.map((ep) => (
-              <StatusBadge
+              <span
                 key={ep}
-                label={ep}
-                autoColor={ep}
-                size='sm'
-                copyable={false}
-              />
+                className='text-muted-foreground inline-flex h-5 items-center rounded-md px-1.5 text-[11px] shadow-[inset_0_0_0_0.5px_var(--border)]'
+              >
+                {ep}
+              </span>
             ))}
           />
         )

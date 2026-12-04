@@ -257,7 +257,7 @@ export function ModelDetailsContent(props: ModelDetailsContentProps) {
         />
       </ModelDetailsSection>
 
-      <div className='grid items-start gap-6 @3xl/details:grid-cols-2'>
+      <div className='grid items-start gap-6 @5xl/details:grid-cols-2'>
         <ModelDetailsSpecs model={props.model} />
         <ModelDetailsEndpoints
           model={props.model}

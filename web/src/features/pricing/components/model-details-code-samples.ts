@@ -319,6 +319,68 @@ function buildImageSample(
   ].join('\n')
 }
 
+function buildVideoSample(
+  lang: CodeSampleLang,
+  ctx: CodeSampleContext
+): string {
+  const url = `${ctx.baseUrl}${ctx.endpointPath}`
+  const prompt = 'A paper boat drifting down a rainy city street, cinematic.'
+
+  if (lang === 'curl') {
+    const body = JSON.stringify({ model: ctx.modelName, prompt }, null, 2)
+    return [
+      `# Create the task, then poll GET ${url}/{task_id}`,
+      `curl ${url} \\`,
+      `  -H "Authorization: Bearer $${ctx.apiKeyEnv}" \\`,
+      `  -H "Content-Type: application/json" \\`,
+      `  -d '${body.replaceAll(/\n/g, '\n     ')}'`,
+    ].join('\n')
+  }
+  if (lang === 'python') {
+    return [
+      'import os, time, requests',
+      '',
+      `url = "${url}"`,
+      `headers = {"Authorization": f"Bearer {os.environ['${ctx.apiKeyEnv}']}"}`,
+      '',
+      'task = requests.post(url, headers=headers, json={',
+      `    "model": "${ctx.modelName}",`,
+      `    "prompt": "${prompt}",`,
+      '}).json()',
+      '',
+      'while True:',
+      `    result = requests.get(f"{url}/{task['task_id']}", headers=headers).json()`,
+      '    if result.get("status") in ("succeeded", "failed"):',
+      '        break',
+      '    time.sleep(5)',
+      '',
+      'print(result)',
+    ].join('\n')
+  }
+  return [
+    `const url = '${url}'`,
+    `const headers = {`,
+    `  Authorization: 'Bearer ' + process.env.${ctx.apiKeyEnv},`,
+    `  'Content-Type': 'application/json',`,
+    `}`,
+    '',
+    `const task = await fetch(url, {`,
+    `  method: 'POST',`,
+    `  headers,`,
+    `  body: JSON.stringify({`,
+    `    model: '${ctx.modelName}',`,
+    `    prompt: '${prompt}',`,
+    `  }),`,
+    `}).then((res) => res.json())`,
+    '',
+    `// Poll until the video is ready`,
+    `const result = await fetch(url + '/' + task.task_id, { headers }).then(`,
+    `  (res) => res.json()`,
+    `)`,
+    `console.log(result)`,
+  ].join('\n')
+}
+
 export function buildCodeSample(
   lang: CodeSampleLang,
   endpointType: string,
@@ -329,5 +391,6 @@ export function buildCodeSample(
   if (endpointType === 'embeddings' || endpointType === 'jina-rerank')
     return buildEmbeddingSample(lang, ctx)
   if (endpointType === 'image-generation') return buildImageSample(lang, ctx)
+  if (endpointType === 'openai-video') return buildVideoSample(lang, ctx)
   return buildChatSample(lang, ctx)
 }

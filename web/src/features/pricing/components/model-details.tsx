@@ -17,7 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { Link, useParams, useSearch } from '@tanstack/react-router'
-import { ArrowRight, ChevronDown, ChevronRight } from 'lucide-react'
+import { ChevronRight } from 'lucide-react'
 import { lazy, Suspense, useEffect, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -36,7 +36,6 @@ import {
 import { normalizeInterfaceLanguage, toIntlLocale } from '@/i18n/languages'
 import { DEFAULT_SYSTEM_NAME } from '@/lib/constants'
 import { applySeoMetadataToDocument } from '@/lib/document-seo'
-import { createLocalizedModelDetailFaqItems } from '@/lib/model-detail-faq'
 import { createModelDetailStructuredData } from '@/lib/model-detail-structured-data'
 import { PRICING_STRUCTURED_CONTENT } from '@/lib/pricing-structured-data'
 import {
@@ -80,70 +79,6 @@ const ModelDetailsPerformance = lazy(() =>
     default: module.ModelDetailsPerformance,
   }))
 )
-
-function ModelEvaluationGuide(props: { modelName: string }) {
-  const { t } = useTranslation()
-  const faqItems = createLocalizedModelDetailFaqItems(
-    props.modelName,
-    (value, variables) => t(value, variables)
-  )
-
-  return (
-    <section
-      aria-labelledby='model-evaluation-title'
-      className='border-border/50 mt-16 grid gap-10 border-t pt-12 lg:grid-cols-[0.72fr_1.28fr] lg:gap-16'
-    >
-      <div>
-        <h2
-          id='model-evaluation-title'
-          className='font-display text-2xl font-bold tracking-tight text-balance sm:text-3xl'
-        >
-          {t('Evaluate {{modelName}} before production', {
-            modelName: props.modelName,
-          })}
-        </h2>
-        <p className='text-muted-foreground mt-4 max-w-md text-sm leading-7'>
-          {t(
-            'Pricing and catalog fields narrow the shortlist. A repeatable prompt set shows whether this model fits your product, language, and conversation length.'
-          )}
-        </p>
-        <div className='mt-6 flex flex-wrap gap-x-6 gap-y-2'>
-          <Link
-            to='/docs'
-            className='text-primary hover:text-primary/80 inline-flex min-h-11 items-center gap-2 text-sm font-semibold transition-colors'
-          >
-            {t('Read the API quickstart')}
-            <ArrowRight aria-hidden='true' className='size-4' />
-          </Link>
-          <Link
-            to='/pricing'
-            activeOptions={{ exact: true }}
-            className='text-muted-foreground hover:text-foreground inline-flex min-h-11 items-center text-sm font-semibold transition-colors'
-          >
-            {t('Compare all models')}
-          </Link>
-        </div>
-      </div>
-
-      <div className='border-border/50 divide-border/50 divide-y border-y'>
-        {faqItems.map((item) => (
-          <details key={item.question} className='group'>
-            <summary className='focus-visible:ring-ring/40 flex min-h-14 cursor-pointer list-none items-center justify-between gap-6 rounded-md py-4 text-left text-sm font-semibold focus-visible:ring-2 focus-visible:outline-none sm:text-base [&::-webkit-details-marker]:hidden'>
-              {item.question}
-              <ChevronDown
-                aria-hidden='true'
-                className='text-muted-foreground size-4 shrink-0 transition-transform group-open:rotate-180'
-              />
-            </summary>
-            <p className='text-muted-foreground max-w-3xl pb-6 text-sm leading-7'>
-              {item.answer}
-            </p>
-          </details>
-        ))}
-      </div>
-    </section>
-  )
-}
 
 function ModelDetailBreadcrumb(props: { modelName: string }) {
   const { t } = useTranslation()
@@ -398,17 +333,12 @@ export function ModelDetails() {
       capabilities: model.capabilities,
       endpointTypes: model.supported_endpoint_types,
     })
-    const faqItems = createLocalizedModelDetailFaqItems(
-      model.model_name,
-      (value, variables) => t(value, variables)
-    )
     return createModelDetailStructuredData({
       modelName: model.model_name,
       canonical: metadata.canonical,
       description: t(PRICING_STRUCTURED_CONTENT.modelDetail.description),
       breadcrumbName: t(PRICING_STRUCTURED_CONTENT.page.breadcrumbName),
       language: contentLanguage,
-      faqItems,
     })
   }, [
     i18n.language,
@@ -538,7 +468,6 @@ export function ModelDetails() {
             showRechargePrice={search.rechargePrice ?? false}
           />
         </div>
-        <ModelEvaluationGuide modelName={model.model_name} />
       </main>
       <Footer />
     </PublicLayout>

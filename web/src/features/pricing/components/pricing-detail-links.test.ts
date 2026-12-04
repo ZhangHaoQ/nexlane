@@ -111,7 +111,7 @@ test('keeps parent destinations as links without claiming the current page', () 
   assert.match(modelDetailsSource, /import \{ buttonVariants \}/)
   assert.equal(
     modelDetailsSource.match(/activeOptions=\{\{ exact: true \}\}/g)?.length,
-    4
+    3
   )
   assert.doesNotMatch(modelDetailsRuntime, /render=\{<Link to='\/pricing'/)
   assert.equal(

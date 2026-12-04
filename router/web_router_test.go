@@ -189,16 +189,10 @@ func TestSEOMetadataForModelAndPrivateRoutes(t *testing.T) {
 	assert.Equal(t, "https://nexlane.com/pricing/deepseek%2Fdeepseek-v4-flash", modelMetadata.canonical)
 	assert.Contains(t, modelMetadata.structuredData, `"@type":"WebPage"`)
 	assert.Contains(t, modelMetadata.structuredData, `"@type":"BreadcrumbList"`)
-	assert.Contains(t, modelMetadata.structuredData, `"@type":"FAQPage"`)
-	assert.Contains(t, modelMetadata.structuredData, `"@id":"https://nexlane.com/pricing/deepseek%2Fdeepseek-v4-flash#faq"`)
+	assert.NotContains(t, modelMetadata.structuredData, `"@type":"FAQPage"`)
 	assert.Contains(t, modelMetadata.structuredData, `"name":"deepseek/deepseek-v4-flash"`)
 	assert.Contains(t, modelMetadata.structuredData, corePageSEOContentByPage["pricing"].ModelDetail.Description)
 	assert.Contains(t, modelMetadata.structuredData, `"name":"AI Model Pricing"`)
-	assert.Contains(t, modelMetadata.structuredData, "How should I test deepseek/deepseek-v4-flash")
-	for _, item := range modelSEOFAQItems("deepseek/deepseek-v4-flash") {
-		assert.Contains(t, modelMetadata.structuredData, item.question)
-		assert.Contains(t, modelMetadata.structuredData, item.answer)
-	}
 
 	factMetadata := seoMetadataForPathWithModelLookup(
 		"/pricing/nexlane%2Flong-dialogue-200k",
@@ -347,20 +341,6 @@ func TestSEOMetadataRespectsPublicModuleAccess(t *testing.T) {
 		assert.Empty(t, metadata.canonical, path)
 		assert.Empty(t, metadata.structuredData, path)
 		assert.Equal(t, http.StatusNotFound, frontendDocumentStatus(path, metadata), path)
-	}
-}
-
-func TestEmbeddedModelDetailFAQManifest(t *testing.T) {
-	t.Parallel()
-
-	require.Len(t, modelSEOFAQTemplates, 3)
-	items := modelSEOFAQItems("vendor/model-x")
-	require.Len(t, items, len(modelSEOFAQTemplates))
-	for index, template := range modelSEOFAQTemplates {
-		assert.Equal(t, strings.ReplaceAll(template.Question, "{{modelName}}", "vendor/model-x"), items[index].question)
-		assert.Equal(t, strings.ReplaceAll(template.Answer, "{{modelName}}", "vendor/model-x"), items[index].answer)
-		assert.NotContains(t, items[index].question, "{{modelName}}")
-		assert.NotContains(t, items[index].answer, "{{modelName}}")
 	}
 }
 

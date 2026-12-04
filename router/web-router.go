@@ -296,31 +296,6 @@ type seoSolutionStructuredContent struct {
 	faqItems []seoFAQItem
 }
 
-var modelSEOFAQTemplates = mustLoadModelSEOFAQTemplates()
-
-func mustLoadModelSEOFAQTemplates() []seoFAQTemplate {
-	var templates []seoFAQTemplate
-	if err := json.Unmarshal(webassets.ModelDetailFAQManifest, &templates); err != nil {
-		panic("invalid embedded model detail FAQ manifest: " + err.Error())
-	}
-	if len(templates) == 0 {
-		panic("model detail FAQ manifest must not be empty")
-	}
-	questions := make(map[string]struct{}, len(templates))
-	for _, item := range templates {
-		question := strings.TrimSpace(item.Question)
-		answer := strings.TrimSpace(item.Answer)
-		if question == "" || answer == "" || !strings.Contains(question, "{{modelName}}") {
-			panic("incomplete embedded model detail FAQ template")
-		}
-		if _, exists := questions[question]; exists {
-			panic("duplicate embedded model detail FAQ question: " + question)
-		}
-		questions[question] = struct{}{}
-	}
-	return templates
-}
-
 func seoFAQItemsFromTemplates(label string, templates []seoFAQTemplate) []seoFAQItem {
 	if len(templates) == 0 {
 		panic(label + " FAQ manifest must not be empty")
@@ -428,17 +403,6 @@ func mustLoadSolutionSEOContent() map[string]seoSolutionStructuredContent {
 var homeSEOFAQItems = corePageSEOContentByPage["home"].faqItems
 var pricingSEOFAQItems = corePageSEOContentByPage["pricing"].faqItems
 var rankingsSEOFAQItems = corePageSEOContentByPage["rankings"].faqItems
-
-func modelSEOFAQItems(modelName string) []seoFAQItem {
-	items := make([]seoFAQItem, 0, len(modelSEOFAQTemplates))
-	for _, item := range modelSEOFAQTemplates {
-		items = append(items, seoFAQItem{
-			question: strings.ReplaceAll(item.Question, "{{modelName}}", modelName),
-			answer:   strings.ReplaceAll(item.Answer, "{{modelName}}", modelName),
-		})
-	}
-	return items
-}
 
 func seoFAQMainEntity(items []seoFAQItem) []any {
 	mainEntity := make([]any, 0, len(items))
@@ -1100,7 +1064,6 @@ func lookupSEOModel(modelName string) (seoModelMetadata, bool) {
 }
 
 func modelPageStructuredData(modelName, canonical string) string {
-	faqItems := modelSEOFAQItems(modelName)
 	pricingContent := corePageSEOContentByPage["pricing"]
 	data := map[string]any{
 		"@context": "https://schema.org",
@@ -1123,13 +1086,6 @@ func modelPageStructuredData(modelName, canonical string) string {
 					map[string]any{"@type": "ListItem", "position": 2, "name": pricingContent.Page.BreadcrumbName, "item": seoOrigin + "/pricing"},
 					map[string]any{"@type": "ListItem", "position": 3, "name": modelName, "item": canonical},
 				},
-			},
-			map[string]any{
-				"@type":      "FAQPage",
-				"@id":        canonical + "#faq",
-				"inLanguage": seoLanguage,
-				"isPartOf":   map[string]any{"@id": canonical + "#webpage"},
-				"mainEntity": seoFAQMainEntity(faqItems),
 			},
 		},
 	}

@@ -23,12 +23,6 @@ var PublicSEOManifest []byte
 //go:embed src/lib/seo-noindex-pages.json
 var NoindexSEOManifest []byte
 
-// ModelDetailFAQManifest is the canonical model-detail FAQ copy shared by the
-// visible frontend guide and the server-rendered JSON-LD graph.
-//
-//go:embed src/lib/model-detail-faq.json
-var ModelDetailFAQManifest []byte
-
 // HomeStructuredContentManifest is the canonical home page and FAQ copy shared
 // by the visible frontend guide and the server-rendered JSON-LD graph.
 //

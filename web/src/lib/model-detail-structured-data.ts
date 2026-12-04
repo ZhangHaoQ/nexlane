@@ -19,11 +19,6 @@ For commercial licensing, please contact support@quantumnous.com
 import { PRICING_STRUCTURED_CONTENT } from '@/lib/pricing-structured-data'
 import { SITE_BRAND, SITE_ORIGIN } from '@/lib/site-identity'
 
-type ModelDetailFaqItem = {
-  question: string
-  answer: string
-}
-
 type ModelDetailWebPage = {
   '@type': 'WebPage'
   '@id': string
@@ -46,28 +41,12 @@ type ModelDetailBreadcrumb = {
   }>
 }
 
-type ModelDetailFaqPage = {
-  '@type': 'FAQPage'
-  '@id': string
-  inLanguage: string
-  isPartOf: { '@id': string }
-  mainEntity: Array<{
-    '@type': 'Question'
-    name: string
-    acceptedAnswer: {
-      '@type': 'Answer'
-      text: string
-    }
-  }>
-}
-
 export function createModelDetailStructuredData(options: {
   modelName: string
   canonical: string
   description?: string
   breadcrumbName?: string
   language?: string
-  faqItems: readonly ModelDetailFaqItem[]
 }) {
   const description =
     options.description || PRICING_STRUCTURED_CONTENT.modelDetail.description
@@ -112,20 +91,6 @@ export function createModelDetailStructuredData(options: {
           },
         ],
       } satisfies ModelDetailBreadcrumb,
-      {
-        '@type': 'FAQPage',
-        '@id': `${options.canonical}#faq`,
-        inLanguage: language,
-        isPartOf: { '@id': `${options.canonical}#webpage` },
-        mainEntity: options.faqItems.map((item) => ({
-          '@type': 'Question',
-          name: item.question,
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: item.answer,
-          },
-        })),
-      } satisfies ModelDetailFaqPage,
-    ] as [ModelDetailWebPage, ModelDetailBreadcrumb, ModelDetailFaqPage],
+    ] as [ModelDetailWebPage, ModelDetailBreadcrumb],
   }
 }

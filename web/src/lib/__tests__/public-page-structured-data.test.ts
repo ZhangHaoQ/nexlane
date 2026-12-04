@@ -40,10 +40,6 @@ import {
   HOME_STRUCTURED_CONTENT,
   HOME_STRUCTURED_DATA,
 } from '../home-structured-data'
-import {
-  createLocalizedModelDetailFaqItems,
-  createModelDetailFaqItems,
-} from '../model-detail-faq'
 import { createModelDetailStructuredData } from '../model-detail-structured-data'
 import pricingStructuredContentManifest from '../pricing-structured-content.json'
 import {
@@ -478,88 +474,22 @@ describe('English guide structured data', () => {
   })
 })
 
-describe('model detail FAQ content', () => {
-  test('keeps the model H1, visible evaluation intro, and pricing breadcrumb in Schema', () => {
+describe('model detail structured data', () => {
+  test('keeps the model H1 and pricing breadcrumb in Schema without an FAQ', () => {
     const modelName = 'vendor/example-model'
-    const canonical = 'https://nexlane.com/pricing/vendor%2Fexample-model'
-    const description = '本地化的可见模型评估简介'
-    const breadcrumbName = 'AI 模型定价'
-    const faqItems = createLocalizedModelDetailFaqItems(
-      modelName,
-      (value, variables) =>
-        `本地化：${value}`.replaceAll('{{modelName}}', variables.modelName)
-    )
     const data = createModelDetailStructuredData({
       modelName,
-      canonical,
-      description,
-      breadcrumbName,
+      canonical: 'https://nexlane.com/pricing/vendor%2Fexample-model',
+      description: '本地化的模型简介',
+      breadcrumbName: 'AI 模型定价',
       language: 'zh-CN',
-      faqItems,
     })
-    const page = data['@graph'][0]
-    const breadcrumb = data['@graph'][1] as {
-      itemListElement: Array<{ name: string }>
-    }
-    const faq = data['@graph'][2]
+    const [page, breadcrumb] = data['@graph']
 
     assert.equal(page.name, modelName)
-    assert.equal(page.description, description)
+    assert.equal(page.description, '本地化的模型简介')
     assert.equal(page.inLanguage, 'zh-CN')
-    assert.equal(breadcrumb.itemListElement[1]?.name, breadcrumbName)
-    assert.equal(faq.inLanguage, 'zh-CN')
-    assert.deepEqual(
-      faq.mainEntity.map((item) => item.name),
-      faqItems.map((item) => item.question)
-    )
-  })
-
-  test('creates model-specific questions without changing factual answers', () => {
-    const modelName = 'vendor/example-model'
-    const items = createModelDetailFaqItems(modelName)
-    const serialized = JSON.stringify(items)
-
-    assert.equal(items.length, 3)
-    assert.equal(serialized.match(/vendor\/example-model/g)?.length, 3)
-    assert.match(serialized, /same system prompt/)
-    assert.match(serialized, /usage records/)
-    assert.match(serialized, /Confirm the endpoint, parameters, modalities/)
-    assert.doesNotMatch(serialized, /{{modelName}}/)
-  })
-
-  test('uses one translated FAQ result for visible copy and structured data', () => {
-    const translations = new Map([
-      [
-        'How should I test {{modelName}} for my workload?',
-        '如何测试 {{modelName}} 是否适合角色扮演或角色聊天？',
-      ],
-      [
-        'How do I estimate the API cost of {{modelName}}?',
-        '如何估算 {{modelName}} 的 API 成本？',
-      ],
-      [
-        'Can I switch to {{modelName}} without changing my application?',
-        '无需修改应用就能切换到 {{modelName}} 吗？',
-      ],
-    ])
-    const items = createLocalizedModelDetailFaqItems(
-      'vendor/example-model',
-      (value, variables) =>
-        (translations.get(value) || value).replaceAll(
-          '{{modelName}}',
-          variables.modelName
-        )
-    )
-
-    assert.deepEqual(
-      items.map((item) => item.question),
-      [
-        '如何测试 vendor/example-model 是否适合角色扮演或角色聊天？',
-        '如何估算 vendor/example-model 的 API 成本？',
-        '无需修改应用就能切换到 vendor/example-model 吗？',
-      ]
-    )
-    assert.ok(items.every((item) => !item.question.includes('{{modelName}}')))
-    assert.ok(items.every((item) => item.answer.length > 0))
+    assert.equal(breadcrumb.itemListElement[1]?.name, 'AI 模型定价')
+    assert.equal(data['@graph'].length, 2)
   })
 })

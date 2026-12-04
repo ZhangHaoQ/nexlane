@@ -21,7 +21,6 @@ import { Fragment, lazy, Suspense, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { LogoTile } from '@/assets/logo'
-import { LaneField } from '@/components/brand'
 import { useStatus } from '@/hooks/use-status'
 import { useSystemConfig } from '@/hooks/use-system-config'
 import { DEFAULT_LOGO, DEFAULT_SYSTEM_NAME } from '@/lib/constants'
@@ -225,7 +224,6 @@ export function Footer(props: FooterProps) {
         props.className
       )}
     >
-      <LaneField direction='left' className='opacity-25' />
       <div className='relative mx-auto max-w-(--workspace-max-width) px-4 py-14 sm:px-6 md:py-20'>
         <div className='grid gap-12 lg:grid-cols-[1.1fr_2fr] lg:gap-16'>
           {/* Brand column */}

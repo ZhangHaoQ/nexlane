@@ -21,6 +21,7 @@ import { ArrowRight } from 'lucide-react'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { getModelDisplayName } from '../lib/model-display-name'
 import {
   formatCatalogTokenCount,
   selectModelComparisonCandidates,
@@ -72,8 +73,8 @@ export function ModelComparisonLinks(props: {
               className='group bg-card focus-visible:ring-ring flex min-h-32 flex-col rounded-2xl p-4 shadow-[0_0_0_0.5px_var(--border)] transition-shadow outline-none hover:shadow-[0_0_0_0.5px_color-mix(in_oklab,var(--foreground)_22%,transparent),0_10px_28px_-14px_rgb(0_0_0/0.25)] focus-visible:ring-2 focus-visible:ring-offset-2'
             >
               <span className='flex min-w-0 items-start justify-between gap-3'>
-                <span className='min-w-0 font-mono text-sm font-semibold break-all'>
-                  {model.model_name}
+                <span className='min-w-0 text-sm font-semibold break-words'>
+                  {getModelDisplayName(model.model_name)}
                 </span>
                 <ArrowRight
                   aria-hidden='true'

@@ -25,6 +25,7 @@ import { getLobeIcon } from '@/lib/lobe-icon'
 import { cn } from '@/lib/utils'
 
 import { isDynamicPricingModel } from '../lib/dynamic-price'
+import { getModelDisplayName } from '../lib/model-display-name'
 import { isTokenBasedModel } from '../lib/model-helpers'
 import { formatPrice } from '../lib/price'
 import { getVendorAccent } from '../lib/vendor-accent'
@@ -160,7 +161,7 @@ export function FeaturedCarousel(props: FeaturedCarouselProps) {
                 ) : null}
               </span>
               <h2 className='mt-3 truncate text-2xl leading-tight font-semibold tracking-[-0.02em] sm:text-[1.75rem]'>
-                {model.model_name}
+                {getModelDisplayName(model.model_name)}
               </h2>
               {description ? (
                 <p className='text-muted-foreground mt-2 line-clamp-2 max-w-2xl text-sm leading-6'>

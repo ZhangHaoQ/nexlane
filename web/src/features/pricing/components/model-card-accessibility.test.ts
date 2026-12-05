@@ -49,7 +49,7 @@ describe('model catalog card accessibility', () => {
     assert.match(modelCardSource, /aria-label=\{detailsLabel\}/)
     assert.match(modelCardSource, /aria-label=\{copyLabel\}/)
     assert.match(modelCardSource, /title=\{copyLabel\}/)
-    assert.match(modelCardSource, /<ChevronRight\s+aria-hidden='true'/)
+    assert.match(modelCardSource, /<ArrowUpRight\s+aria-hidden='true'/)
     assert.match(modelCardSource, /<Copy\s+aria-hidden='true'/)
   })
 

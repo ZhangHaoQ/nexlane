@@ -33,6 +33,7 @@ import { buttonVariants } from '@/components/ui/button'
 import { getLobeIcon } from '@/lib/lobe-icon'
 import { cn } from '@/lib/utils'
 
+import { getModelDisplayName } from '../lib/model-display-name'
 import { getVendorAccent } from '../lib/vendor-accent'
 import type { PricingModel } from '../types'
 import { ModelBillingModeBadge } from './model-billing-mode-badge'
@@ -101,7 +102,7 @@ export function ModelDetailsHeader(props: {
                 </p>
               )}
               <h1 className='text-2xl leading-tight font-semibold tracking-[-0.02em] break-words sm:text-[1.75rem]'>
-                {model.model_name}
+                {getModelDisplayName(model.model_name)}
               </h1>
               <div className='mt-1.5 flex flex-wrap items-center gap-2'>
                 <span className='bg-background/60 text-foreground/80 inline-flex max-w-full items-center gap-1 rounded-md py-0.5 pr-0.5 pl-2 font-mono text-xs shadow-[inset_0_0_0_0.5px_var(--border)]'>

@@ -30,6 +30,7 @@ import {
   getDynamicPricingSummary,
 } from '../lib/dynamic-price'
 import { parseTags } from '../lib/filters'
+import { getModelDisplayName } from '../lib/model-display-name'
 import {
   formatCatalogTokenCount,
   isTokenBasedModel,
@@ -101,13 +102,16 @@ export function usePricingColumns(
                 onClick={(event) => event.stopPropagation()}
                 className='text-foreground hover:text-primary focus-visible:ring-ring block min-w-0 truncate rounded-sm text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-offset-2'
               >
-                {model.model_name}
+                {model.vendor_name ? (
+                  <span className='text-foreground/60'>
+                    {model.vendor_name}:{' '}
+                  </span>
+                ) : null}
+                {getModelDisplayName(model.model_name)}
               </Link>
-              {model.vendor_name ? (
-                <span className='text-muted-foreground block truncate text-xs'>
-                  {model.vendor_name}
-                </span>
-              ) : null}
+              <span className='text-muted-foreground block truncate font-mono text-[11px]'>
+                {model.model_name}
+              </span>
             </div>
           </div>
         )

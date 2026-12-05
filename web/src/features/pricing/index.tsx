@@ -17,7 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { Link } from '@tanstack/react-router'
-import { ArrowRight, ChevronDown, Loader2 } from 'lucide-react'
+import { ArrowRight, Loader2 } from 'lucide-react'
 import { lazy, Suspense, useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -26,10 +26,8 @@ import { PublicLayout } from '@/components/layout/components/public-layout'
 import { PublicPageTransition } from '@/components/public-page-transition'
 import { StructuredData } from '@/components/structured-data'
 import { normalizeInterfaceLanguage, toIntlLocale } from '@/i18n/languages'
-import { localizeStructuredFAQItems } from '@/lib/core-page-structured-data'
 import {
   createPricingStructuredData,
-  PRICING_FAQ_ITEMS,
   PRICING_STRUCTURED_CONTENT,
 } from '@/lib/pricing-structured-data'
 import { SITE_LANGUAGE } from '@/lib/site-identity'
@@ -74,11 +72,7 @@ export function Pricing() {
   const [selectedModelName, setSelectedModelName] = useState<string | null>(
     null
   )
-  const pricingFaqItems = localizeStructuredFAQItems(
-    PRICING_FAQ_ITEMS,
-    (value) => t(value)
-  )
-  const faqLanguage =
+  const pageLanguage =
     toIntlLocale(
       normalizeInterfaceLanguage(i18n.resolvedLanguage || i18n.language)
     ) || 'en'
@@ -102,7 +96,7 @@ export function Pricing() {
     isRetrying: isRetryingCatalog,
   })
   const preserveServerStructuredData =
-    isLoading && !showCatalogFailure && faqLanguage === SITE_LANGUAGE
+    isLoading && !showCatalogFailure && pageLanguage === SITE_LANGUAGE
 
   const {
     searchInput,
@@ -145,8 +139,7 @@ export function Pricing() {
   }, [clearRouteFilters])
 
   const structuredData = createPricingStructuredData(
-    pricingFaqItems,
-    faqLanguage,
+    pageLanguage,
     showCatalogFailure ? [] : filteredModels.map((model) => model.model_name),
     {
       name: t(PRICING_STRUCTURED_CONTENT.page.name),
@@ -407,99 +400,6 @@ export function Pricing() {
               </Suspense>
             )}
 
-            <section
-              aria-labelledby='pricing-guide-title'
-              className='border-border/50 mx-auto mt-16 max-w-5xl border-y py-12 sm:mt-20 sm:py-16'
-            >
-              <h2
-                id='pricing-guide-title'
-                className='font-display text-[clamp(1.75rem,3.2vw,2.5rem)] leading-tight font-bold tracking-tight'
-              >
-                {t('How to compare LLM API pricing for conversation products')}
-              </h2>
-              <p className='text-muted-foreground mt-4 max-w-3xl text-sm leading-7 sm:text-base'>
-                {t(
-                  'Token price is only one part of model cost. A useful comparison also considers output length, context size, cache pricing, retries, latency, and whether the model delivers the output quality your users expect.'
-                )}
-              </p>
-              <div className='mt-10 grid gap-8 md:grid-cols-3'>
-                <div>
-                  <h3 className='font-semibold'>
-                    {t('Compare the same units')}
-                  </h3>
-                  <p className='text-muted-foreground mt-2 text-sm leading-6'>
-                    {t(
-                      'Review input and output cost per million tokens, plus cache, request, image, or tool charges when a model exposes them.'
-                    )}
-                  </p>
-                </div>
-                <div>
-                  <h3 className='font-semibold'>
-                    {t('Test realistic conversations')}
-                  </h3>
-                  <p className='text-muted-foreground mt-2 text-sm leading-6'>
-                    {t(
-                      'Use your own system prompt, target language, and expected request length. Short benchmark prompts can hide repetition and quality drops on long inputs.'
-                    )}
-                  </p>
-                </div>
-                <div>
-                  <h3 className='font-semibold'>
-                    {t('Measure cost per useful session')}
-                  </h3>
-                  <p className='text-muted-foreground mt-2 text-sm leading-6'>
-                    {t(
-                      'Track the full conversation, including retries and long outputs, rather than choosing a model from the lowest headline token price alone.'
-                    )}
-                  </p>
-                </div>
-              </div>
-              <Link
-                to='/docs'
-                className='group text-primary hover:text-primary/80 mt-8 inline-flex min-h-11 items-center gap-2 text-sm font-semibold transition-colors'
-              >
-                {t('Send your first API request')}
-                <ArrowRight
-                  aria-hidden='true'
-                  className='size-4 transition-transform group-hover:translate-x-0.5'
-                />
-              </Link>
-            </section>
-
-            <section
-              aria-labelledby='pricing-faq-title'
-              className='mx-auto mt-16 max-w-5xl sm:mt-20'
-            >
-              <div className='max-w-2xl'>
-                <h2
-                  id='pricing-faq-title'
-                  className='font-display text-[clamp(1.75rem,3.2vw,2.5rem)] leading-tight font-bold tracking-tight text-balance'
-                >
-                  {t('AI model API pricing questions')}
-                </h2>
-                <p className='text-muted-foreground mt-4 text-sm leading-7 sm:text-base'>
-                  {t(
-                    'Use the listed price components to estimate a complete conversation, then confirm the result with your own prompts and usage records.'
-                  )}
-                </p>
-              </div>
-              <div className='border-border/50 mt-10 divide-y border-y'>
-                {pricingFaqItems.map((item) => (
-                  <details key={item.question} className='group'>
-                    <summary className='focus-visible:ring-ring/40 flex min-h-14 cursor-pointer list-none items-center justify-between gap-6 rounded-md py-4 text-left text-sm font-semibold focus-visible:ring-2 focus-visible:outline-none sm:text-base [&::-webkit-details-marker]:hidden'>
-                      {item.question}
-                      <ChevronDown
-                        aria-hidden='true'
-                        className='text-muted-foreground size-4 shrink-0 transition-transform group-open:rotate-180'
-                      />
-                    </summary>
-                    <p className='text-muted-foreground max-w-3xl pb-6 text-sm leading-7'>
-                      {item.answer}
-                    </p>
-                  </details>
-                ))}
-              </div>
-            </section>
           </div>
         </PublicPageTransition>
       </main>

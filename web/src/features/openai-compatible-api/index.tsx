@@ -252,30 +252,6 @@ export function OpenAICompatibleApi() {
           </div>
         </section>
 
-        <section className='border-border/40 bg-muted/15 border-y px-6 py-24 md:py-32'>
-          <div className='mx-auto max-w-4xl'>
-            <h2 className='font-display text-center text-[clamp(1.75rem,3.2vw,2.5rem)] leading-tight font-bold tracking-tight'>
-              {t('OpenAI-compatible API questions')}
-            </h2>
-            <div className='border-border/50 mt-12 divide-y border-y'>
-              {CONTENT.faq.map((item) => (
-                <details key={item.question} className='group'>
-                  <summary className='focus-visible:ring-ring/40 flex cursor-pointer list-none items-center justify-between gap-6 rounded-md py-5 text-left text-sm font-semibold focus-visible:ring-2 focus-visible:outline-none [&::-webkit-details-marker]:hidden'>
-                    {t(item.question)}
-                    <CheckCircle2
-                      aria-hidden='true'
-                      className='text-muted-foreground group-open:text-primary size-4 shrink-0 transition-colors'
-                    />
-                  </summary>
-                  <p className='text-muted-foreground max-w-3xl pb-6 text-sm leading-7'>
-                    {t(item.answer)}
-                  </p>
-                </details>
-              ))}
-            </div>
-          </div>
-        </section>
-
         <section className='px-6 py-20 md:py-28'>
           <div className='mx-auto flex max-w-4xl flex-col items-center text-center'>
             <h2 className='font-display text-[clamp(1.75rem,3.2vw,2.5rem)] leading-tight font-bold tracking-tight text-balance'>

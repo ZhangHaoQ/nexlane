@@ -88,7 +88,7 @@ export function ModelCardGrid(props: ModelCardGridProps) {
     <div className='space-y-4'>
       <ul
         aria-label={t('Model results')}
-        className='grid list-none grid-cols-1 gap-3 p-0 lg:grid-cols-2 2xl:grid-cols-3'
+        className='bg-card grid list-none grid-cols-1 overflow-hidden rounded-2xl p-0 shadow-[0_0_0_1px_var(--border)] min-[1920px]:grid-cols-3 lg:grid-cols-2'
       >
         {pagedModels.map((model) => (
           <ModelCard

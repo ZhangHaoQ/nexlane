@@ -24,7 +24,7 @@ import {
   Video,
   type LucideIcon,
 } from 'lucide-react'
-import type { CSSProperties, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import {
@@ -50,18 +50,16 @@ export interface ModelCardSpecsProps {
 
 type SpecCell = { key: string; label: string; value: ReactNode }
 
-const valueClassName = 'text-foreground font-semibold tabular-nums'
-
-/** Cells priced per call or by expression, which carry no token unit. */
-const UNITLESS_CELLS = new Set(['request', 'expression', 'dynamic'])
-
-const MODALITY_COLORS: Record<Modality, string> = {
-  text: '#38bdf8',
-  image: '#f472b6',
-  audio: '#f59e0b',
-  video: '#a78bfa',
-  file: '#94a3b8',
-}
+/** Cells that are not per-token prices, so they carry no token unit. */
+const UNITLESS_CELLS = new Set([
+  'input-modalities',
+  'output-modalities',
+  'request',
+  'expression',
+  'dynamic',
+  'context',
+  'max-output',
+])
 
 const MODALITY_ICONS: Record<Modality, LucideIcon> = {
   text: Type,
@@ -72,9 +70,21 @@ const MODALITY_ICONS: Record<Modality, LucideIcon> = {
 }
 
 /**
+ * Generation endpoints fix what a model produces, so they stand in for
+ * modality metadata the admin has not filled in.
+ */
+const ENDPOINT_MODALITIES: Record<
+  string,
+  { input: Modality[]; output: Modality[] }
+> = {
+  'openai-video': { input: ['text'], output: ['video'] },
+  'image-generation': { input: ['text'], output: ['image'] },
+}
+
+/**
  * Two-column "label: value" spec list for a catalog card: modalities, prices
  * (all from lib/price and lib/dynamic-price), then backend-provided limits.
- * Rows keep their place across cards; values the catalog lacks show a dash.
+ * A row pair only renders when the catalog has at least one of its values.
  */
 export function ModelCardSpecs(props: ModelCardSpecsProps) {
   const { t } = useTranslation()
@@ -101,8 +111,53 @@ export function ModelCardSpecs(props: ModelCardSpecsProps) {
       props.usdExchangeRate,
       props.selectedGroup
     )
+  const modalityIcons = (modalities?: Modality[]) =>
+    modalities && modalities.length > 0 ? (
+      <span className='flex items-center gap-1'>
+        {modalities.map((modality) => {
+          const Icon = MODALITY_ICONS[modality]
+          const label = getModalityLabel(t, modality)
+          return Icon ? (
+            <Icon
+              key={modality}
+              role='img'
+              aria-label={label}
+              className='size-4'
+            >
+              <title>{label}</title>
+            </Icon>
+          ) : null
+        })}
+      </span>
+    ) : (
+      '-'
+    )
+
+  const endpointModalities = props.model.supported_endpoint_types
+    ?.map((type) => ENDPOINT_MODALITIES[type])
+    .find(Boolean)
+  const inputModalities = props.model.input_modalities?.length
+    ? props.model.input_modalities
+    : endpointModalities?.input
+  const outputModalities = props.model.output_modalities?.length
+    ? props.model.output_modalities
+    : endpointModalities?.output
 
   const cells: SpecCell[] = []
+  if (inputModalities || outputModalities) {
+    cells.push(
+      {
+        key: 'input-modalities',
+        label: t('Input type'),
+        value: modalityIcons(inputModalities),
+      },
+      {
+        key: 'output-modalities',
+        label: t('Output type'),
+        value: modalityIcons(outputModalities),
+      }
+    )
+  }
   if (dynamicSummary?.isSpecialExpression) {
     cells.push({
       key: 'expression',
@@ -118,113 +173,69 @@ export function ModelCardSpecs(props: ModelCardSpecsProps) {
       cells.push({
         key: entry.key,
         label: t(entry.shortLabel),
-        value: <span className={valueClassName}>{entry.formatted}</span>,
+        value: entry.formatted,
       })
     }
   } else if (dynamicSummary) {
     cells.push({
       key: 'dynamic',
       label: t('Price'),
-      value: <span className='text-sm'>{t('Dynamic Pricing')}</span>,
+      value: t('Dynamic Pricing'),
     })
   } else if (isTokenBasedModel(props.model)) {
     cells.push(
-      {
-        key: 'input',
-        label: t('Input'),
-        value: <span className={valueClassName}>{tokenPrice('input')}</span>,
-      },
-      {
-        key: 'output',
-        label: t('Output'),
-        value: <span className={valueClassName}>{tokenPrice('output')}</span>,
-      }
+      { key: 'input', label: t('Input'), value: tokenPrice('input') },
+      { key: 'output', label: t('Output'), value: tokenPrice('output') }
     )
     if (props.model.cache_ratio != null) {
       cells.push({
         key: 'cache',
         label: t('Cache read'),
-        value: <span className={valueClassName}>{tokenPrice('cache')}</span>,
+        value: tokenPrice('cache'),
       })
     }
   } else {
     cells.push({
       key: 'request',
       label: t('Per Request'),
-      value: (
-        <span className={valueClassName}>
-          {formatRequestPrice(
-            props.model,
-            props.showRechargePrice,
-            props.priceRate,
-            props.usdExchangeRate,
-            props.selectedGroup
-          )}
-        </span>
+      value: formatRequestPrice(
+        props.model,
+        props.showRechargePrice,
+        props.priceRate,
+        props.usdExchangeRate,
+        props.selectedGroup
       ),
     })
   }
-  const tags: { key: string; content: ReactNode }[] = []
-  if (contextLength) {
-    tags.push({
-      key: 'context',
-      content: `${t('Context')} ${contextLength}`,
-    })
+  if (cells.length % 2 === 1) {
+    cells.push({ key: 'spacer', label: '', value: null })
   }
-  if (maxOutput) {
-    tags.push({
-      key: 'max-output',
-      content: `${t('Max output')} ${maxOutput}`,
-    })
+  if (contextLength || maxOutput) {
+    cells.push(
+      { key: 'context', label: t('Context'), value: contextLength ?? '-' },
+      { key: 'max-output', label: t('Max output'), value: maxOutput ?? '-' }
+    )
   }
-  const modalities = [
-    ...new Set([
-      ...(props.model.output_modalities ?? []),
-      ...(props.model.input_modalities ?? []),
-    ]),
-  ]
+
   return (
-    <div className='mt-4 flex flex-col gap-3.5'>
-      <dl className='flex flex-wrap items-end gap-x-6 gap-y-2'>
-        {cells.map((cell) => (
-          <div key={cell.key} className='flex min-w-0 flex-col'>
-            <dt className='text-muted-foreground truncate text-[11.5px]'>
-              {cell.label}
-              {UNITLESS_CELLS.has(cell.key) ? null : (
-                <span className='opacity-60'> {unitSuffix}</span>
-              )}
-            </dt>
-            <dd className='min-w-0 truncate text-xl leading-7 tracking-[-0.02em]'>
+    <dl className='mt-4 grid grid-cols-2 gap-x-6 gap-y-2.5 text-[13px] leading-5'>
+      {cells.map((cell) =>
+        cell.key === 'spacer' ? (
+          <div key={cell.key} aria-hidden='true' />
+        ) : (
+          <div key={cell.key} className='flex min-w-0 items-center gap-1.5'>
+            <dt className='text-muted-foreground shrink-0'>{cell.label}:</dt>
+            <dd className='text-foreground min-w-0 truncate font-medium tabular-nums'>
               {cell.value}
+              {UNITLESS_CELLS.has(cell.key) ? null : (
+                <span className='text-muted-foreground font-normal'>
+                  {unitSuffix}
+                </span>
+              )}
             </dd>
           </div>
-        ))}
-      </dl>
-      {modalities.length > 0 || tags.length > 0 ? (
-        <ul className='flex flex-wrap gap-1.5'>
-          {modalities.map((modality) => {
-            const Icon = MODALITY_ICONS[modality]
-            return (
-              <li
-                key={modality}
-                style={{ '--chip': MODALITY_COLORS[modality] } as CSSProperties}
-                className='inline-flex h-6 items-center gap-1 rounded-md bg-[color-mix(in_oklab,var(--chip)_13%,transparent)] px-2 text-[11.5px] font-medium text-[color-mix(in_oklab,var(--chip)_72%,var(--foreground))]'
-              >
-                {Icon ? <Icon aria-hidden='true' className='size-3' /> : null}
-                {getModalityLabel(t, modality)}
-              </li>
-            )
-          })}
-          {tags.map((tag) => (
-            <li
-              key={tag.key}
-              className='text-muted-foreground inline-flex h-6 items-center rounded-md px-2 text-[11.5px] tabular-nums shadow-[0_0_0_0.5px_var(--border)]'
-            >
-              {tag.content}
-            </li>
-          ))}
-        </ul>
-      ) : null}
-    </div>
+        )
+      )}
+    </dl>
   )
 }

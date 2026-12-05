@@ -21,6 +21,7 @@ import type { CSSProperties } from 'react'
 
 import { DEFAULT_TOKEN_UNIT } from '@/features/pricing/constants'
 import { parseTags } from '@/features/pricing/lib/filters'
+import { getModelDisplayName } from '@/features/pricing/lib/model-display-name'
 import {
   formatCatalogTokenCount,
   isTokenBasedModel,
@@ -91,7 +92,7 @@ export function HomeModelCard(props: HomeModelCardProps) {
               rel={props.rel}
               className='focus-visible:ring-ring/40 rounded-sm after:absolute after:inset-0 after:rounded-2xl focus-visible:ring-2 focus-visible:outline-none'
             >
-              {model.model_name}
+              {getModelDisplayName(model.model_name)}
             </Link>
           </h3>
           <p className='text-muted-foreground truncate text-xs'>

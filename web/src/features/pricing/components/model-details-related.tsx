@@ -24,6 +24,7 @@ import { useTranslation } from 'react-i18next'
 import { getLobeIcon } from '@/lib/lobe-icon'
 
 import { isDynamicPricingModel } from '../lib/dynamic-price'
+import { getModelDisplayName } from '../lib/model-display-name'
 import {
   formatCatalogTokenCount,
   isTokenBasedModel,
@@ -97,8 +98,8 @@ export function ModelDetailsRelated(props: {
                   <span className='bg-muted/50 flex size-8 shrink-0 items-center justify-center rounded-lg'>
                     {iconKey ? getLobeIcon(iconKey, 18) : null}
                   </span>
-                  <span className='min-w-0 flex-1 truncate font-mono text-sm font-semibold'>
-                    {model.model_name}
+                  <span className='min-w-0 flex-1 truncate text-sm font-semibold'>
+                    {getModelDisplayName(model.model_name)}
                   </span>
                   <ArrowRight
                     aria-hidden='true'

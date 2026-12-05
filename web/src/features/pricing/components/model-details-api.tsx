@@ -121,7 +121,12 @@ function ParamRangeCell(props: { param: SupportedParameter }) {
           {String(defaultValue)}
         </code>
         {range && (
-          <span className='text-muted-foreground text-sm'>{range}</span>
+          <>
+            <span aria-hidden='true' className='text-muted-foreground text-xs'>
+              ·
+            </span>
+            <span className='text-muted-foreground text-sm'>{range}</span>
+          </>
         )}
       </div>
     )

@@ -17,7 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 // Generated from site-identity.json. Run `pnpm run seo:identity` after edits.
-export const SITE_ORIGIN = 'https://nexlane.com'
+export const SITE_ORIGIN = 'https://nexlanerouter.ai'
 export const SITE_BRAND = 'Nexlane'
 export const SITE_LANGUAGE = 'en'
 export const SITE_LOCALE = 'en_US'
@@ -33,7 +33,7 @@ export const SITE_ORGANIZATION_DESCRIPTION =
   'Nexlane helps developers compare AI model quality and token pricing, access multiple models through one API, and control production usage costs.'
 export const SITE_ORGANIZATION_ALTERNATE_NAMES = [
   'Nexlane API',
-  'nexlane.com',
+  'nexlanerouter.ai',
 ] as const
 export const SITE_ORGANIZATION_LOGO_PATH = '/nexlane-organization-logo.png'
 export const SITE_ORGANIZATION_LOGO_TYPE = 'image/png'

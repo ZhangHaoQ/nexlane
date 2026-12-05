@@ -95,7 +95,7 @@ describe('home structured data', () => {
 
     assert.match(serialized, /"@type":"WebPage"/)
     assert.match(serialized, /"@type":"FAQPage"/)
-    assert.match(serialized, /https:\/\/nexlane\.com\/#website/)
+    assert.match(serialized, /https:\/\/nexlanerouter\.ai\/#website/)
     assert.equal(HOME_FAQ_ITEMS.length, 6)
     for (const item of HOME_FAQ_ITEMS) {
       assert.ok(serialized.includes(item.question))
@@ -141,8 +141,8 @@ describe('core public page structured data', () => {
     const serialized = JSON.stringify(PRICING_STRUCTURED_DATA)
 
     assert.match(serialized, /"@type":"FAQPage"/)
-    assert.match(serialized, /https:\/\/nexlane\.com\/pricing#faq/)
-    assert.match(serialized, /https:\/\/nexlane\.com\/pricing#webpage/)
+    assert.match(serialized, /https:\/\/nexlanerouter\.ai\/pricing#faq/)
+    assert.match(serialized, /https:\/\/nexlanerouter\.ai\/pricing#webpage/)
     assert.equal(PRICING_FAQ_ITEMS.length, 3)
     for (const item of PRICING_FAQ_ITEMS) {
       assert.ok(serialized.includes(item.question))
@@ -167,7 +167,7 @@ describe('core public page structured data', () => {
     assert.ok(page)
     assert.ok(catalog)
     assert.deepEqual(page.mainEntity, {
-      '@id': 'https://nexlane.com/pricing#model-catalog',
+      '@id': 'https://nexlanerouter.ai/pricing#model-catalog',
     })
     assert.equal(catalog['numberOfItems'], 2)
     assert.deepEqual(catalog['itemListElement'], [
@@ -175,13 +175,13 @@ describe('core public page structured data', () => {
         '@type': 'ListItem',
         position: 1,
         name: 'zeta/model',
-        url: 'https://nexlane.com/pricing/zeta%2Fmodel',
+        url: 'https://nexlanerouter.ai/pricing/zeta%2Fmodel',
       },
       {
         '@type': 'ListItem',
         position: 2,
         name: 'alpha & beta',
-        url: 'https://nexlane.com/pricing/alpha%20%26%20beta',
+        url: 'https://nexlanerouter.ai/pricing/alpha%20%26%20beta',
       },
     ])
     assert.ok(data['@graph'].some((item) => item['@type'] === 'FAQPage'))
@@ -217,8 +217,8 @@ describe('core public page structured data', () => {
     const serialized = JSON.stringify(RANKINGS_STRUCTURED_DATA)
 
     assert.match(serialized, /"@type":"FAQPage"/)
-    assert.match(serialized, /https:\/\/nexlane\.com\/rankings#faq/)
-    assert.match(serialized, /https:\/\/nexlane\.com\/rankings#webpage/)
+    assert.match(serialized, /https:\/\/nexlanerouter\.ai\/rankings#faq/)
+    assert.match(serialized, /https:\/\/nexlanerouter\.ai\/rankings#webpage/)
     assert.equal(RANKINGS_FAQ_ITEMS.length, 3)
     for (const item of RANKINGS_FAQ_ITEMS) {
       assert.ok(serialized.includes(item.question))
@@ -244,7 +244,7 @@ describe('core public page structured data', () => {
     assert.ok(page)
     assert.ok(rankingList)
     assert.deepEqual(page.mainEntity, {
-      '@id': 'https://nexlane.com/rankings#model-ranking',
+      '@id': 'https://nexlanerouter.ai/rankings#model-ranking',
     })
     assert.equal(rankingList['name'], 'AI Model Rankings · Month')
     assert.equal(rankingList['inLanguage'], 'en')
@@ -258,13 +258,13 @@ describe('core public page structured data', () => {
         '@type': 'ListItem',
         position: 1,
         name: 'zeta/model',
-        url: 'https://nexlane.com/pricing/zeta%2Fmodel',
+        url: 'https://nexlanerouter.ai/pricing/zeta%2Fmodel',
       },
       {
         '@type': 'ListItem',
         position: 2,
         name: 'alpha & beta',
-        url: 'https://nexlane.com/pricing/alpha%20%26%20beta',
+        url: 'https://nexlanerouter.ai/pricing/alpha%20%26%20beta',
       },
     ])
     assert.ok(data['@graph'].some((item) => item['@type'] === 'FAQPage'))
@@ -479,7 +479,7 @@ describe('model detail structured data', () => {
     const modelName = 'vendor/example-model'
     const data = createModelDetailStructuredData({
       modelName,
-      canonical: 'https://nexlane.com/pricing/vendor%2Fexample-model',
+      canonical: 'https://nexlanerouter.ai/pricing/vendor%2Fexample-model',
       description: '本地化的模型简介',
       breadcrumbName: 'AI 模型定价',
       language: 'zh-CN',

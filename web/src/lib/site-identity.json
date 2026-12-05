@@ -1,5 +1,5 @@
 {
-  "origin": "https://nexlane.com",
+  "origin": "https://nexlanerouter.ai",
   "brand": "Nexlane",
   "language": "en",
   "locale": "en_US",
@@ -16,7 +16,7 @@
   },
   "organization": {
     "description": "Nexlane helps developers compare AI model quality and token pricing, access multiple models through one API, and control production usage costs.",
-    "alternateNames": ["Nexlane API", "nexlane.com"],
+    "alternateNames": ["Nexlane API", "nexlanerouter.ai"],
     "logo": {
       "path": "/nexlane-organization-logo.png",
       "type": "image/png",

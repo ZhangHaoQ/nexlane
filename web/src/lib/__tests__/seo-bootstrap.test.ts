@@ -33,7 +33,7 @@ describe('client SEO activation', () => {
     assert.equal(
       shouldActivateClientSeo('/pricing/', 'Nexlane', {
         ...completeMetadata,
-        canonicalHref: 'https://nexlane.com/pricing',
+        canonicalHref: 'https://nexlanerouter.ai/pricing',
         siteName: 'Nexlane',
       }),
       false
@@ -44,7 +44,7 @@ describe('client SEO activation', () => {
     assert.equal(
       shouldActivateClientSeo('/pricing/vendor%2Froleplay-model', 'Nexlane', {
         ...completeMetadata,
-        canonicalHref: 'https://nexlane.com/pricing/vendor%2Froleplay-model',
+        canonicalHref: 'https://nexlanerouter.ai/pricing/vendor%2Froleplay-model',
         siteName: 'Nexlane',
       }),
       false
@@ -55,7 +55,7 @@ describe('client SEO activation', () => {
     assert.equal(
       shouldActivateClientSeo('/privacy-policy', 'Nexlane', {
         ...completeMetadata,
-        canonicalHref: 'https://nexlane.com/privacy-policy',
+        canonicalHref: 'https://nexlanerouter.ai/privacy-policy',
         siteName: 'Nexlane',
       }),
       false
@@ -66,7 +66,7 @@ describe('client SEO activation', () => {
     assert.equal(
       shouldActivateClientSeo('/user-agreement', 'Nexlane', {
         ...completeMetadata,
-        canonicalHref: 'https://nexlane.com/user-agreement',
+        canonicalHref: 'https://nexlanerouter.ai/user-agreement',
         robots: 'noindex, nofollow',
         siteName: 'Nexlane',
       }),
@@ -78,7 +78,7 @@ describe('client SEO activation', () => {
     assert.equal(
       shouldActivateClientSeo('/pricing/vendor%2Froleplay-model', 'Nexlane', {
         ...completeMetadata,
-        canonicalHref: 'https://nexlane.com/pricing',
+        canonicalHref: 'https://nexlanerouter.ai/pricing',
         siteName: 'Nexlane',
       }),
       true
@@ -89,7 +89,7 @@ describe('client SEO activation', () => {
     assert.equal(
       shouldActivateClientSeo('/rankings', 'Nexlane', {
         ...completeMetadata,
-        canonicalHref: 'https://nexlane.com/pricing',
+        canonicalHref: 'https://nexlanerouter.ai/pricing',
         siteName: 'Nexlane',
       }),
       true
@@ -100,7 +100,7 @@ describe('client SEO activation', () => {
     assert.equal(
       shouldActivateClientSeo('/', 'Example API', {
         ...completeMetadata,
-        canonicalHref: 'https://nexlane.com/',
+        canonicalHref: 'https://nexlanerouter.ai/',
         siteName: 'Nexlane',
       }),
       true
@@ -145,7 +145,7 @@ describe('client SEO activation', () => {
         shouldActivateClientSeo('/docs', 'Nexlane', {
           ...completeMetadata,
           [field]: ' ',
-          canonicalHref: 'https://nexlane.com/docs',
+          canonicalHref: 'https://nexlanerouter.ai/docs',
           siteName: 'Nexlane',
         }),
         true,

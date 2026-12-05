@@ -772,10 +772,18 @@ type ApiCategory = 'reasoning' | 'embedding' | 'image' | 'video' | 'chat'
  * need to distinguish them so the request-parameter table is accurate.
  */
 function apiCategoryOf(model: PricingModel): ApiCategory {
+  const endpoints = (model.supported_endpoint_types ?? []).map((e) =>
+    e.toLowerCase()
+  )
+  if (endpoints.some((e) => e.includes('video'))) return 'video'
+  if (endpoints.some((e) => e.includes('image'))) return 'image'
+  if (endpoints.some((e) => e.includes('embedding'))) return 'embedding'
   const profile = PROFILE_BY_NAME(model.model_name)
   if (profile === 'embedding' || profile === 'reasoning') return profile
   if (profile === 'image') {
-    return /sora|veo|kling|pika|video|wan-|hunyuanvideo/i.test(model.model_name)
+    return /sora|veo|kling|pika|video|wan-|hunyuanvideo|seedance/i.test(
+      model.model_name
+    )
       ? 'video'
       : 'image'
   }

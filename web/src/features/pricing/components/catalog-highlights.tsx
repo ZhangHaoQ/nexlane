@@ -143,7 +143,9 @@ export function CatalogHighlights(props: CatalogHighlightsProps) {
           />
           <span className='text-primary inline-flex items-center gap-1.5 text-[11.5px] font-medium'>
             <Layers aria-hidden='true' className='size-3.5' />
-            {t('{{count}} providers', { count: vendors.length })}
+            {vendors.length === 1
+              ? t('1 provider')
+              : t('{{count}} providers', { count: vendors.length })}
           </span>
           <div className='mt-auto flex items-center gap-1.5 pt-2'>
             {vendors.slice(0, MAX_VENDOR_ICONS).map((vendor) => (

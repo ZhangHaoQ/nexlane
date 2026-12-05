@@ -41,6 +41,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { formatBillingCurrencyFromUSD } from '@/lib/currency'
 import { usePricingData } from '@/features/pricing/hooks/use-pricing-data'
 import { getAvailableGroups } from '@/features/pricing/lib/model-helpers'
 import { getTokenPriceUsdPerMillion } from '@/features/pricing/lib/price'
@@ -57,19 +58,17 @@ const CONTENT = SOLUTION_STRUCTURED_CONTENT['llm-cost-calculator']
 const MAX_TOKENS_PER_REQUEST = 10_000_000
 const MAX_REQUESTS_PER_DAY = 100_000_000
 
-const USD_FORMAT = new Intl.NumberFormat('en-US', {
-  style: 'currency',
-  currency: 'USD',
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 6,
-})
+const COST_FORMAT_OPTIONS = {
+  digitsLarge: 2,
+  digitsSmall: 6,
+  abbreviate: false,
+} as const
 
-const RATE_FORMAT = new Intl.NumberFormat('en-US', {
-  style: 'currency',
-  currency: 'USD',
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 4,
-})
+const RATE_FORMAT_OPTIONS = {
+  digitsLarge: 2,
+  digitsSmall: 4,
+  abbreviate: false,
+} as const
 
 function clampNumber(value: number, min: number, max: number): number {
   if (!Number.isFinite(value)) return min
@@ -495,7 +494,7 @@ export function LlmCostCalculator() {
                     {t('Estimated model charges')}
                   </h2>
                   <p className='text-muted-foreground mt-2 text-sm leading-6'>
-                    {t('USD estimate based on token charges only.')}
+                    {t('Estimate based on token charges only.')}
                   </p>
                 </div>
               </div>
@@ -505,9 +504,27 @@ export function LlmCostCalculator() {
                 className='border-border/50 mt-8 border-y'
               >
                 {[
-                  [t('Per request'), USD_FORMAT.format(perRequestCost)],
-                  [t('Per day'), USD_FORMAT.format(dailyCost)],
-                  [t('Per month'), USD_FORMAT.format(monthlyCost)],
+                  [
+                    t('Per request'),
+                    formatBillingCurrencyFromUSD(
+                      perRequestCost,
+                      COST_FORMAT_OPTIONS
+                    ),
+                  ],
+                  [
+                    t('Per day'),
+                    formatBillingCurrencyFromUSD(
+                      dailyCost,
+                      COST_FORMAT_OPTIONS
+                    ),
+                  ],
+                  [
+                    t('Per month'),
+                    formatBillingCurrencyFromUSD(
+                      monthlyCost,
+                      COST_FORMAT_OPTIONS
+                    ),
+                  ],
                 ].map(([label, value], index) => (
                   <div
                     key={label}
@@ -535,13 +552,17 @@ export function LlmCostCalculator() {
                 <div className='flex justify-between gap-5'>
                   <dt className='text-muted-foreground'>{t('Input rate')}</dt>
                   <dd className='font-mono font-medium tabular-nums'>
-                    {hasRates ? `${RATE_FORMAT.format(inputRate)} / 1M` : '—'}
+                    {hasRates
+                      ? `${formatBillingCurrencyFromUSD(inputRate, RATE_FORMAT_OPTIONS)} / 1M`
+                      : '—'}
                   </dd>
                 </div>
                 <div className='flex justify-between gap-5'>
                   <dt className='text-muted-foreground'>{t('Output rate')}</dt>
                   <dd className='font-mono font-medium tabular-nums'>
-                    {hasRates ? `${RATE_FORMAT.format(outputRate)} / 1M` : '—'}
+                    {hasRates
+                      ? `${formatBillingCurrencyFromUSD(outputRate, RATE_FORMAT_OPTIONS)} / 1M`
+                      : '—'}
                   </dd>
                 </div>
                 <div className='flex justify-between gap-5'>

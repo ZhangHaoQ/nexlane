@@ -81,7 +81,7 @@ describe('resolveSeoMetadata', () => {
     const metadata = paths.map((path) => resolveSeoMetadata(path))
 
     for (const [index, page] of metadata.entries()) {
-      assert.equal(page.canonical, `https://nexlane.com${paths[index]}`)
+      assert.equal(page.canonical, `https://nexlanerouter.ai${paths[index]}`)
       assert.equal(page.indexable, true)
       assert.ok(page.title.length >= 30, paths[index])
       assert.ok(page.description.length >= 100, paths[index])
@@ -103,7 +103,7 @@ describe('resolveSeoMetadata', () => {
     const metadata = resolveSeoMetadata('/pricing/')
 
     assert.equal(metadata.title, 'AI Model API Pricing & Token Cost | Nexlane')
-    assert.equal(metadata.canonical, 'https://nexlane.com/pricing')
+    assert.equal(metadata.canonical, 'https://nexlanerouter.ai/pricing')
     assert.equal(metadata.socialAccount, '@nexlane_api')
     assert.match(metadata.keywords, /input token price/)
     assert.match(metadata.keywords, /output token price/)
@@ -116,7 +116,7 @@ describe('resolveSeoMetadata', () => {
 
     assert.match(metadata.title, /deepseek\/deepseek-v4-flash API Pricing/)
     assert.match(metadata.description, /production workloads/)
-    assert.equal(metadata.canonical, 'https://nexlane.com/pricing')
+    assert.equal(metadata.canonical, 'https://nexlanerouter.ai/pricing')
     assert.equal(metadata.indexable, false)
     assert.equal(metadata.robots, 'noindex, nofollow')
   })
@@ -136,7 +136,7 @@ describe('resolveSeoMetadata', () => {
       catalogError.description,
       'Pricing data could not be loaded. Try again before choosing a model or estimating cost.'
     )
-    assert.equal(catalogError.canonical, 'https://nexlane.com/pricing')
+    assert.equal(catalogError.canonical, 'https://nexlanerouter.ai/pricing')
     assert.equal(catalogError.robots, 'noindex, nofollow')
     assert.doesNotMatch(catalogError.keywords, /gpt|claude|gemini/i)
 
@@ -145,7 +145,7 @@ describe('resolveSeoMetadata', () => {
       missingModel.description,
       "The model you're looking for doesn't exist."
     )
-    assert.equal(missingModel.canonical, 'https://nexlane.com/pricing')
+    assert.equal(missingModel.canonical, 'https://nexlanerouter.ai/pricing')
     assert.equal(missingModel.robots, 'noindex, nofollow')
   })
 
@@ -155,7 +155,7 @@ describe('resolveSeoMetadata', () => {
     assert.match(metadata.title, /deepseek\/deepseek-v4-flash API Pricing/)
     assert.equal(
       metadata.canonical,
-      'https://nexlane.com/pricing/deepseek%2Fdeepseek-v4-flash'
+      'https://nexlanerouter.ai/pricing/deepseek%2Fdeepseek-v4-flash'
     )
     assert.equal(metadata.indexable, true)
     assert.match(metadata.robots, /index/)
@@ -232,7 +232,7 @@ describe('resolveSeoMetadata', () => {
       metadata.title,
       'API Quickstart for Chat Completions | Nexlane'
     )
-    assert.equal(metadata.canonical, 'https://nexlane.com/docs')
+    assert.equal(metadata.canonical, 'https://nexlanerouter.ai/docs')
     assert.match(metadata.description, /cURL or Python/)
     assert.match(metadata.keywords, /Chat Completions API/)
     assert.equal(metadata.indexable, true)
@@ -263,7 +263,7 @@ describe('resolveSeoMetadata', () => {
 
     assert.equal(metadata.indexable, false)
     assert.equal(metadata.robots, 'noindex, nofollow')
-    assert.equal(metadata.canonical, 'https://nexlane.com/rankings')
+    assert.equal(metadata.canonical, 'https://nexlanerouter.ai/rankings')
   })
 
   test('separates authenticated and unknown noindex metadata', () => {
@@ -271,7 +271,7 @@ describe('resolveSeoMetadata', () => {
     const missing = resolveSeoMetadata('/not-a-real-page')
 
     assert.equal(dashboard.title, 'Developer Dashboard | Nexlane')
-    assert.equal(dashboard.canonical, 'https://nexlane.com/dashboard')
+    assert.equal(dashboard.canonical, 'https://nexlanerouter.ai/dashboard')
     assert.equal(dashboard.indexable, false)
     assert.equal(dashboard.robots, 'noindex, nofollow')
 
@@ -292,7 +292,7 @@ describe('resolveSeoMetadata', () => {
       assert.equal(metadata[index]?.keywords, page.keywords, path)
       assert.equal(
         metadata[index]?.canonical,
-        `https://nexlane.com${path}`,
+        `https://nexlanerouter.ai${path}`,
         path
       )
       assert.equal(metadata[index]?.indexable, false, path)
@@ -352,7 +352,7 @@ describe('resolveSeoMetadata', () => {
     )
     assert.equal(
       configuredPrivacy.canonical,
-      'https://nexlane.com/privacy-policy'
+      'https://nexlanerouter.ai/privacy-policy'
     )
     assert.equal(externalAgreement.indexable, false)
     assert.equal(externalAgreement.robots, 'noindex, nofollow')

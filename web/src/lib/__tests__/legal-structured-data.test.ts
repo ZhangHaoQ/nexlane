@@ -29,30 +29,30 @@ test('creates a legal WebPage and breadcrumb graph from canonical metadata', () 
   assert.equal(graph.length, 2)
   assert.deepEqual(graph[0], {
     '@type': 'WebPage',
-    '@id': 'https://nexlane.com/privacy-policy#webpage',
-    url: 'https://nexlane.com/privacy-policy',
+    '@id': 'https://nexlanerouter.ai/privacy-policy#webpage',
+    url: 'https://nexlanerouter.ai/privacy-policy',
     name: 'Privacy Policy',
     description:
       'Read the Nexlane privacy policy for information about account data, API requests, service operations, retention, and user choices.',
     inLanguage: 'en',
-    isPartOf: { '@id': 'https://nexlane.com/#website' },
-    breadcrumb: { '@id': 'https://nexlane.com/privacy-policy#breadcrumb' },
+    isPartOf: { '@id': 'https://nexlanerouter.ai/#website' },
+    breadcrumb: { '@id': 'https://nexlanerouter.ai/privacy-policy#breadcrumb' },
   })
   assert.deepEqual(graph[1], {
     '@type': 'BreadcrumbList',
-    '@id': 'https://nexlane.com/privacy-policy#breadcrumb',
+    '@id': 'https://nexlanerouter.ai/privacy-policy#breadcrumb',
     itemListElement: [
       {
         '@type': 'ListItem',
         position: 1,
         name: 'Nexlane',
-        item: 'https://nexlane.com/',
+        item: 'https://nexlanerouter.ai/',
       },
       {
         '@type': 'ListItem',
         position: 2,
         name: 'Privacy Policy',
-        item: 'https://nexlane.com/privacy-policy',
+        item: 'https://nexlanerouter.ai/privacy-policy',
       },
     ],
   })

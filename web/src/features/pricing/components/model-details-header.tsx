@@ -61,6 +61,19 @@ export function ModelDetailsHeader(props: {
   const inputModalities = normalizeCatalogItems(model.input_modalities)
   const outputModalities = normalizeCatalogItems(model.output_modalities)
   const releaseDate = formatCatalogYearMonth(model.release_date)
+  const endpoints = (model.supported_endpoint_types ?? []).map((e) =>
+    e.toLowerCase()
+  )
+  const isChatCapable =
+    endpoints.length === 0 ||
+    endpoints.some(
+      (e) =>
+        !e.includes('video') &&
+        !e.includes('image') &&
+        !e.includes('embedding') &&
+        !e.includes('rerank') &&
+        !e.includes('audio')
+    )
   const actionClassName = cn(
     buttonVariants({ variant: 'outline', size: 'sm' }),
     'h-9 px-3'
@@ -134,19 +147,25 @@ export function ModelDetailsHeader(props: {
             )}
             <button
               type='button'
-              className={actionClassName}
+              className={
+                isChatCapable
+                  ? actionClassName
+                  : cn(buttonVariants({ size: 'sm' }), 'h-9 px-3')
+              }
               onClick={() => scrollToModelSection('model-api')}
             >
               <Code2 aria-hidden='true' />
               {t('API request')}
             </button>
-            <Link
-              to='/playground'
-              className={cn(buttonVariants({ size: 'sm' }), 'h-9 px-3')}
-            >
-              <MessageSquare aria-hidden='true' />
-              {t('Chat')}
-            </Link>
+            {isChatCapable && (
+              <Link
+                to='/playground'
+                className={cn(buttonVariants({ size: 'sm' }), 'h-9 px-3')}
+              >
+                <MessageSquare aria-hidden='true' />
+                {t('Chat')}
+              </Link>
+            )}
             {!isPage && (
               <Link
                 to='/pricing/$modelId'

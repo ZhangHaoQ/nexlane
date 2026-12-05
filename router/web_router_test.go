@@ -142,13 +142,13 @@ func TestSEOMetadataForPublicPages(t *testing.T) {
 		keyword       string
 		canonical     string
 	}{
-		{name: "home", path: "/", titleContains: "Affordable AI Model API", keyword: "transparent token pricing", canonical: "https://nexlane.com/"},
-		{name: "pricing", path: "/pricing/", titleContains: "AI Model API Pricing", keyword: "input token price", canonical: "https://nexlane.com/pricing"},
-		{name: "rankings", path: "/rankings", titleContains: "Nexlane Model Usage Snapshot", keyword: "Nexlane model usage", canonical: "https://nexlane.com/rankings"},
-		{name: "about", path: "/about", titleContains: "About Nexlane AI Model API", keyword: "about Nexlane", canonical: "https://nexlane.com/about"},
-		{name: "API quickstart", path: "/docs", titleContains: "API Quickstart", keyword: "Chat Completions API", canonical: "https://nexlane.com/docs"},
-		{name: "OpenAI-compatible API", path: "/openai-compatible-api", titleContains: "OpenAI-Compatible API", keyword: "OpenAI compatible LLM API", canonical: "https://nexlane.com/openai-compatible-api"},
-		{name: "LLM cost calculator", path: "/llm-cost-calculator", titleContains: "LLM API Cost Calculator", keyword: "AI token cost calculator", canonical: "https://nexlane.com/llm-cost-calculator"},
+		{name: "home", path: "/", titleContains: "Affordable AI Model API", keyword: "transparent token pricing", canonical: "https://nexlanerouter.ai/"},
+		{name: "pricing", path: "/pricing/", titleContains: "AI Model API Pricing", keyword: "input token price", canonical: "https://nexlanerouter.ai/pricing"},
+		{name: "rankings", path: "/rankings", titleContains: "Nexlane Model Usage Snapshot", keyword: "Nexlane model usage", canonical: "https://nexlanerouter.ai/rankings"},
+		{name: "about", path: "/about", titleContains: "About Nexlane AI Model API", keyword: "about Nexlane", canonical: "https://nexlanerouter.ai/about"},
+		{name: "API quickstart", path: "/docs", titleContains: "API Quickstart", keyword: "Chat Completions API", canonical: "https://nexlanerouter.ai/docs"},
+		{name: "OpenAI-compatible API", path: "/openai-compatible-api", titleContains: "OpenAI-Compatible API", keyword: "OpenAI compatible LLM API", canonical: "https://nexlanerouter.ai/openai-compatible-api"},
+		{name: "LLM cost calculator", path: "/llm-cost-calculator", titleContains: "LLM API Cost Calculator", keyword: "AI token cost calculator", canonical: "https://nexlanerouter.ai/llm-cost-calculator"},
 	}
 
 	for _, test := range tests {
@@ -186,7 +186,7 @@ func TestSEOMetadataForModelAndPrivateRoutes(t *testing.T) {
 	assert.Contains(t, modelMetadata.title, "deepseek/deepseek-v4-flash API Pricing")
 	assert.Contains(t, modelMetadata.description, "production workloads")
 	assert.Contains(t, modelMetadata.robots, "index")
-	assert.Equal(t, "https://nexlane.com/pricing/deepseek%2Fdeepseek-v4-flash", modelMetadata.canonical)
+	assert.Equal(t, "https://nexlanerouter.ai/pricing/deepseek%2Fdeepseek-v4-flash", modelMetadata.canonical)
 	assert.Contains(t, modelMetadata.structuredData, `"@type":"WebPage"`)
 	assert.Contains(t, modelMetadata.structuredData, `"@type":"BreadcrumbList"`)
 	assert.NotContains(t, modelMetadata.structuredData, `"@type":"FAQPage"`)
@@ -228,7 +228,7 @@ func TestSEOMetadataForModelAndPrivateRoutes(t *testing.T) {
 	)
 	assert.Equal(t, "Model Not Found | Nexlane", missingModelMetadata.title)
 	assert.Equal(t, "noindex, nofollow", missingModelMetadata.robots)
-	assert.Equal(t, "https://nexlane.com/pricing", missingModelMetadata.canonical)
+	assert.Equal(t, "https://nexlanerouter.ai/pricing", missingModelMetadata.canonical)
 	assert.Empty(t, missingModelMetadata.structuredData)
 
 	reservedModelMetadata := seoMetadataForPathWithModelLookup(
@@ -237,13 +237,13 @@ func TestSEOMetadataForModelAndPrivateRoutes(t *testing.T) {
 			return seoModelMetadata{name: modelName}, modelName == "alpha & beta"
 		},
 	)
-	assert.Equal(t, "https://nexlane.com/pricing/alpha%20%26%20beta", reservedModelMetadata.canonical)
-	assert.Contains(t, reservedModelMetadata.structuredData, `"url":"https://nexlane.com/pricing/alpha%20%26%20beta"`)
-	assert.Contains(t, reservedModelMetadata.structuredData, `"item":"https://nexlane.com/pricing/alpha%20%26%20beta"`)
+	assert.Equal(t, "https://nexlanerouter.ai/pricing/alpha%20%26%20beta", reservedModelMetadata.canonical)
+	assert.Contains(t, reservedModelMetadata.structuredData, `"url":"https://nexlanerouter.ai/pricing/alpha%20%26%20beta"`)
+	assert.Contains(t, reservedModelMetadata.structuredData, `"item":"https://nexlanerouter.ai/pricing/alpha%20%26%20beta"`)
 
 	privateMetadata := seoMetadataForPath("/dashboard")
 	assert.Equal(t, "Developer Dashboard | Nexlane", privateMetadata.title)
-	assert.Equal(t, "https://nexlane.com/dashboard", privateMetadata.canonical)
+	assert.Equal(t, "https://nexlanerouter.ai/dashboard", privateMetadata.canonical)
 	assert.Equal(t, "noindex, nofollow", privateMetadata.robots)
 	for path, page := range noindexPageSEOMetadataByPath {
 		metadata := seoMetadataForPath(path)
@@ -313,7 +313,7 @@ func TestSEOMetadataRespectsPublicModuleAccess(t *testing.T) {
 		publicAccess,
 	)
 	assert.Equal(t, "noindex, nofollow", rankings.robots)
-	assert.Equal(t, "https://nexlane.com/rankings", rankings.canonical)
+	assert.Equal(t, "https://nexlanerouter.ai/rankings", rankings.canonical)
 	assert.NotEmpty(t, rankings.structuredData)
 	assert.Equal(t, http.StatusOK, frontendDocumentStatus("/rankings", rankings))
 
@@ -723,7 +723,7 @@ func TestApplyRouteSEOReplacesAndEscapesMetadata(t *testing.T) {
 		title:       "<script>alert(1)</script> API Pricing",
 		description: "Safe description",
 		keywords:    "safe keywords",
-		canonical:   "https://nexlane.com/pricing",
+		canonical:   "https://nexlanerouter.ai/pricing",
 		robots:      "noindex, nofollow",
 	}))
 
@@ -732,7 +732,7 @@ func TestApplyRouteSEOReplacesAndEscapesMetadata(t *testing.T) {
 	assert.Contains(t, result, `property="og:locale" content="en_US"`)
 	assert.Contains(t, result, `property="og:image:width" content="1200"`)
 	assert.Contains(t, result, `property="og:image:height" content="630"`)
-	assert.Contains(t, result, `property="og:image:secure_url" content="https://nexlane.com/nexlane-social-card.jpg"`)
+	assert.Contains(t, result, `property="og:image:secure_url" content="https://nexlanerouter.ai/nexlane-social-card.jpg"`)
 	assert.Contains(t, result, `name="twitter:card" content="summary_large_image"`)
 	assert.Contains(t, result, `name="twitter:site" content="@nexlane_api"`)
 	assert.Contains(t, result, `/nexlane-social-card.jpg`)
@@ -750,16 +750,16 @@ func TestStructuredDataIsInjectedForHomeAndSolutionPages(t *testing.T) {
 	assert.Contains(t, home, `"@type":"Organization"`)
 	assert.Contains(t, home, `"description":"Nexlane helps developers compare AI model quality and token pricing`)
 	assert.Contains(t, home, `"sameAs":["https://x.com/nexlane_api"]`)
-	assert.Contains(t, home, `"alternateName":["Nexlane API","nexlane.com"]`)
-	assert.Contains(t, home, `"url":"https://nexlane.com/nexlane-organization-logo.png"`)
-	assert.Contains(t, home, `"contentUrl":"https://nexlane.com/nexlane-organization-logo.png"`)
+	assert.Contains(t, home, `"alternateName":["Nexlane API","nexlanerouter.ai"]`)
+	assert.Contains(t, home, `"url":"https://nexlanerouter.ai/nexlane-organization-logo.png"`)
+	assert.Contains(t, home, `"contentUrl":"https://nexlanerouter.ai/nexlane-organization-logo.png"`)
 	assert.Contains(t, home, `"width":256`)
 	assert.Contains(t, home, `"height":256`)
 	assert.Equal(t, 1, strings.Count(home, `id="nexlane-page-structured-data"`))
 	assert.Contains(t, home, `"@type":"WebPage"`)
 	assert.Contains(t, home, `"@type":"FAQPage"`)
 	assert.Contains(t, home, `"name":"What is Nexlane?"`)
-	assert.Contains(t, home, `"isPartOf":{"@id":"https://nexlane.com/#webpage"}`)
+	assert.Contains(t, home, `"isPartOf":{"@id":"https://nexlanerouter.ai/#webpage"}`)
 
 	tests := []struct {
 		path     string
@@ -776,7 +776,7 @@ func TestStructuredDataIsInjectedForHomeAndSolutionPages(t *testing.T) {
 		assert.Contains(t, landing, `id="nexlane-page-structured-data"`)
 		assert.Contains(t, landing, `"@type":"WebPage"`)
 		assert.Contains(t, landing, `"@type":"BreadcrumbList"`)
-		assert.Contains(t, landing, `"breadcrumb":{"@id":"https://nexlane.com`)
+		assert.Contains(t, landing, `"breadcrumb":{"@id":"https://nexlanerouter.ai`)
 		assert.Contains(t, landing, `#breadcrumb"}`)
 		assert.Contains(t, landing, `"@type":"BreadcrumbList"`)
 		assert.Contains(t, landing, `"@type":"FAQPage"`)
@@ -786,7 +786,7 @@ func TestStructuredDataIsInjectedForHomeAndSolutionPages(t *testing.T) {
 		if test.path == "/docs" {
 			assert.Contains(t, landing, `"@type":"HowTo"`)
 			assert.Contains(t, landing, `"@type":"HowToStep"`)
-			assert.Contains(t, landing, `"mainEntity":{"@id":"https://nexlane.com/docs#quickstart"}`)
+			assert.Contains(t, landing, `"mainEntity":{"@id":"https://nexlanerouter.ai/docs#quickstart"}`)
 		}
 	}
 
@@ -825,8 +825,8 @@ func TestPricingStructuredDataIncludesPricingFAQ(t *testing.T) {
 	landing := string(applyRouteSEO(shell, "/pricing"))
 
 	assert.Contains(t, landing, `"@type":"FAQPage"`)
-	assert.Contains(t, landing, `"@id":"https://nexlane.com/pricing#faq"`)
-	assert.Contains(t, landing, `"isPartOf":{"@id":"https://nexlane.com/pricing#webpage"}`)
+	assert.Contains(t, landing, `"@id":"https://nexlanerouter.ai/pricing#faq"`)
+	assert.Contains(t, landing, `"isPartOf":{"@id":"https://nexlanerouter.ai/pricing#webpage"}`)
 	for _, item := range pricingSEOFAQItems {
 		assert.Contains(t, landing, item.question)
 		assert.Contains(t, landing, item.answer)
@@ -840,8 +840,8 @@ func TestRankingsStructuredDataIncludesRankingsFAQ(t *testing.T) {
 	landing := string(applyRouteSEO(shell, "/rankings"))
 
 	assert.Contains(t, landing, `"@type":"FAQPage"`)
-	assert.Contains(t, landing, `"@id":"https://nexlane.com/rankings#faq"`)
-	assert.Contains(t, landing, `"isPartOf":{"@id":"https://nexlane.com/rankings#webpage"}`)
+	assert.Contains(t, landing, `"@id":"https://nexlanerouter.ai/rankings#faq"`)
+	assert.Contains(t, landing, `"isPartOf":{"@id":"https://nexlanerouter.ai/rankings#webpage"}`)
 	for _, item := range rankingsSEOFAQItems {
 		assert.Contains(t, landing, item.question)
 		assert.Contains(t, landing, item.answer)
@@ -863,15 +863,15 @@ func TestRenderSitemapAddsSortedUniqueModelPages(t *testing.T) {
 	result := string(sitemap)
 
 	assert.True(t, strings.HasPrefix(result, xml.Header))
-	assert.Contains(t, result, "https://nexlane.com/pricing/alpha%20%26%20beta")
-	assert.Contains(t, result, "https://nexlane.com/pricing/a%2Bb%3Ac%40d")
-	assert.Contains(t, result, "https://nexlane.com/pricing/%E6%A8%A1%E5%9E%8B%2F%E9%95%BF%E5%AF%B9%E8%AF%9D")
-	assert.Contains(t, result, "https://nexlane.com/pricing/zeta%2Fmodel")
-	assert.Equal(t, 1, strings.Count(result, "https://nexlane.com/pricing/zeta%2Fmodel"))
+	assert.Contains(t, result, "https://nexlanerouter.ai/pricing/alpha%20%26%20beta")
+	assert.Contains(t, result, "https://nexlanerouter.ai/pricing/a%2Bb%3Ac%40d")
+	assert.Contains(t, result, "https://nexlanerouter.ai/pricing/%E6%A8%A1%E5%9E%8B%2F%E9%95%BF%E5%AF%B9%E8%AF%9D")
+	assert.Contains(t, result, "https://nexlanerouter.ai/pricing/zeta%2Fmodel")
+	assert.Equal(t, 1, strings.Count(result, "https://nexlanerouter.ai/pricing/zeta%2Fmodel"))
 	assert.Less(
 		t,
-		strings.Index(result, "https://nexlane.com/pricing/alpha%20%26%20beta"),
-		strings.Index(result, "https://nexlane.com/pricing/zeta%2Fmodel"),
+		strings.Index(result, "https://nexlanerouter.ai/pricing/alpha%20%26%20beta"),
+		strings.Index(result, "https://nexlanerouter.ai/pricing/zeta%2Fmodel"),
 	)
 	assert.NotContains(t, result, "/dashboard")
 	assert.NotContains(t, result, "/privacy-policy")
@@ -907,8 +907,8 @@ func TestRenderSitemapAddsOnlyConfiguredInlineLegalPages(t *testing.T) {
 	require.NoError(t, err)
 	result := string(sitemap)
 
-	assert.Equal(t, 1, strings.Count(result, "https://nexlane.com/privacy-policy"))
-	assert.NotContains(t, result, "https://nexlane.com/user-agreement")
+	assert.Equal(t, 1, strings.Count(result, "https://nexlanerouter.ai/privacy-policy"))
+	assert.NotContains(t, result, "https://nexlanerouter.ai/user-agreement")
 	assert.NotContains(t, result, "/not-a-route")
 }
 
@@ -929,10 +929,10 @@ func TestRenderSitemapRespectsPublicModuleAccess(t *testing.T) {
 	require.NoError(t, err)
 	result := string(sitemap)
 
-	assert.NotContains(t, result, "https://nexlane.com/pricing")
-	assert.NotContains(t, result, "https://nexlane.com/pricing/test-model")
-	assert.NotContains(t, result, "https://nexlane.com/rankings")
-	assert.Contains(t, result, "https://nexlane.com/docs")
+	assert.NotContains(t, result, "https://nexlanerouter.ai/pricing")
+	assert.NotContains(t, result, "https://nexlanerouter.ai/pricing/test-model")
+	assert.NotContains(t, result, "https://nexlanerouter.ai/rankings")
+	assert.Contains(t, result, "https://nexlanerouter.ai/docs")
 }
 
 func TestSitemapHandlerReturnsXML(t *testing.T) {
@@ -958,6 +958,6 @@ func TestSitemapHandlerReturnsXML(t *testing.T) {
 	assert.Equal(t, http.StatusOK, recorder.Code)
 	assert.Equal(t, "application/xml; charset=utf-8", recorder.Header().Get("Content-Type"))
 	assert.Equal(t, "public, max-age=300", recorder.Header().Get("Cache-Control"))
-	assert.Contains(t, recorder.Body.String(), "https://nexlane.com/pricing/test-model")
-	assert.Contains(t, recorder.Body.String(), "https://nexlane.com/user-agreement")
+	assert.Contains(t, recorder.Body.String(), "https://nexlanerouter.ai/pricing/test-model")
+	assert.Contains(t, recorder.Body.String(), "https://nexlanerouter.ai/user-agreement")
 }

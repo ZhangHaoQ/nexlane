@@ -16,7 +16,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Link, useNavigate, useSearch } from '@tanstack/react-router'
+import { useNavigate, useSearch } from '@tanstack/react-router'
 import { lazy, Suspense } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -25,7 +25,6 @@ import { Footer } from '@/components/layout/components/footer'
 import { PublicLayout } from '@/components/layout/components/public-layout'
 import { PublicPageTransition } from '@/components/public-page-transition'
 import { StructuredData } from '@/components/structured-data'
-import { buttonVariants } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { usePromiseRetry } from '@/hooks/use-promise-retry'
 import { normalizeInterfaceLanguage, toIntlLocale } from '@/i18n/languages'
@@ -35,7 +34,6 @@ import {
   RANKINGS_STRUCTURED_CONTENT,
 } from '@/lib/rankings-structured-data'
 import { SITE_LANGUAGE } from '@/lib/site-identity'
-import { cn } from '@/lib/utils'
 
 import { RankingsError } from './components/rankings-error'
 import { RankingsHero } from './components/rankings-hero'
@@ -80,6 +78,7 @@ export function Rankings(props: { pricingAccess: ModuleAccess }) {
     pageLanguage === SITE_LANGUAGE
   const pricingLinkPolicy = getModuleLinkPolicy(props.pricingAccess)
   const structuredData = createRankingsStructuredData(
+    [],
     pageLanguage,
     snapshot?.models.map((model) => model.model_name) ?? [],
     period,

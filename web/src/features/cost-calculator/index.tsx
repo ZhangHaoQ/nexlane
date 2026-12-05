@@ -20,7 +20,6 @@ import { Link } from '@tanstack/react-router'
 import {
   ArrowRight,
   Calculator,
-  CheckCircle2,
   Info,
   Minus,
   Plus,

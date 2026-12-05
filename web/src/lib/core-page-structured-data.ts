@@ -83,7 +83,7 @@ export function createCorePageStructuredData(options: {
           },
         ],
       },
-      ...(options.faqItems
+      ...(options.faqItems && options.faqItems.length > 0
         ? [
             {
               '@type': 'FAQPage',

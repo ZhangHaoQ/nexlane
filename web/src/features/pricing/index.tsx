@@ -139,6 +139,7 @@ export function Pricing() {
   }, [clearRouteFilters])
 
   const structuredData = createPricingStructuredData(
+    [],
     pageLanguage,
     showCatalogFailure ? [] : filteredModels.map((model) => model.model_name),
     {

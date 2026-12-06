@@ -23,9 +23,10 @@ import { getUserQuotaDates } from '../api'
 import { addLocalDays, startOfLocalDay } from '../lib/overview-activity'
 import type { QuotaDataItem } from '../types'
 
-// The backend rejects self ranges longer than 30 days, so a year is fetched
-// as consecutive 30-day windows.
-const WINDOW_DAYS = 30
+// The backend rejects self ranges longer than 30 * 24h. A window of 30
+// calendar days is 30 days + 1h when it crosses a daylight-saving fall-back,
+// so windows are 29 days; 13 of them still cover the 53-week heatmap.
+const WINDOW_DAYS = 29
 export const ACTIVITY_WINDOWS = 13
 
 /**

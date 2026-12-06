@@ -130,14 +130,14 @@ export function HowItWorks() {
               aria-hidden='true'
               className='text-muted-foreground mx-auto size-5 rotate-90 lg:rotate-0'
             />
-            <ol className='space-y-2'>
-              <li className={ROUTE_CLASS}>
+            <ol className='space-y-2.5 py-1'>
+              <li className={cn(ROUTE_CLASS, 'shadow-xs')}>
                 <span>{t('Route {{index}}', { index: 1 })}</span>
                 <span className='font-semibold text-red-700 dark:text-red-400'>
                   {t('Timed out')}
                 </span>
               </li>
-              <li className={cn(ROUTE_CLASS, 'border-primary border-2')}>
+              <li className={cn(ROUTE_CLASS, 'border-primary border-2 shadow-sm')}>
                 <span className='font-semibold'>
                   {t('Route {{index}}', { index: 2 })}
                 </span>

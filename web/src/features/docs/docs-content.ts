@@ -32,11 +32,11 @@ curl ${SITE_ORIGIN}/v1/chat/completions \\
     "messages": [
       {
         "role": "system",
-        "content": "Stay in character and never speak for the user."
+        "content": "Keep responses concise and accurate."
       },
       {
         "role": "user",
-        "content": "Start the scene at the last train platform."
+        "content": "Summarize the API rollout checklist."
       }
     ]
   }'`
@@ -54,11 +54,11 @@ response = client.chat.completions.create(
     messages=[
         {
             "role": "system",
-            "content": "Stay in character and never speak for the user.",
+            "content": "Keep responses concise and accurate.",
         },
         {
             "role": "user",
-            "content": "Start the scene at the last train platform.",
+            "content": "Summarize the API rollout checklist.",
         },
     ],
 )

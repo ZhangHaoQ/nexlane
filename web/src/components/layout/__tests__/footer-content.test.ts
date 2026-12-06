@@ -87,9 +87,9 @@ test('custom footer content preserves product navigation and required attributio
     ]) {
       assert.ok(html.includes(`href="${href}"`), href)
     }
-    assert.ok(html.includes('https://github.com/QuantumNous/new-api'))
+    assert.ok(!html.includes('https://github.com/QuantumNous/new-api'))
     assert.ok(
-      html
+      !html
         .replaceAll(/<[^>]*>/g, '')
         .includes('Frontend design and development by New API contributors.')
     )

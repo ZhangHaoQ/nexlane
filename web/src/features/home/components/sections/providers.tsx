@@ -66,18 +66,35 @@ export function Providers(props: { pricingLinkPolicy: ModuleLinkPolicy }) {
       }))
   if (catalog.isLoading) return null
 
+  const isCompact = providers.length <= 3
+
   return (
-    <section className='bg-muted/30 relative z-10 border-y px-4 py-6 sm:px-6'>
-      <div className='mx-auto flex max-w-6xl flex-wrap items-center gap-x-10 gap-y-3'>
+    <section className='bg-muted/30 relative z-10 border-y px-4 py-5 sm:px-6'>
+      <div
+        className={cn(
+          'mx-auto flex max-w-6xl flex-wrap items-center gap-x-8 gap-y-3',
+          isCompact && 'justify-center'
+        )}
+      >
         <h2 className='text-muted-foreground text-xs font-semibold tracking-[0.12em] uppercase'>
           {t('Models from')}
         </h2>
-        <ul className='flex flex-wrap items-center gap-x-8 gap-y-1'>
+        <ul
+          className={cn(
+            'flex flex-wrap items-center gap-x-7 gap-y-1',
+            isCompact && 'justify-center'
+          )}
+        >
           {providers.map((provider) => {
             const content = (
               <>
                 {getLobeIcon(provider.icon, 20)}
-                {provider.name}
+                <span>{provider.name}</span>
+                {isCompact && provider.title ? (
+                  <span className='text-muted-foreground text-xs font-normal'>
+                    · {provider.title}
+                  </span>
+                ) : null}
               </>
             )
             return (

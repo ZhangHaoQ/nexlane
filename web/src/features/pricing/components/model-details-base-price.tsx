@@ -40,8 +40,18 @@ function PriceTiles(props: {
     </span>
   ) : null
 
+  const totalTiles = props.primary.length + props.secondary.length
+  const gridColsClass =
+    totalTiles <= 1
+      ? 'grid-cols-1'
+      : totalTiles === 2
+        ? 'grid-cols-1 sm:grid-cols-2'
+        : totalTiles === 3
+          ? 'grid-cols-2 @2xl/details:grid-cols-3'
+          : 'grid-cols-2 @2xl/details:grid-cols-4'
+
   return (
-    <div className='grid grid-cols-2 gap-2 @2xl/details:grid-cols-4'>
+    <div className={`grid gap-2.5 ${gridColsClass}`}>
       {props.primary.map((row) => (
         <div key={row.key} className='bg-muted/50 rounded-xl px-4 py-3.5'>
           <div className='text-muted-foreground text-xs'>{row.label}</div>

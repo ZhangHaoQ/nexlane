@@ -227,7 +227,7 @@ function AuthSection() {
           <p>
             {t('All requests must include')}{' '}
             <code className='bg-muted rounded px-1 py-0.5 font-mono text-[11px]'>
-              Authorization: Bearer &lt;TOKEN&gt;
+              Authorization: Bearer &lt;YOUR_API_KEY&gt;
             </code>{' '}
             {t('header. Anthropic-formatted endpoints accept the')}{' '}
             <code className='bg-muted rounded px-1 py-0.5 font-mono text-[11px]'>
@@ -237,7 +237,7 @@ function AuthSection() {
           </p>
           <p className='text-muted-foreground'>
             {t(
-              'Generate tokens from the Tokens page; you can scope them to specific models, groups, IPs, and rate-limits.'
+              'Create API keys on the API Keys page; you can scope them to specific models, groups, IPs, and rate limits.'
             )}
           </p>
         </div>

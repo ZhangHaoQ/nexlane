@@ -255,7 +255,7 @@ export function Footer(props: FooterProps) {
           </div>
 
           {/* Link columns */}
-          <div className='grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 sm:gap-x-10'>
+          <div className='grid grid-cols-2 gap-x-8 gap-y-10 sm:gap-x-12 lg:justify-self-end'>
             {columns.map((column) => (
               <nav key={column.title} aria-label={translate(column.title)}>
                 <p className='text-primary text-xs font-semibold tracking-[0.14em] uppercase'>
@@ -286,8 +286,8 @@ export function Footer(props: FooterProps) {
           </Suspense>
         )}
 
-        {/* Copyright + optional legal links inline on the left, project
-            attribution on the right; wraps on narrow screens. */}
+        {/* Copyright + optional legal links inline on the left, subtle brand
+            note on the right; wraps on narrow screens. */}
         <div className='border-border/60 mt-14 flex flex-col items-center justify-between gap-x-3 gap-y-2 border-t pt-6 sm:flex-row'>
           <div className='text-muted-foreground flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-sm sm:justify-start'>
             <span>
@@ -299,19 +299,8 @@ export function Footer(props: FooterProps) {
               translationLanguage={props.translationLanguage}
             />
           </div>
-          <p className='text-center sm:text-right'>
-            <span className='text-muted-foreground text-xs'>
-              Frontend design and development by{' '}
-              <a
-                href='https://github.com/QuantumNous/new-api'
-                target='_blank'
-                rel='noopener noreferrer'
-                className='hover:text-foreground inline-flex min-h-11 items-center underline-offset-4 transition-colors hover:underline'
-              >
-                New API contributors
-              </a>
-              .
-            </span>
+          <p className='text-muted-foreground text-center text-xs sm:text-right'>
+            {translate('Unified AI model gateway · Transparent token pricing')}
           </p>
         </div>
       </div>

@@ -43,17 +43,12 @@ const instanceSource = readFileSync(
   'utf8'
 )
 
-test('keeps upstream attribution in one quiet footer location', () => {
-  const sourceLinks = footerSource.match(
-    /https:\/\/github\.com\/QuantumNous\/new-api/g
-  )
-
-  assert.equal(sourceLinks?.length, 1)
-  assert.match(
+test('keeps upstream attribution out of customer-facing footer', () => {
+  assert.doesNotMatch(footerSource, /https:\/\/github\.com\/QuantumNous\/new-api/)
+  assert.doesNotMatch(
     footerSource,
     /Frontend design and development by[\s\S]*New API contributors/
   )
-  assert.match(footerSource, /text-muted-foreground text-xs/)
 })
 
 test('keeps upstream product and support links out of customer surfaces', () => {

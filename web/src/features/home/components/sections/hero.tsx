@@ -22,6 +22,7 @@ import { useState, type FormEvent } from 'react'
 
 import { LaneField } from '@/components/brand'
 import { buttonVariants } from '@/components/ui/button'
+import { getModelDisplayName } from '@/features/pricing/lib/model-display-name'
 import type { ModuleLinkPolicy } from '@/lib/nav-modules'
 import { getPublicAppLinkRel } from '@/lib/seo'
 import { cn } from '@/lib/utils'
@@ -38,7 +39,7 @@ interface HeroProps {
 
 const PRIMARY_BUTTON = 'group h-12 gap-2 rounded-full px-7 text-[15px]'
 const SECONDARY_BUTTON = 'h-12 gap-2 rounded-full px-6 text-[15px]'
-const POPULAR_MODEL_COUNT = 4
+const POPULAR_MODEL_COUNT = 3
 
 export function Hero(props: HeroProps) {
   const { t } = useHomeTranslation()
@@ -101,7 +102,7 @@ export function Hero(props: HeroProps) {
                 type='search'
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                placeholder={t('Search models, e.g. Claude, Gemini, image')}
+                placeholder={t('Search models...')}
                 className='placeholder:text-muted-foreground/80 min-h-11 min-w-0 flex-1 bg-transparent text-base outline-none'
               />
               <button
@@ -115,7 +116,7 @@ export function Hero(props: HeroProps) {
               </button>
             </div>
             {popularModels.length > 0 ? (
-              <div className='text-muted-foreground mt-3 flex flex-wrap items-center justify-center gap-2 text-xs'>
+              <div className='text-muted-foreground mt-3.5 flex flex-wrap items-center justify-center gap-2 text-xs'>
                 <span>{t('Popular:')}</span>
                 {popularModels.map((model) => (
                   <Link
@@ -123,9 +124,9 @@ export function Hero(props: HeroProps) {
                     to='/pricing/$modelId'
                     params={{ modelId: model.model_name }}
                     rel={pricingRel}
-                    className='bg-muted/70 text-foreground/80 hover:bg-muted hover:text-foreground focus-visible:ring-ring/40 inline-flex min-h-8 items-center rounded-full px-3 font-mono transition-colors outline-none focus-visible:ring-2'
+                    className='bg-muted/70 text-foreground/85 hover:bg-muted hover:text-foreground focus-visible:ring-ring/40 inline-flex min-h-8 items-center rounded-full px-3 font-medium transition-colors outline-none focus-visible:ring-2'
                   >
-                    {model.model_name}
+                    {getModelDisplayName(model.model_name)}
                   </Link>
                 ))}
               </div>

@@ -122,10 +122,42 @@ export function FeaturedModels(props: { pricingLinkPolicy: ModuleLinkPolicy }) {
           ) : null}
         </AnimateInView>
 
-        <ul className='mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3'>
+        <ul
+          className={cn(
+            'mt-8 grid gap-3 sm:grid-cols-2',
+            models.length !== 2 && models.length !== 4 && 'lg:grid-cols-3'
+          )}
+        >
           {models.map((model) => (
             <HomeModelCard key={model.model_name} model={model} rel={rel} />
           ))}
+          {models.length > 0 && models.length % 3 === 2 ? (
+            <li className='hidden lg:block'>
+              <Link
+                to='/pricing'
+                rel={rel}
+                className='border-border/70 bg-card/50 hover:border-primary/40 hover:bg-card focus-visible:ring-ring/40 group flex h-full min-h-40 flex-col justify-between rounded-2xl border border-dashed p-5 transition-all outline-none focus-visible:ring-2'
+              >
+                <span className='text-muted-foreground text-xs font-medium tracking-wider uppercase'>
+                  {t('Full catalog')}
+                </span>
+                <div>
+                  <p className='text-foreground text-base font-semibold'>
+                    {t('Explore all models')}
+                  </p>
+                  <p className='text-muted-foreground mt-1 text-xs leading-5'>
+                    {t(
+                      'Compare pricing, endpoints, and parameters side by side.'
+                    )}
+                  </p>
+                </div>
+                <span className='text-primary inline-flex items-center gap-1.5 text-sm font-semibold'>
+                  {t('Browse catalog')}
+                  <ArrowRight className='size-4 transition-transform group-hover:translate-x-0.5' />
+                </span>
+              </Link>
+            </li>
+          ) : null}
         </ul>
 
         <Link

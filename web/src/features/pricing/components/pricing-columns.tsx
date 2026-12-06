@@ -364,6 +364,9 @@ export function usePricingColumns(
       header: t('Tags'),
       cell: ({ row }) => {
         const tags = parseTags(row.original.tags)
+        if (tags.length === 0) {
+          return <span className='text-muted-foreground/60'>—</span>
+        }
         return (
           <BadgeListCell
             items={tags.map((tag) => (

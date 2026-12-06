@@ -28,6 +28,7 @@ import {
   formatModalityList,
   normalizeCatalogItems,
 } from './model-details-catalog'
+import { ModelDetailsContextMeter } from './model-details-context-meter'
 import { ModelDetailsSection } from './model-details-section'
 
 function PillList(props: { items: string[]; mono?: boolean }) {
@@ -145,6 +146,10 @@ export function ModelDetailsSpecs(props: { model: PricingModel }) {
       title={t('Specifications')}
       bodyClassName='p-0 sm:p-0'
     >
+      <ModelDetailsContextMeter
+        contextLength={model.context_length}
+        maxOutputTokens={model.max_output_tokens}
+      />
       <dl className='divide-y'>
         {rows.map((row) => (
           <div

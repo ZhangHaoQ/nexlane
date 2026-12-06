@@ -49,16 +49,16 @@ const Toaster = (props: ToasterProps) => {
       toastOptions={{
         classNames: {
           toast:
-            'gap-3! rounded-xl! py-3! ps-4! pe-10! text-sm! shadow-[0_12px_32px_-12px_rgb(0_0_0/0.45)]!',
+            'gap-3! rounded-2xl! py-3.5! ps-4! pe-11! text-sm! shadow-[0_16px_40px_-16px_rgb(0_0_0/0.5)]!',
           title: 'font-medium! leading-5!',
           description: 'text-muted-foreground! text-xs! leading-5!',
-          icon: 'text-muted-foreground in-data-[type=error]:text-destructive in-data-[type=info]:text-info in-data-[type=success]:text-success in-data-[type=warning]:text-warning',
+          icon: 'size-5! [&>svg]:size-5! text-muted-foreground in-data-[type=error]:text-destructive in-data-[type=info]:text-info in-data-[type=success]:text-success in-data-[type=warning]:text-warning',
           closeButton:
-            'top-1/2! size-6! border-0! bg-transparent! text-muted-foreground! hover:bg-accent! hover:text-foreground! rounded-md!',
+            'top-1/2! size-7! border-0! bg-transparent! text-muted-foreground! hover:bg-accent! hover:text-foreground! rounded-full!',
           actionButton:
-            'bg-foreground! text-background! h-7! rounded-md! px-2.5! text-xs! font-medium!',
+            'bg-muted! text-foreground! hover:bg-accent! h-8! rounded-full! px-3.5! text-xs! font-medium! transition-colors!',
           cancelButton:
-            'bg-muted! text-foreground! h-7! rounded-md! px-2.5! text-xs! font-medium!',
+            'bg-transparent! text-muted-foreground! hover:text-foreground! h-8! rounded-full! px-3! text-xs! font-medium!',
         },
       }}
       style={

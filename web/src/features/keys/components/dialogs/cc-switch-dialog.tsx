@@ -27,6 +27,7 @@ import { ComboboxInput } from '@/components/ui/combobox-input'
 import { Label } from '@/components/ui/label'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { getUserModels } from '@/lib/api'
+import { ModelIcon } from '@/components/model-icon'
 
 const APP_CONFIGS = {
   claude: {
@@ -109,7 +110,11 @@ export function CCSwitchDialog(props: Props) {
 
   const modelOptions = useMemo(() => {
     const items = modelsData?.data ?? []
-    return items.map((m) => ({ value: m, label: m }))
+    return items.map((m) => ({
+      value: m,
+      label: m,
+      icon: <ModelIcon model={m} size={16} />,
+    }))
   }, [modelsData?.data])
 
   useEffect(() => {

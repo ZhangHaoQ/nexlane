@@ -40,6 +40,8 @@ import { cn } from '@/lib/utils'
 export type Option = {
   label: string
   value: string
+  /** Shown before the label in the dropdown and on the chip. */
+  icon?: React.ReactNode
 }
 
 interface MultiSelectProps {
@@ -130,12 +132,14 @@ export function MultiSelect(props: MultiSelectProps) {
 
   // Lookup of value -> display label so chips and items can show friendly names
   // even when the underlying option list changes (e.g. custom-added values).
-  const labelMap = React.useMemo(() => {
-    const map = new Map<string, string>()
+  const { labelMap, iconMap } = React.useMemo(() => {
+    const labels = new Map<string, string>()
+    const icons = new Map<string, React.ReactNode>()
     for (const option of props.options) {
-      map.set(option.value, option.label)
+      labels.set(option.value, option.label)
+      if (option.icon) icons.set(option.value, option.icon)
     }
-    return map
+    return { labelMap: labels, iconMap: icons }
   }, [props.options])
 
   const trimmedInput = inputValue.trim()
@@ -294,6 +298,7 @@ export function MultiSelect(props: MultiSelectProps) {
                   const label = labelMap.get(value) ?? value
                   return (
                     <ComboboxChip key={value}>
+                      {iconMap.get(value)}
                       {props.copyChipOnClick ? (
                         <button
                           type='button'
@@ -385,7 +390,10 @@ export function MultiSelect(props: MultiSelectProps) {
                       </span>
                     </>
                   ) : (
-                    <span className='truncate'>{label}</span>
+                    <>
+                      {iconMap.get(item)}
+                      <span className='truncate'>{label}</span>
+                    </>
                   )}
                 </ComboboxItem>
               )

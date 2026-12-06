@@ -50,6 +50,7 @@ import { getUserModels, getUserGroups } from '@/lib/api'
 import { getCurrencyDisplay, getCurrencyLabel } from '@/lib/currency'
 import dayjs from '@/lib/dayjs'
 import { getModelDisplayNames } from '@/lib/model-display-name'
+import { ModelIcon } from '@/components/model-icon'
 import { cn } from '@/lib/utils'
 
 import {
@@ -145,11 +146,15 @@ export function ApiKeysMutateDialog({
     staleTime: 0,
   })
 
-  const models = modelsData?.data || []
   const modelOptions = useMemo(() => {
+    const models = modelsData?.data ?? []
     const names = getModelDisplayNames(models)
-    return models.map((m) => ({ label: names.get(m) ?? m, value: m }))
-  }, [models])
+    return models.map((m) => ({
+      label: names.get(m) ?? m,
+      value: m,
+      icon: <ModelIcon model={m} size={16} />,
+    }))
+  }, [modelsData?.data])
   const groups = useMemo<ApiKeyGroupOption[]>(
     () =>
       Object.entries(groupsData?.data || {}).map(([key, info]) => ({

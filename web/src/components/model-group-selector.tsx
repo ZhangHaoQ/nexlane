@@ -60,6 +60,7 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover'
 import { useIsMobile } from '@/hooks/use-mobile'
+import { ModelIcon } from '@/components/model-icon'
 import { cn } from '@/lib/utils'
 
 import {
@@ -102,10 +103,11 @@ const ModelTriggerButton = React.forwardRef<
   React.ComponentRef<typeof Button>,
   React.ComponentPropsWithoutRef<typeof Button> & {
     currentLabel: string
+    currentModel?: string
     triggerClassName?: string
     isDisabled?: boolean
   }
->(({ currentLabel, triggerClassName, isDisabled, ...props }, ref) => (
+>(({ currentLabel, currentModel, triggerClassName, isDisabled, ...props }, ref) => (
   <Button
     ref={ref}
     variant='outline'
@@ -124,7 +126,11 @@ const ModelTriggerButton = React.forwardRef<
     )}
     {...props}
   >
-    <CpuIcon className='text-muted-foreground block size-4 sm:hidden' />
+    {currentModel ? (
+      <ModelIcon model={currentModel} size={16} />
+    ) : (
+      <CpuIcon className='text-muted-foreground block size-4 sm:hidden' />
+    )}
     <span className='text-muted-foreground sm:text-foreground hidden truncate text-xs sm:block'>
       {currentLabel}
     </span>
@@ -288,7 +294,11 @@ export const ModelSelector: React.FC<ModelSelectorProps> = React.memo(
                         'data-[selected=true]:bg-accent'
                       )}
                     >
-                      <div className='flex min-w-0 flex-1 items-center gap-1'>
+                      <div className='flex min-w-0 flex-1 items-center gap-2'>
+                        <ModelIcon
+                          model={model.value}
+                          size={isMobile ? 18 : 16}
+                        />
                         <div
                           className={cn(
                             'truncate font-medium',
@@ -321,6 +331,7 @@ export const ModelSelector: React.FC<ModelSelectorProps> = React.memo(
         <DrawerTrigger asChild>
           <ModelTriggerButton
             currentLabel={currentModel?.label || t('Model')}
+            currentModel={currentModel?.value}
             triggerClassName={className}
             isDisabled={disabled}
             aria-expanded={open}
@@ -343,6 +354,7 @@ export const ModelSelector: React.FC<ModelSelectorProps> = React.memo(
           render={
             <ModelTriggerButton
               currentLabel={currentModel?.label || t('Model')}
+            currentModel={currentModel?.value}
               triggerClassName={className}
               isDisabled={disabled}
               aria-expanded={open}
@@ -672,7 +684,11 @@ export const ModelGroupSelector: React.FC<ModelGroupSelectorProps> = ({
       size='sm'
       variant='outline'
     >
-      <CpuIcon className='text-muted-foreground size-4 shrink-0' />
+      {currentModel ? (
+        <ModelIcon model={currentModel.value} size={16} />
+      ) : (
+        <CpuIcon className='text-muted-foreground size-4 shrink-0' />
+      )}
       <span className='min-w-0 truncate text-xs'>
         {currentModel?.label || t('Model')}
       </span>
@@ -776,15 +792,18 @@ export const ModelGroupSelector: React.FC<ModelGroupSelectorProps> = ({
                 }
                 value={model.value}
               >
-                <span
-                  className={cn(
-                    'min-w-0 truncate',
-                    selectedModel === model.value
-                      ? modelGroupSelectorLayoutClasses.selectedModelText
-                      : modelGroupSelectorLayoutClasses.unselectedModelText
-                  )}
-                >
-                  {model.label}
+                <span className='flex min-w-0 items-center gap-2'>
+                  <ModelIcon model={model.value} size={16} />
+                  <span
+                    className={cn(
+                      'min-w-0 truncate',
+                      selectedModel === model.value
+                        ? modelGroupSelectorLayoutClasses.selectedModelText
+                        : modelGroupSelectorLayoutClasses.unselectedModelText
+                    )}
+                  >
+                    {model.label}
+                  </span>
                 </span>
                 <Check
                   className={cn(

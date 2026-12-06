@@ -36,6 +36,7 @@ import {
   FormMessage,
 } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
+import { PAYMENT_ICONS } from '@/lib/payment-icons'
 
 const createPaymentMethodDialogSchema = (t: (key: string) => string) =>
   z.object({
@@ -267,9 +268,15 @@ export function PaymentMethodDialog({
                   <div className='flex items-center gap-2'>
                     <Input
                       placeholder={t('e.g., SiAlipay')}
+                      list='payment-method-icon-names'
                       {...field}
                       className='flex-1'
                     />
+                    <datalist id='payment-method-icon-names'>
+                      {Object.keys(PAYMENT_ICONS).map((iconName) => (
+                        <option key={iconName} value={iconName} />
+                      ))}
+                    </datalist>
                     {iconValue && (
                       <ReactIconByName
                         name={iconValue}
@@ -281,7 +288,7 @@ export function PaymentMethodDialog({
                 </FormControl>
                 <FormDescription>
                   {t(
-                    'Enter a react-icons component name. Invalid names show no icon.'
+                    'Pick a payment icon name from the list, such as SiAlipay or LuCreditCard. Other names show no icon.'
                   )}
                 </FormDescription>
                 <FormMessage />

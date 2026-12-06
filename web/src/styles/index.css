@@ -385,13 +385,14 @@ For commercial licensing, please contact support@quantumnous.com
     animation-delay: 150ms;
   }
 }
+/* Rows only drift into place and never start transparent: a background tab
+   can pause the animation part-way, and with fill-mode both an opacity start
+   would leave the last staggered rows faded until the tab is shown. */
 @keyframes tableRowEnter {
   from {
-    opacity: 0;
-    transform: translateY(2px);
+    transform: translateY(3px);
   }
   to {
-    opacity: 1;
     transform: translateY(0);
   }
 }

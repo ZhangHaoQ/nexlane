@@ -22,7 +22,7 @@ import { useState, type FormEvent } from 'react'
 
 import { LaneField } from '@/components/brand'
 import { buttonVariants } from '@/components/ui/button'
-import { getModelDisplayName } from '@/features/pricing/lib/model-display-name'
+import { getModelDisplayName } from '@/lib/model-display-name'
 import type { ModuleLinkPolicy } from '@/lib/nav-modules'
 import { getPublicAppLinkRel } from '@/lib/seo'
 import { cn } from '@/lib/utils'

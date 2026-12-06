@@ -30,7 +30,7 @@ import { getLobeIcon } from '@/lib/lobe-icon'
 import { cn } from '@/lib/utils'
 
 import { DEFAULT_TOKEN_UNIT } from '../constants'
-import { getModelDisplayName } from '../lib/model-display-name'
+import { getModelDisplayName } from '@/lib/model-display-name'
 import { getVendorAccent } from '../lib/vendor-accent'
 import type { PricingModel, TokenUnit } from '../types'
 import { ModelCardSpecs } from './model-card-specs'

@@ -255,6 +255,17 @@ export function MultiSelect(props: MultiSelectProps) {
       open={open}
       onOpenChange={setOpen}
       disabled={props.disabled}
+      // Match the shown label as well as the raw value, so a friendly name
+      // ("Seedance 2.0") and the ID behind it both find the option.
+      filter={(item: string, query: string) => {
+        const needle = query.trim().toLowerCase()
+        if (!needle) return true
+        const label = labelMap.get(item) ?? item
+        return (
+          label.toLowerCase().includes(needle) ||
+          item.toLowerCase().includes(needle)
+        )
+      }}
     >
       <ComboboxChips
         ref={chipsAnchorRef}

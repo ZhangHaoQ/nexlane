@@ -25,6 +25,7 @@ import { StatusBadge } from '@/components/status-badge'
 import { Skeleton } from '@/components/ui/skeleton'
 import { getUserLogs } from '@/features/usage-logs/api'
 import type { UsageLog } from '@/features/usage-logs/data/schema'
+import { getModelDisplayName } from '@/lib/model-display-name'
 import {
   formatNumber,
   formatQuota,
@@ -118,8 +119,11 @@ export function RecentRequestsPanel() {
                         i18n.language
                       )}
                     </td>
-                    <td className='max-w-[14rem] truncate px-3 py-2.5 font-mono text-xs'>
-                      {log.model_name || '—'}
+                    <td
+                      className='max-w-[14rem] truncate px-3 py-2.5 text-xs'
+                      title={log.model_name || undefined}
+                    >
+                      {log.model_name ? getModelDisplayName(log.model_name) : '—'}
                     </td>
                     <td className='max-w-[10rem] truncate px-3 py-2.5'>
                       {log.token_name || '—'}

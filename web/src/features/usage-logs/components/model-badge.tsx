@@ -26,6 +26,7 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover'
 import { getLobeIcon } from '@/lib/lobe-icon'
+import { getModelDisplayName } from '@/lib/model-display-name'
 import { cn } from '@/lib/utils'
 
 interface ModelBadgeProps {
@@ -147,7 +148,9 @@ function ModelBadgeContent(props: ModelBadgeProps) {
             {getLobeIcon(provider.icon, 18)}
           </span>
         )}
-        <span className='whitespace-nowrap'>{props.modelName}</span>
+        <span className='whitespace-nowrap' title={props.modelName}>
+          {getModelDisplayName(props.modelName)}
+        </span>
       </span>
     </StatusBadge>
   )
@@ -176,16 +179,22 @@ export function ModelBadge(props: ModelBadgeProps) {
             <span className='text-muted-foreground text-xs'>
               {t('Request Model:')}
             </span>
-            <span className='truncate font-mono text-xs font-medium'>
-              {props.modelName}
+            <span
+              className='truncate text-xs font-medium'
+              title={props.modelName}
+            >
+              {getModelDisplayName(props.modelName)}
             </span>
           </div>
           <div className='flex items-start justify-between gap-3'>
             <span className='text-muted-foreground text-xs'>
               {t('Actual Model:')}
             </span>
-            <span className='truncate font-mono text-xs font-medium'>
-              {props.actualModel}
+            <span
+              className='truncate text-xs font-medium'
+              title={props.actualModel}
+            >
+              {getModelDisplayName(props.actualModel)}
             </span>
           </div>
         </div>

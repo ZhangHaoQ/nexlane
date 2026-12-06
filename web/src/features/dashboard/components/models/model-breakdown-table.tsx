@@ -26,6 +26,7 @@ import {
 } from '@/features/dashboard/lib/model-breakdown'
 import type { QuotaDataItem } from '@/features/dashboard/types'
 import { formatNumber, formatQuota } from '@/lib/format'
+import { getModelDisplayName } from '@/lib/model-display-name'
 
 /** Per-model totals for the selected range, with each model's share. */
 export function ModelBreakdownTable(props: {
@@ -85,8 +86,11 @@ export function ModelBreakdownTable(props: {
                   const share = total > 0 ? (row[shareKey] / total) * 100 : 0
                   return (
                     <tr key={row.model} className='border-t'>
-                      <td className='max-w-[18rem] truncate px-4 py-3 font-mono text-xs'>
-                        {row.model}
+                      <td
+                        className='max-w-[18rem] truncate px-4 py-3 text-xs'
+                        title={row.model}
+                      >
+                        {getModelDisplayName(row.model)}
                       </td>
                       <td className='text-muted-foreground px-4 py-3 text-right tabular-nums'>
                         {formatNumber(row.requests, i18n.language)}

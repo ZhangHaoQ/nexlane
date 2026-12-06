@@ -49,6 +49,7 @@ import { useStatus } from '@/hooks/use-status'
 import { getUserModels, getUserGroups } from '@/lib/api'
 import { getCurrencyDisplay, getCurrencyLabel } from '@/lib/currency'
 import dayjs from '@/lib/dayjs'
+import { getModelDisplayNames } from '@/lib/model-display-name'
 import { cn } from '@/lib/utils'
 
 import {
@@ -145,6 +146,10 @@ export function ApiKeysMutateDialog({
   })
 
   const models = modelsData?.data || []
+  const modelOptions = useMemo(() => {
+    const names = getModelDisplayNames(models)
+    return models.map((m) => ({ label: names.get(m) ?? m, value: m }))
+  }, [models])
   const groups = useMemo<ApiKeyGroupOption[]>(
     () =>
       Object.entries(groupsData?.data || {}).map(([key, info]) => ({
@@ -695,7 +700,7 @@ export function ApiKeysMutateDialog({
                       <FormLabel>{t('Model Limits')}</FormLabel>
                       <FormControl>
                         <MultiSelect
-                          options={models.map((m) => ({ label: m, value: m }))}
+                          options={modelOptions}
                           selected={field.value}
                           onChange={field.onChange}
                           placeholder={t('Select models (empty for allow all)')}

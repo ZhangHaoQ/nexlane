@@ -24,7 +24,7 @@ import { useTranslation } from 'react-i18next'
 import { getLobeIcon } from '@/lib/lobe-icon'
 
 import { isDynamicPricingModel } from '../lib/dynamic-price'
-import { getModelDisplayName } from '../lib/model-display-name'
+import { getModelDisplayName } from '@/lib/model-display-name'
 import {
   formatCatalogTokenCount,
   isTokenBasedModel,

@@ -21,7 +21,7 @@ import { ArrowRight } from 'lucide-react'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { getModelDisplayName } from '../lib/model-display-name'
+import { getModelDisplayName } from '@/lib/model-display-name'
 import {
   formatCatalogTokenCount,
   selectModelComparisonCandidates,

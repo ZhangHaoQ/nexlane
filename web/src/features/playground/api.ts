@@ -17,6 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { api } from '@/lib/api'
+import { getModelDisplayNames } from '@/lib/model-display-name'
 
 import { API_ENDPOINTS } from './constants'
 import type {
@@ -53,8 +54,9 @@ export async function getUserModels(group: string): Promise<ModelOption[]> {
     return []
   }
 
+  const names = getModelDisplayNames(data.data)
   return data.data.map((model: string) => ({
-    label: model,
+    label: names.get(model) ?? model,
     value: model,
   }))
 }

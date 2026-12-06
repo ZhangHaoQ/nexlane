@@ -30,7 +30,7 @@ import {
   getDynamicPricingSummary,
 } from '../lib/dynamic-price'
 import { parseTags } from '../lib/filters'
-import { getModelDisplayName } from '../lib/model-display-name'
+import { getModelDisplayName } from '@/lib/model-display-name'
 import {
   formatCatalogTokenCount,
   isTokenBasedModel,

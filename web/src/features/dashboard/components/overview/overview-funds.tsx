@@ -28,6 +28,7 @@ import {
 } from '@/features/subscriptions/api'
 import { formatQuota } from '@/lib/format'
 import { cn } from '@/lib/utils'
+import { getModelDisplayName } from '@/lib/model-display-name'
 
 import { OTHER_MODELS, type RangeSummary } from '../../lib/overview-activity'
 import { MODEL_COLOR_CLASSES, OTHER_MODEL_COLOR_CLASS } from './model-colors'
@@ -203,7 +204,7 @@ function SpendSplit(props: { month: RangeSummary }) {
   const segments = [
     ...props.month.chartModels.map((model, index) => ({
       key: model,
-      label: model,
+      label: getModelDisplayName(model),
       quota:
         props.month.models.find((item) => item.model === model)?.quota ?? 0,
       colorClass: MODEL_COLOR_CLASSES[index],

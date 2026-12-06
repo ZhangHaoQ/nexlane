@@ -92,3 +92,22 @@ export function getModelDisplayName(modelId: string): string {
   }
   return words.join(' ') || modelId
 }
+
+/**
+ * Display names for a list of model IDs, keyed by ID. When two IDs read the
+ * same (dated snapshots such as `gpt-4o-2024-05-13` and `gpt-4o-2024-08-06`),
+ * those keep their raw ID so a picker never shows two identical options.
+ */
+export function getModelDisplayNames(modelIds: string[]): Map<string, string> {
+  const counts = new Map<string, number>()
+  for (const id of modelIds) {
+    const name = getModelDisplayName(id)
+    counts.set(name, (counts.get(name) ?? 0) + 1)
+  }
+  const names = new Map<string, string>()
+  for (const id of modelIds) {
+    const name = getModelDisplayName(id)
+    names.set(id, (counts.get(name) ?? 0) > 1 ? id : name)
+  }
+  return names
+}

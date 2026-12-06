@@ -21,6 +21,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { cn } from '@/lib/utils'
+import { getModelDisplayName } from '@/lib/model-display-name'
 
 import type { PlaygroundConversation } from '../../lib'
 
@@ -122,8 +123,8 @@ export function ConversationList(props: ConversationListProps) {
                       {item.title}
                     </span>
                     {item.model ? (
-                      <span className='text-muted-foreground w-full truncate font-mono text-[11px]'>
-                        {item.model}
+                      <span className='text-muted-foreground w-full truncate text-[11px]'>
+                        {getModelDisplayName(item.model)}
                       </span>
                     ) : null}
                   </button>

@@ -33,6 +33,7 @@ import {
 } from '@/features/performance-metrics/lib/format'
 import type { PerfModelSummary } from '@/features/performance-metrics/types'
 import { cn } from '@/lib/utils'
+import { getModelDisplayName } from '@/lib/model-display-name'
 
 const PERFORMANCE_WINDOW_HOURS = 24
 const TOP_MODEL_LIMIT = 6
@@ -207,8 +208,11 @@ function ModelBadge(props: { model: PerfModelSummary }) {
 
   return (
     <span className='bg-muted/50 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1'>
-      <span className='max-w-[10rem] truncate font-mono text-[11px]'>
-        {model.model_name}
+      <span
+        className='max-w-[10rem] truncate text-[11px]'
+        title={model.model_name}
+      >
+        {getModelDisplayName(model.model_name)}
       </span>
       <span
         className={cn(

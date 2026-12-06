@@ -20,6 +20,7 @@ import { useTranslation } from 'react-i18next'
 
 import { getLobeIcon } from '@/lib/lobe-icon'
 import type { ModuleAccess } from '@/lib/nav-modules'
+import { getModelDisplayName } from '@/lib/model-display-name'
 
 import { formatTokens } from '../lib/format'
 import type { ModelRanking } from '../types'
@@ -104,11 +105,11 @@ function ModelList(props: {
               pricingAccess={props.pricingAccess}
               className={
                 compact
-                  ? 'text-foreground block truncate font-mono text-xs font-medium'
-                  : 'text-foreground block truncate font-mono text-sm font-medium'
+                  ? 'text-foreground block truncate text-xs font-medium'
+                  : 'text-foreground block truncate text-sm font-medium'
               }
             >
-              {row.model_name}
+              {getModelDisplayName(row.model_name)}
             </ModelLink>
             <p
               className={

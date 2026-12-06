@@ -24,6 +24,7 @@ import { useTranslation } from 'react-i18next'
 import { Skeleton } from '@/components/ui/skeleton'
 import { formatCompactNumber, formatQuota } from '@/lib/format'
 import { cn } from '@/lib/utils'
+import { getModelDisplayName } from '@/lib/model-display-name'
 
 import { OTHER_MODELS, type RangeSummary } from '../../lib/overview-activity'
 import { MODEL_COLOR_CLASSES, OTHER_MODEL_COLOR_CLASS } from './model-colors'
@@ -189,8 +190,8 @@ function ModelRanking(props: { range: RangeSummary; loading: boolean }) {
                     colorFor(props.range, item.model)
                   )}
                 />
-                <span className='truncate font-mono text-xs' title={item.model}>
-                  {item.model}
+                <span className='truncate text-xs' title={item.model}>
+                  {getModelDisplayName(item.model)}
                 </span>
               </span>
               <span className='bg-muted h-2 overflow-hidden rounded-full'>

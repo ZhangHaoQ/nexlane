@@ -21,7 +21,7 @@ import type { CSSProperties } from 'react'
 
 import { DEFAULT_TOKEN_UNIT } from '@/features/pricing/constants'
 import { parseTags } from '@/features/pricing/lib/filters'
-import { getModelDisplayName } from '@/features/pricing/lib/model-display-name'
+import { getModelDisplayName } from '@/lib/model-display-name'
 import {
   formatCatalogTokenCount,
   isTokenBasedModel,

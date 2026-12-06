@@ -33,7 +33,7 @@ import { buttonVariants } from '@/components/ui/button'
 import { getLobeIcon } from '@/lib/lobe-icon'
 import { cn } from '@/lib/utils'
 
-import { getModelDisplayName } from '../lib/model-display-name'
+import { getModelDisplayName } from '@/lib/model-display-name'
 import { getVendorAccent } from '../lib/vendor-accent'
 import type { PricingModel } from '../types'
 import { ModelBillingModeBadge } from './model-billing-mode-badge'

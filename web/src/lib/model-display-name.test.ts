@@ -19,7 +19,10 @@ For commercial licensing, please contact support@quantumnous.com
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { getModelDisplayName } from './model-display-name'
+import {
+  getModelDisplayName,
+  getModelDisplayNames,
+} from '@/lib/model-display-name'
 
 test('turns model IDs into reader-friendly names', () => {
   const cases: [string, string][] = [
@@ -38,4 +41,18 @@ test('turns model IDs into reader-friendly names', () => {
   for (const [id, expected] of cases) {
     assert.equal(getModelDisplayName(id), expected, id)
   }
+})
+
+test('getModelDisplayNames keeps raw IDs only where names collide', () => {
+  const names = getModelDisplayNames([
+    'gpt-4o-2024-05-13',
+    'gpt-4o-2024-08-06',
+    'doubao-seedance-2-0-fast-260128',
+  ])
+  assert.equal(names.get('gpt-4o-2024-05-13'), 'gpt-4o-2024-05-13')
+  assert.equal(names.get('gpt-4o-2024-08-06'), 'gpt-4o-2024-08-06')
+  assert.equal(
+    names.get('doubao-seedance-2-0-fast-260128'),
+    'Doubao Seedance 2.0 Fast'
+  )
 })

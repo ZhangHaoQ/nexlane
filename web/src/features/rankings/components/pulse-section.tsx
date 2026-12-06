@@ -27,6 +27,7 @@ import { useTranslation } from 'react-i18next'
 import { getLobeIcon } from '@/lib/lobe-icon'
 import type { ModuleAccess } from '@/lib/nav-modules'
 import { cn } from '@/lib/utils'
+import { getModelDisplayName } from '@/lib/model-display-name'
 
 import type { RankingMover } from '../types'
 import { ModelLink, VendorLink } from './entity-links'
@@ -132,9 +133,9 @@ function MoverRow(props: {
         <ModelLink
           modelName={props.row.model_name}
           pricingAccess={props.pricingAccess}
-          className='text-foreground block truncate font-mono text-xs font-medium'
+          className='text-foreground block truncate text-xs font-medium'
         >
-          {props.row.model_name}
+          {getModelDisplayName(props.row.model_name)}
         </ModelLink>
         <p className='text-muted-foreground/80 truncate text-[11px]'>
           #{props.row.current_rank} ·{' '}

@@ -20,6 +20,7 @@ import { BarChart3, Trophy } from 'lucide-react'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { getModelDisplayNames } from '@/lib/model-display-name'
 import type { ModuleAccess } from '@/lib/nav-modules'
 
 import { formatTokens } from '../lib/format'
@@ -79,23 +80,29 @@ export function ModelsSection(props: ModelsSectionProps) {
     () => props.rows.reduce((s, r) => s + r.total_tokens, 0),
     [props.rows]
   )
+  // Series are keyed by the readable name, so the legend and tooltip read
+  // "Doubao Seedance 2.0" instead of the raw ID.
+  const seriesNames = useMemo(
+    () => getModelDisplayNames(props.history.models.map((m) => m.name)),
+    [props.history.models]
+  )
   const chartPoints = useMemo(
     () =>
       orderedPoints.map((point) => ({
         bucket: point.ts,
         label: point.label,
-        series: point.model,
+        series: seriesNames.get(point.model) ?? point.model,
         value: point.tokens,
       })),
-    [orderedPoints]
+    [orderedPoints, seriesNames]
   )
   const chartSeries = useMemo(
     () =>
       props.history.models.map((model, index) => ({
-        name: model.name,
+        name: seriesNames.get(model.name) ?? model.name,
         color: MODEL_COLOURS[index % MODEL_COLOURS.length] ?? '#94a3b8',
       })),
-    [props.history.models]
+    [props.history.models, seriesNames]
   )
 
   return (

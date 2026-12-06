@@ -25,7 +25,7 @@ import { getLobeIcon } from '@/lib/lobe-icon'
 import { cn } from '@/lib/utils'
 
 import { isDynamicPricingModel } from '../lib/dynamic-price'
-import { getModelDisplayName } from '../lib/model-display-name'
+import { getModelDisplayName } from '@/lib/model-display-name'
 import { isTokenBasedModel } from '../lib/model-helpers'
 import { formatPrice } from '../lib/price'
 import { getVendorAccent } from '../lib/vendor-accent'

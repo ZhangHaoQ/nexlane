@@ -171,8 +171,11 @@ var GeminiSafetySetting string
 var CohereSafetySetting string
 
 const (
-	RequestIdKey         = "X-Oneapi-Request-Id"
-	UpstreamRequestIdKey = "X-Upstream-Request-Id"
+	RequestIdKey = "X-Request-Id"
+	// LegacyRequestIdHeader is the request ID header older one-api/new-api
+	// upstreams still send; it is captured like RequestIdKey and never copied.
+	LegacyRequestIdHeader = "X-Oneapi-Request-Id"
+	UpstreamRequestIdKey  = "X-Upstream-Request-Id"
 )
 
 const (

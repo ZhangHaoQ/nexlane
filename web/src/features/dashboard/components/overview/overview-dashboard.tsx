@@ -41,6 +41,7 @@ import { OverviewAnnouncementBar } from './overview-announcement-bar'
 import { OverviewFunds } from './overview-funds'
 import { OverviewMetrics } from './overview-metrics'
 import { OverviewModelUsage } from './overview-model-usage'
+import { OverviewOnboardingChecklist } from './overview-onboarding-checklist'
 import { OverviewQuickStart } from './overview-quick-start'
 import { OverviewResources } from './overview-resources'
 import { SegmentedControl } from './overview-segmented-control'
@@ -97,6 +98,16 @@ export function OverviewDashboard() {
     <div className='flex flex-col gap-8'>
       {visibility.announcements ? (
         <OverviewAnnouncementBar items={announcements} />
+      ) : null}
+
+      {apiKeysQuery.isSuccess ? (
+        <OverviewOnboardingChecklist
+          hasApiKey={(apiKeysQuery.data?.length ?? 0) > 0}
+          hasCredit={
+            Number(user?.quota ?? 0) > 0 || Number(user?.used_quota ?? 0) > 0
+          }
+          hasRequest={Number(user?.request_count ?? 0) > 0}
+        />
       ) : null}
 
       <OverviewActivityCard

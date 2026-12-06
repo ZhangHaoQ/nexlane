@@ -44,6 +44,8 @@ import { login, wechatLoginByCode } from '@/features/auth/api'
 import { LegalConsent } from '@/features/auth/components/legal-consent'
 import { OAuthProviders } from '@/features/auth/components/oauth-providers'
 import {
+  AUTH_FLOATING_ITEM_CLASS,
+  AUTH_FLOATING_LABEL_CLASS,
   AUTH_INPUT_CLASS,
   AUTH_PASSWORD_INPUT_CLASS,
   AUTH_SECONDARY_BUTTON_CLASS,
@@ -361,15 +363,17 @@ export function UserAuthForm({
               control={form.control}
               name='username'
               render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{t('Username or Email')}</FormLabel>
+                <FormItem className={AUTH_FLOATING_ITEM_CLASS}>
                   <FormControl>
                     <Input
                       className={AUTH_INPUT_CLASS}
-                      placeholder={t('Enter your username or email')}
+                      placeholder=' '
                       {...field}
                     />
                   </FormControl>
+                  <FormLabel className={AUTH_FLOATING_LABEL_CLASS}>
+                    {t('Username or Email')}
+                  </FormLabel>
                   <FormMessage />
                 </FormItem>
               )}
@@ -380,19 +384,21 @@ export function UserAuthForm({
               control={form.control}
               name='password'
               render={({ field }) => (
-                <FormItem className='relative'>
-                  <FormLabel>{t('Password')}</FormLabel>
+                <FormItem className={AUTH_FLOATING_ITEM_CLASS}>
                   <FormControl>
                     <PasswordInput
                       className={AUTH_PASSWORD_INPUT_CLASS}
-                      placeholder={t('Enter password')}
+                      placeholder=' '
                       {...field}
                     />
                   </FormControl>
+                  <FormLabel className={AUTH_FLOATING_LABEL_CLASS}>
+                    {t('Password')}
+                  </FormLabel>
                   <FormMessage />
                   <Link
                     to='/forgot-password'
-                    className='text-muted-foreground absolute end-0 -top-0.5 z-10 text-sm font-medium hover:opacity-75'
+                    className='text-muted-foreground justify-self-end text-sm font-medium hover:opacity-75'
                   >
                     {t('Forgot password?')}
                   </Link>

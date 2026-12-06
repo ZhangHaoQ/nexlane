@@ -17,7 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { Check, ExternalLink, Gift, Loader2 } from 'lucide-react'
-import { useState, useEffect, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -43,6 +43,7 @@ import type {
   WaffoPayMethod,
 } from '../types'
 import { CreemProductsSection } from './creem-products-section'
+import { TopupAmountStepper } from './topup-amount-stepper'
 
 interface RechargeFormCardProps {
   topupInfo: TopupInfo | null
@@ -112,23 +113,6 @@ export function RechargeFormCard({
   enableWaffoPancakeTopup,
 }: RechargeFormCardProps) {
   const { t } = useTranslation()
-  const [localAmount, setLocalAmount] = useState(topupAmount.toString())
-
-  useEffect(() => {
-    // Empty string must survive, otherwise the field can never be cleared
-    setLocalAmount((prev) =>
-      prev === '' && topupAmount === 0 ? prev : topupAmount.toString()
-    )
-  }, [topupAmount])
-
-  const handleAmountChange = (value: string) => {
-    setLocalAmount(value)
-    const numValue = Number.parseInt(value) || 0
-    if (numValue >= 0) {
-      onTopupAmountChange(numValue)
-    }
-  }
-
   const hasConfigurableTopup =
     topupInfo?.enable_online_topup ||
     topupInfo?.enable_stripe_topup ||
@@ -328,16 +312,10 @@ export function RechargeFormCard({
                 </button>
               </div>
               {customSelected ? (
-                <Input
-                  id='topup-amount'
-                  type='number'
-                  inputMode='numeric'
-                  aria-label={t('Custom Amount')}
-                  value={localAmount}
-                  onChange={(e) => handleAmountChange(e.target.value)}
+                <TopupAmountStepper
+                  value={topupAmount}
                   min={minTopup}
-                  placeholder={t('Minimum {{amount}}', { amount: minTopup })}
-                  className='h-11 rounded-xl text-base tabular-nums'
+                  onChange={onTopupAmountChange}
                   autoFocus={presetAmounts.length > 0}
                 />
               ) : null}

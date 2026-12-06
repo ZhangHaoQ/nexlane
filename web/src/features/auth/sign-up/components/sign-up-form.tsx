@@ -42,6 +42,8 @@ import { register, wechatLoginByCode } from '@/features/auth/api'
 import { LegalConsent } from '@/features/auth/components/legal-consent'
 import { OAuthProviders } from '@/features/auth/components/oauth-providers'
 import {
+  AUTH_FLOATING_ITEM_CLASS,
+  AUTH_FLOATING_LABEL_CLASS,
   AUTH_INPUT_CLASS,
   AUTH_PASSWORD_INPUT_CLASS,
   AUTH_SUBMIT_CLASS,
@@ -255,15 +257,17 @@ export function SignUpForm({
           control={form.control}
           name='username'
           render={({ field }) => (
-            <FormItem>
-              <FormLabel>{t('Username')}</FormLabel>
+            <FormItem className={AUTH_FLOATING_ITEM_CLASS}>
               <FormControl>
                 <Input
                   className={AUTH_INPUT_CLASS}
-                  placeholder={t('Enter your username')}
+                  placeholder=' '
                   {...field}
                 />
               </FormControl>
+              <FormLabel className={AUTH_FLOATING_LABEL_CLASS}>
+                {t('Username')}
+              </FormLabel>
               <FormMessage />
             </FormItem>
           )}
@@ -274,15 +278,17 @@ export function SignUpForm({
           control={form.control}
           name='password'
           render={({ field }) => (
-            <FormItem>
-              <FormLabel>{t('Password')}</FormLabel>
+            <FormItem className={AUTH_FLOATING_ITEM_CLASS}>
               <FormControl>
                 <PasswordInput
                   className={AUTH_PASSWORD_INPUT_CLASS}
-                  placeholder={t('Enter password (8-20 characters)')}
+                  placeholder=' '
                   {...field}
                 />
               </FormControl>
+              <FormLabel className={AUTH_FLOATING_LABEL_CLASS}>
+                {t('Password')}
+              </FormLabel>
               <FormMessage />
             </FormItem>
           )}
@@ -293,15 +299,17 @@ export function SignUpForm({
           control={form.control}
           name='confirmPassword'
           render={({ field }) => (
-            <FormItem>
-              <FormLabel>{t('Confirm password')}</FormLabel>
+            <FormItem className={AUTH_FLOATING_ITEM_CLASS}>
               <FormControl>
                 <PasswordInput
                   className={AUTH_PASSWORD_INPUT_CLASS}
-                  placeholder={t('Confirm password')}
+                  placeholder=' '
                   {...field}
                 />
               </FormControl>
+              <FormLabel className={AUTH_FLOATING_LABEL_CLASS}>
+                {t('Confirm password')}
+              </FormLabel>
               <FormMessage />
             </FormItem>
           )}
@@ -315,18 +323,18 @@ export function SignUpForm({
               control={form.control}
               name='email'
               render={({ field }) => (
-                <FormItem>
-                  <FormLabel>
-                    {t('Email (required for verification)')}
-                  </FormLabel>
+                <FormItem className={AUTH_FLOATING_ITEM_CLASS}>
                   <FormControl>
                     <Input
                       className={AUTH_INPUT_CLASS}
-                      placeholder={t('name@example.com')}
+                      placeholder=' '
                       type='email'
                       {...field}
                     />
                   </FormControl>
+                  <FormLabel className={AUTH_FLOATING_LABEL_CLASS}>
+                    {t('Email (required for verification)')}
+                  </FormLabel>
                   <FormMessage />
                 </FormItem>
               )}

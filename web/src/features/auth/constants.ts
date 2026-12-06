@@ -85,6 +85,17 @@ export const TELEGRAM_BIND_RESULT_MESSAGE = 'telegram:binding:result'
 
 export const AUTH_INPUT_CLASS = 'h-11 rounded-xl'
 export const AUTH_PASSWORD_INPUT_CLASS = '[&_input]:h-11 [&_input]:rounded-xl'
+/*
+  Floating labels, adapted from the Bencho "Label input" block
+  (https://bencho.dev/blocks/label-input, MIT, Copyright (c) 2026 Lorenzo
+  Cabra): the label rests inside the field like a placeholder and lifts into
+  the top edge on focus or once the field has a value. The field needs
+  placeholder=' ' so :placeholder-shown can tell empty from filled; the label
+  comes after the control so plain and password inputs work the same.
+*/
+export const AUTH_FLOATING_ITEM_CLASS = 'group relative'
+export const AUTH_FLOATING_LABEL_CLASS =
+  'text-muted-foreground pointer-events-none absolute start-3 top-[1.375rem] z-10 origin-[0_50%] -translate-y-1/2 rounded-sm px-1 font-normal transition-[top,scale,color] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-focus-within:bg-background group-focus-within:text-foreground group-focus-within:top-0 group-focus-within:scale-[0.82] group-has-[input:not(:placeholder-shown)]:bg-background group-has-[input:not(:placeholder-shown)]:top-0 group-has-[input:not(:placeholder-shown)]:scale-[0.82] motion-reduce:transition-none'
 export const AUTH_SUBMIT_CLASS =
   'mt-2 h-11 w-full justify-center gap-2 rounded-full'
 export const AUTH_SECONDARY_BUTTON_CLASS =

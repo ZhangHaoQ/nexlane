@@ -696,3 +696,13 @@ For commercial licensing, please contact support@quantumnous.com
 .theme-switching *::after {
   transition: none !important;
 }
+
+/* Home quickstart: the active step's rule fills like a progress bar. */
+@keyframes home-step-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}

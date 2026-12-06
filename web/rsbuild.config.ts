@@ -92,6 +92,9 @@ export default defineConfig(({ envMode }) => {
     },
     tools: {
       rspack: {
+        // Name the chunk-loading global after the product rather than the
+        // package name, so it reads rspackChunknexlane, not ...newapi_web.
+        output: { uniqueName: 'nexlane' },
         plugins: [
           tanstackRouter({
             target: 'react',

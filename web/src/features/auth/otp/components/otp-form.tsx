@@ -39,7 +39,6 @@ import {
   InputOTP,
   InputOTPGroup,
   InputOTPSlot,
-  InputOTPSeparator,
 } from '@/components/ui/input-otp'
 import { login2fa } from '@/features/auth/api'
 import {
@@ -176,21 +175,36 @@ export function OtpForm({ className, ...props }: OtpFormProps) {
                   <InputOTP
                     maxLength={OTP_LENGTH}
                     {...field}
-                    containerClassName='justify-between sm:[&>[data-slot="input-otp-group"]>div]:w-12'
+                    containerClassName='w-full'
                   >
-                    <InputOTPGroup>
-                      <InputOTPSlot index={0} />
-                      <InputOTPSlot index={1} />
-                    </InputOTPGroup>
-                    <InputOTPSeparator />
-                    <InputOTPGroup>
-                      <InputOTPSlot index={2} />
-                      <InputOTPSlot index={3} />
-                    </InputOTPGroup>
-                    <InputOTPSeparator />
-                    <InputOTPGroup>
-                      <InputOTPSlot index={4} />
-                      <InputOTPSlot index={5} />
+                    {/* Six separate boxes, one field underneath: paste,
+                        autofill and backspace behave as in one input
+                        (after the Bencho "One-time code" block, MIT). */}
+                    <InputOTPGroup className='w-full gap-2'>
+                      <InputOTPSlot
+                        index={0}
+                        className='data-[filled=true]:border-foreground/40 h-12 flex-1 rounded-xl border text-lg font-medium first:rounded-xl first:border last:rounded-xl'
+                      />
+                      <InputOTPSlot
+                        index={1}
+                        className='data-[filled=true]:border-foreground/40 h-12 flex-1 rounded-xl border text-lg font-medium first:rounded-xl first:border last:rounded-xl'
+                      />
+                      <InputOTPSlot
+                        index={2}
+                        className='data-[filled=true]:border-foreground/40 h-12 flex-1 rounded-xl border text-lg font-medium first:rounded-xl first:border last:rounded-xl'
+                      />
+                      <InputOTPSlot
+                        index={3}
+                        className='data-[filled=true]:border-foreground/40 h-12 flex-1 rounded-xl border text-lg font-medium first:rounded-xl first:border last:rounded-xl'
+                      />
+                      <InputOTPSlot
+                        index={4}
+                        className='data-[filled=true]:border-foreground/40 h-12 flex-1 rounded-xl border text-lg font-medium first:rounded-xl first:border last:rounded-xl'
+                      />
+                      <InputOTPSlot
+                        index={5}
+                        className='data-[filled=true]:border-foreground/40 h-12 flex-1 rounded-xl border text-lg font-medium first:rounded-xl first:border last:rounded-xl'
+                      />
                     </InputOTPGroup>
                   </InputOTP>
                 )}

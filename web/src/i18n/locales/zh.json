@@ -6137,6 +6137,19 @@
     "Lowest input price": "最低输入价",
     "{{count}} providers": "{{count}} 家厂商",
     "Show {{vendor}} models": "查看 {{vendor}} 的模型",
-    "Base rates for this model.": "该模型的基础价格。"
+    "Base rates for this model.": "该模型的基础价格。",
+    "Pause steps": "暂停步骤",
+    "Play steps": "播放步骤",
+    "Step {{number}}: {{title}}": "第 {{number}} 步：{{title}}",
+    "Decrease amount": "减少金额",
+    "Increase amount": "增加金额",
+    "Custom Amount: {{amount}}. Press to type": "自定义金额：{{amount}}，点击输入",
+    "{{done}} of {{total}} done": "已完成 {{done}}/{{total}}",
+    "Hide checklist": "隐藏清单",
+    "Not done": "未完成",
+    "Add credit to your balance": "为余额充值",
+    "Send your first request": "发送第一个请求",
+    "Create key": "创建密钥",
+    "Try it": "试一试"
   }
 }

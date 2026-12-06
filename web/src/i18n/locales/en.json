@@ -6137,6 +6137,19 @@
     "Lowest input price": "Lowest input price",
     "{{count}} providers": "{{count}} providers",
     "Show {{vendor}} models": "Show {{vendor}} models",
-    "Base rates for this model.": "Base rates for this model."
+    "Base rates for this model.": "Base rates for this model.",
+    "Pause steps": "Pause steps",
+    "Play steps": "Play steps",
+    "Step {{number}}: {{title}}": "Step {{number}}: {{title}}",
+    "Decrease amount": "Decrease amount",
+    "Increase amount": "Increase amount",
+    "Custom Amount: {{amount}}. Press to type": "Custom Amount: {{amount}}. Press to type",
+    "{{done}} of {{total}} done": "{{done}} of {{total}} done",
+    "Hide checklist": "Hide checklist",
+    "Not done": "Not done",
+    "Add credit to your balance": "Add credit to your balance",
+    "Send your first request": "Send your first request",
+    "Create key": "Create key",
+    "Try it": "Try it"
   }
 }

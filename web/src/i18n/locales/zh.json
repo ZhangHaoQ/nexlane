@@ -4860,7 +4860,7 @@
     "Update Provider": "更新提供商",
     "Update Redemption Code": "更新兑换码",
     "Update succeeded": "更新成功",
-    "Update the API key by providing necessary info.": "通过提供必要信息更新 New API 密钥。",
+    "Update the API key by providing necessary info.": "通过提供必要信息更新 API 密钥。",
     "Update the configuration for this custom OAuth provider.": "更新此自定义OAuth提供商的配置。",
     "Update the redemption code by providing necessary info.": "通过提供必要信息更新兑换码。",
     "Update the reusable bundle below.": "更新下面的可重用捆绑包。",
@@ -6150,6 +6150,12 @@
     "Add credit to your balance": "为余额充值",
     "Send your first request": "发送第一个请求",
     "Create key": "创建密钥",
-    "Try it": "试一试"
+    "Try it": "试一试",
+    "Set limit": "设定上限",
+    "Expires {{date}}": "{{date}} 过期",
+    "Unlimited quota": "额度不限",
+    "Limit {{amount}}": "上限 {{amount}}",
+    "e.g. production-server": "例如 production-server",
+    "How much this key may spend": "这个密钥最多可用的额度"
   }
 }

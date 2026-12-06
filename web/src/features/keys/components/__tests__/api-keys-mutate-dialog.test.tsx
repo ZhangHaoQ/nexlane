@@ -61,7 +61,7 @@ const { QueryClient, QueryClientProvider } =
   await import('@tanstack/react-query')
 const { api } = await import('@/lib/api')
 const { ApiKeysProvider } = await import('../api-keys-provider')
-const { ApiKeysMutateDrawer } = await import('../api-keys-mutate-drawer')
+const { ApiKeysMutateDialog } = await import('../api-keys-mutate-dialog')
 
 const i18n = createInstance()
 await i18n.use(initReactI18next).init({
@@ -79,7 +79,7 @@ type MockableApi = {
   get: ApiMethod
   post: ApiMethod
 }
-type RenderedDrawer = {
+type RenderedDialog = {
   host: HTMLDivElement
   queryClient: InstanceType<typeof QueryClient>
   root: ReturnType<typeof createRoot>
@@ -88,7 +88,7 @@ type RenderedDrawer = {
 const apiClient = api as unknown as MockableApi
 const originalGet = apiClient.get
 const originalPost = apiClient.post
-let renderedDrawer: RenderedDrawer | null = null
+let renderedDialog: RenderedDialog | null = null
 
 function installApiFixtures(createdPayloads: Array<Record<string, unknown>>) {
   apiClient.get = async (url) => {
@@ -154,7 +154,7 @@ async function waitForCondition(
   })
 }
 
-async function renderCreateDrawer(): Promise<void> {
+async function renderCreateDialog(): Promise<void> {
   const host = document.createElement('div')
   document.body.append(host)
   const root = createRoot(host)
@@ -192,14 +192,14 @@ async function renderCreateDrawer(): Promise<void> {
     },
     { updatedAt: freshAt }
   )
-  renderedDrawer = { host, queryClient, root }
+  renderedDialog = { host, queryClient, root }
 
   await act(async () =>
     root.render(
       <QueryClientProvider client={queryClient}>
         <I18nextProvider i18n={i18n}>
           <ApiKeysProvider>
-            <ApiKeysMutateDrawer open onOpenChange={() => undefined} />
+            <ApiKeysMutateDialog open onOpenChange={() => undefined} />
           </ApiKeysProvider>
         </I18nextProvider>
       </QueryClientProvider>
@@ -207,9 +207,9 @@ async function renderCreateDrawer(): Promise<void> {
   )
   await act(async () =>
     waitForCondition(() => {
-      const saveButton = findButton('Save changes', false)
+      const saveButton = findButton('Create key', false)
       return saveButton !== null && !saveButton.disabled
-    }, 'API key drawer did not finish initializing')
+    }, 'API key dialog did not finish initializing')
   )
 }
 
@@ -270,11 +270,11 @@ afterEach(async () => {
   apiClient.get = originalGet
   apiClient.post = originalPost
   domWindow.localStorage.clear()
-  if (renderedDrawer) {
-    await act(async () => renderedDrawer?.root.unmount())
-    renderedDrawer.queryClient.clear()
-    renderedDrawer.host.remove()
-    renderedDrawer = null
+  if (renderedDialog) {
+    await act(async () => renderedDialog?.root.unmount())
+    renderedDialog.queryClient.clear()
+    renderedDialog.host.remove()
+    renderedDialog = null
   }
   document.body.replaceChildren()
 })
@@ -283,11 +283,11 @@ after(() => {
   domWindow.close()
 })
 
-describe('API keys mutate drawer Auto group integration', () => {
+describe('API keys mutate dialog Auto group integration', () => {
   test('inherits the root Auto order and sends an empty override for every batch-created key', async () => {
     const createdPayloads: Array<Record<string, unknown>> = []
     installApiFixtures(createdPayloads)
-    await renderCreateDrawer()
+    await renderCreateDialog()
 
     const groupTrigger = getControlByLabel<HTMLButtonElement>('Group')
     assert.equal(groupTrigger.textContent?.includes('auto'), true)
@@ -307,7 +307,7 @@ describe('API keys mutate drawer Auto group integration', () => {
 
     await changeInput(getControlByLabel<HTMLInputElement>('Name'), 'batch')
     await changeInput(getControlByLabel<HTMLInputElement>('Quantity'), '2')
-    await act(async () => findButton('Save changes', true).click())
+    await act(async () => findButton('Create key', true).click())
     await act(async () =>
       waitForCondition(
         () => createdPayloads.length === 2,
@@ -327,7 +327,7 @@ describe('API keys mutate drawer Auto group integration', () => {
   test('preserves an unsaved custom order and mode after Auto to ordinary to Auto changes', async () => {
     const createdPayloads: Array<Record<string, unknown>> = []
     installApiFixtures(createdPayloads)
-    await renderCreateDrawer()
+    await renderCreateDialog()
 
     const autoOrderControl = getControlByLabel<HTMLElement>('Auto group order')
     const addGroupTrigger = autoOrderControl.querySelector<HTMLButtonElement>(
@@ -359,7 +359,7 @@ describe('API keys mutate drawer Auto group integration', () => {
     assert.equal(findButton('Restore global Auto', true).disabled, false)
 
     await changeInput(getControlByLabel<HTMLInputElement>('Name'), 'custom')
-    await act(async () => findButton('Save changes', true).click())
+    await act(async () => findButton('Create key', true).click())
     await act(async () =>
       waitForCondition(
         () => createdPayloads.length === 1,

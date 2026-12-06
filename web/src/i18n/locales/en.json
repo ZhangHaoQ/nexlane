@@ -6150,6 +6150,12 @@
     "Add credit to your balance": "Add credit to your balance",
     "Send your first request": "Send your first request",
     "Create key": "Create key",
-    "Try it": "Try it"
+    "Try it": "Try it",
+    "Set limit": "Set limit",
+    "Expires {{date}}": "Expires {{date}}",
+    "Unlimited quota": "Unlimited quota",
+    "Limit {{amount}}": "Limit {{amount}}",
+    "e.g. production-server": "e.g. production-server",
+    "How much this key may spend": "How much this key may spend"
   }
 }

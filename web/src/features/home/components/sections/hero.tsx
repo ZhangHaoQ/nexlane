@@ -40,6 +40,13 @@ interface HeroProps {
 const PRIMARY_BUTTON = 'group h-12 gap-2 rounded-full px-7 text-[15px]'
 const SECONDARY_BUTTON = 'h-12 gap-2 rounded-full px-6 text-[15px]'
 const POPULAR_MODEL_COUNT = 3
+const ECOSYSTEM_TOOLS = [
+  'OpenAI SDK',
+  'Anthropic SDK',
+  'Gemini SDK',
+  'Claude Code',
+  'Cursor',
+] as const
 
 export function Hero(props: HeroProps) {
   const { t } = useHomeTranslation()
@@ -73,12 +80,16 @@ export function Hero(props: HeroProps) {
       )}
     >
       <LaneField glow className='-z-10' />
+      <div
+        aria-hidden='true'
+        className='pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(color-mix(in_oklab,var(--foreground)_13%,transparent)_1px,transparent_1px)] [mask-image:radial-gradient(ellipse_75%_65%_at_50%_42%,black_30%,transparent_100%)] [background-size:20px_20px]'
+      />
       <div className='landing-animate-fade-up mx-auto flex max-w-3xl flex-col items-center text-center'>
         <HeroAnnouncement
           eyebrow={t('Works with OpenAI, Anthropic and Gemini SDKs')}
         />
 
-        <h1 className='font-display mt-6 text-[clamp(2.75rem,7vw,5rem)] leading-[1.02] font-bold tracking-[-0.02em] text-balance'>
+        <h1 className='font-display mt-6 text-[clamp(2.75rem,7vw,5rem)] leading-[1.02] font-bold tracking-[-0.025em] text-balance'>
           <span className='block'>{t('One API key.')}</span>
           <span className='text-primary block'>{t('Every model.')}</span>
         </h1>
@@ -87,9 +98,9 @@ export function Hero(props: HeroProps) {
           <form
             role='search'
             onSubmit={handleSearch}
-            className='mt-8 w-full max-w-xl'
+            className='mt-8 w-full max-w-2xl'
           >
-            <div className='bg-card focus-within:border-primary/50 focus-within:ring-primary/15 flex items-center gap-2 rounded-full border p-1.5 pl-5 shadow-lg shadow-black/5 transition focus-within:ring-4'>
+            <div className='bg-card/95 focus-within:border-primary/50 focus-within:ring-primary/15 mx-auto flex max-w-xl items-center gap-2 rounded-full border border-border/80 p-1.5 pl-5 shadow-[0_12px_32px_-16px_rgb(0_0_0/0.18),inset_0_1px_0_color-mix(in_oklab,var(--foreground)_6%,transparent)] backdrop-blur-sm transition focus-within:ring-4'>
               <Search
                 aria-hidden='true'
                 className='text-muted-foreground size-5 shrink-0'
@@ -116,15 +127,15 @@ export function Hero(props: HeroProps) {
               </button>
             </div>
             {popularModels.length > 0 ? (
-              <div className='text-muted-foreground mt-3.5 flex flex-wrap items-center justify-center gap-2 text-xs'>
-                <span>{t('Popular:')}</span>
+              <div className='text-muted-foreground mt-3.5 flex flex-wrap items-center justify-center gap-1.5 text-xs'>
+                <span className='mr-0.5'>{t('Popular:')}</span>
                 {popularModels.map((model) => (
                   <Link
                     key={model.model_name}
                     to='/pricing/$modelId'
                     params={{ modelId: model.model_name }}
                     rel={pricingRel}
-                    className='bg-muted/70 text-foreground/85 hover:bg-muted hover:text-foreground focus-visible:ring-ring/40 inline-flex min-h-8 items-center rounded-full px-3 font-medium transition-colors outline-none focus-visible:ring-2'
+                    className='bg-card/85 text-foreground/85 hover:bg-muted hover:text-foreground focus-visible:ring-ring/40 inline-flex min-h-7 items-center rounded-full px-2.5 text-[12px] font-medium whitespace-nowrap shadow-[inset_0_0_0_0.5px_var(--border)] transition-colors outline-none focus-visible:ring-2'
                   >
                     {getModelDisplayName(model.model_name)}
                   </Link>
@@ -165,6 +176,20 @@ export function Hero(props: HeroProps) {
             </li>
           ))}
         </ul>
+
+        <div className='mt-7 flex flex-wrap items-center justify-center gap-1.5'>
+          <span className='text-muted-foreground mr-1 text-[11px] font-medium tracking-[0.08em] uppercase'>
+            {t('Compatible with')}
+          </span>
+          {ECOSYSTEM_TOOLS.map((tool) => (
+            <span
+              key={tool}
+              className='bg-card/70 text-muted-foreground inline-flex h-6 items-center rounded-md px-2 font-mono text-[11px] shadow-[inset_0_0_0_0.5px_var(--border)]'
+            >
+              {tool}
+            </span>
+          ))}
+        </div>
       </div>
     </section>
   )

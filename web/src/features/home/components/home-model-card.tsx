@@ -46,18 +46,20 @@ export function HomeModelCard(props: HomeModelCardProps) {
   const contextLength = formatCatalogTokenCount(model.context_length)
   const tags = parseTags(model.tags).slice(0, 3)
   const accent = getVendorAccent(model.vendor_name, iconKey)
-  const specs: Array<{ label: string; value: string }> = []
+  const specs: Array<{ label: string; value: string; unit?: string }> = []
   if (isDynamic) {
     specs.push({ label: t('Billing'), value: t('Dynamic Pricing') })
   } else if (isTokenBasedModel(model)) {
     specs.push(
       {
-        label: t('Input / 1M'),
+        label: t('Input'),
         value: formatPrice(model, 'input', DEFAULT_TOKEN_UNIT),
+        unit: '/ 1M',
       },
       {
-        label: t('Output / 1M'),
+        label: t('Output'),
         value: formatPrice(model, 'output', DEFAULT_TOKEN_UNIT),
+        unit: '/ 1M',
       }
     )
   } else {
@@ -113,8 +115,13 @@ export function HomeModelCard(props: HomeModelCardProps) {
             <dt className='text-muted-foreground truncate text-[11.5px]'>
               {spec.label}
             </dt>
-            <dd className='truncate text-xl leading-7 font-semibold tracking-[-0.02em] tabular-nums'>
-              {spec.value}
+            <dd className='flex items-baseline gap-1 truncate font-mono text-xl leading-7 font-semibold tracking-[-0.02em] tabular-nums'>
+              <span>{spec.value}</span>
+              {spec.unit ? (
+                <span className='text-muted-foreground/70 font-sans text-xs font-normal'>
+                  {spec.unit}
+                </span>
+              ) : null}
             </dd>
           </div>
         ))}

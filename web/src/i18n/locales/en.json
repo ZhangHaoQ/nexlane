@@ -6188,6 +6188,9 @@
     "Recent availability": "Recent availability",
     "Tiers": "Tiers",
     "Billing unit": "Billing unit",
-    "Peak price": "Peak price"
+    "Peak price": "Peak price",
+    "Context length (tokens)": "Context length (tokens)",
+    "Max output (tokens)": "Max output (tokens)",
+    "Enter a whole number of tokens": "Enter a whole number of tokens"
   }
 }

@@ -95,6 +95,10 @@ const extendedModelFormSchema = z.object({
   tags: z.array(z.string()),
   vendor_id: z.number().optional(),
   endpoints: z.string(),
+  context_length: z.string().regex(/^\d*$/, 'Enter a whole number of tokens'),
+  max_output_tokens: z
+    .string()
+    .regex(/^\d*$/, 'Enter a whole number of tokens'),
   name_rule: z.number(),
   status: z.boolean(),
   sync_official: z.boolean(),
@@ -366,6 +370,8 @@ export function ModelMutateDrawer({
       tags: [],
       vendor_id: undefined,
       endpoints: '',
+      context_length: '',
+      max_output_tokens: '',
       name_rule: 0,
       status: true,
       sync_official: true,
@@ -434,6 +440,12 @@ export function ModelMutateDrawer({
         tags: parseModelTags(model.tags),
         vendor_id: model.vendor_id,
         endpoints: model.endpoints || '',
+        context_length: model.context_length
+          ? String(model.context_length)
+          : '',
+        max_output_tokens: model.max_output_tokens
+          ? String(model.max_output_tokens)
+          : '',
         name_rule: model.name_rule || 0,
         status: model.status === 1,
         sync_official: model.sync_official === 1,
@@ -459,6 +471,8 @@ export function ModelMutateDrawer({
         tags: [],
         vendor_id: undefined,
         endpoints: '',
+        context_length: '',
+        max_output_tokens: '',
         name_rule: 0,
         status: true,
         sync_official: true,
@@ -477,6 +491,8 @@ export function ModelMutateDrawer({
           tags: Array.isArray(values.tags) ? values.tags.join(',') : '',
           status: values.status ? 1 : 0,
           sync_official: values.sync_official ? 1 : 0,
+          context_length: Number(values.context_length) || 0,
+          max_output_tokens: Number(values.max_output_tokens) || 0,
         }
 
         // Remove ratio fields from model data (they're stored in system settings)
@@ -792,6 +808,43 @@ export function ModelMutateDrawer({
                   </FormItem>
                 )}
               />
+
+              <div className='grid grid-cols-2 gap-3'>
+                <FormField
+                  control={form.control}
+                  name='context_length'
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{t('Context length (tokens)')}</FormLabel>
+                      <FormControl>
+                        <Input
+                          inputMode='numeric'
+                          placeholder='1024000'
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name='max_output_tokens'
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{t('Max output (tokens)')}</FormLabel>
+                      <FormControl>
+                        <Input
+                          inputMode='numeric'
+                          placeholder='128000'
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
 
               <FormField
                 control={form.control}

@@ -6188,6 +6188,9 @@
     "Recent availability": "近期可用性",
     "Tiers": "阶梯",
     "Billing unit": "计费单位",
-    "Peak price": "高峰价"
+    "Peak price": "高峰价",
+    "Context length (tokens)": "上下文长度（tokens）",
+    "Max output (tokens)": "最大输出（tokens）",
+    "Enter a whole number of tokens": "请输入 token 整数"
   }
 }

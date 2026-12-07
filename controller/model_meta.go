@@ -97,6 +97,10 @@ func CreateModelMeta(c *gin.Context) {
 		common.ApiErrorMsg(c, "Model name is required")
 		return
 	}
+	if m.ContextLength < 0 || m.MaxOutputTokens < 0 {
+		common.ApiErrorMsg(c, "Context length and max output tokens must not be negative")
+		return
+	}
 	// 名称冲突检查
 	if dup, err := model.IsModelNameDuplicated(0, m.ModelName); err != nil {
 		common.ApiError(c, err)
@@ -135,6 +139,10 @@ func UpdateModelMeta(c *gin.Context) {
 			return
 		}
 	} else {
+		if m.ContextLength < 0 || m.MaxOutputTokens < 0 {
+			common.ApiErrorMsg(c, "Context length and max output tokens must not be negative")
+			return
+		}
 		// 名称冲突检查
 		if dup, err := model.IsModelNameDuplicated(m.Id, m.ModelName); err != nil {
 			common.ApiError(c, err)

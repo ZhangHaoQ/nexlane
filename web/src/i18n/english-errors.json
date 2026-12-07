@@ -394,5 +394,6 @@
   "Your account cannot edit sensitive channel settings.",
   "{{count}} channel(s) failed to disable",
   "{{count}} channel(s) failed to enable",
-  "{{target}} test failed"
+  "{{target}} test failed",
+  "Enter a whole number of tokens"
 ]

@@ -34,48 +34,52 @@ import { ROLE } from '@/lib/roles'
 import { cn } from '@/lib/utils'
 import { useAuthStore } from '@/stores/auth-store'
 
-import { ModelBreakdownTable } from './components/models/model-breakdown-table'
 import { ModelPerformanceTable } from './components/models/model-performance-table'
-import { ModelsChartPreferences } from './components/models/models-chart-preferences'
 import { ModelsFilter } from './components/models/models-filter-dialog'
 import { OverviewDashboard } from './components/overview/overview-dashboard'
 import { OverviewGreeting } from './components/overview/overview-greeting'
-import { DEFAULT_TIME_GRANULARITY } from './constants'
 import {
   buildDefaultDashboardFilters,
   getDefaultDays,
   getSavedChartPreferences,
   getSavedGranularity,
-  saveChartPreferences,
 } from './lib'
 import {
   type DashboardSectionId,
   DASHBOARD_DEFAULT_SECTION,
 } from './section-registry'
-import type {
-  DashboardChartPreferences,
-  DashboardFilters,
-  QuotaDataItem,
-  UserChartsFilters,
-} from './types'
+import type { DashboardFilters, UserChartsFilters } from './types'
 
 const route = getRouteApi('/_authenticated/dashboard/$section')
 
-type AnalyticsView = 'cost' | 'usage' | 'perf'
+type AnalyticsView = 'overview' | 'perf'
 
 const ANALYTICS_VIEWS: { id: AnalyticsView; labelKey: string }[] = [
-  { id: 'cost', labelKey: 'Cost' },
-  { id: 'usage', labelKey: 'Usage' },
+  { id: 'overview', labelKey: 'Overview' },
   { id: 'perf', labelKey: 'Performance' },
 ]
 
-const LOG_STAT_CARD_FALLBACK_KEYS = [
-  'count',
-  'quota',
-  'tokens',
-  'average-rpm',
-  'average-tpm',
+const RANGE_PRESETS = [
+  { days: 1, labelKey: '24 Hours' },
+  { days: 7, labelKey: '7 Days' },
+  { days: 30, labelKey: '30 Days' },
 ] as const
+
+type RangePresetDays = (typeof RANGE_PRESETS)[number]['days']
+
+function presetFilters(
+  days: RangePresetDays,
+  username?: string
+): DashboardFilters {
+  const end = new Date()
+  return {
+    start_timestamp: new Date(end.getTime() - days * 24 * 3600 * 1000),
+    end_timestamp: end,
+    time_granularity: days === 1 ? 'hour' : 'day',
+    username,
+  }
+}
+
 const PERFORMANCE_METRIC_FALLBACK_KEYS = [
   'success-rate',
   'average-latency',
@@ -86,21 +90,9 @@ const PERFORMANCE_MODEL_FALLBACK_KEYS = [
   'secondary-model',
 ] as const
 
-const LazyLogStatCards = lazy(() =>
-  import('./components/models/log-stat-cards').then((m) => ({
-    default: m.LogStatCards,
-  }))
-)
-
-const LazyModelCharts = lazy(() =>
-  import('./components/models/model-charts').then((m) => ({
-    default: m.ModelCharts,
-  }))
-)
-
-const LazyConsumptionDistributionChart = lazy(() =>
-  import('./components/models/consumption-distribution-chart').then((m) => ({
-    default: m.ConsumptionDistributionChart,
+const LazyModelAnalyticsOverview = lazy(() =>
+  import('./components/models/model-analytics-overview').then((m) => ({
+    default: m.ModelAnalyticsOverview,
   }))
 )
 
@@ -121,30 +113,6 @@ const LazyFlowCharts = lazy(() =>
     default: m.FlowCharts,
   }))
 )
-
-function LogStatCardsFallback() {
-  return (
-    <div className='grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5'>
-      {LOG_STAT_CARD_FALLBACK_KEYS.map((key, index) => (
-        <div
-          key={key}
-          className={cn(
-            'bg-card rounded-xl border p-3 shadow-xs sm:p-4',
-            index === LOG_STAT_CARD_FALLBACK_KEYS.length - 1 &&
-              'col-span-2 sm:col-span-1'
-          )}
-        >
-          <div className='flex items-center gap-2'>
-            <Skeleton className='size-6 rounded-md sm:size-8 sm:rounded-lg' />
-            <Skeleton className='h-4 w-16' />
-          </div>
-          <Skeleton className='mt-1 h-5 w-16 sm:mt-2 sm:h-7 sm:w-20' />
-          <Skeleton className='mt-1 hidden h-3.5 w-28 md:block' />
-        </div>
-      ))}
-    </div>
-  )
-}
 
 function ModelChartsFallback() {
   return (
@@ -205,10 +173,7 @@ export function Dashboard() {
   const activeSection = (params.section ??
     DASHBOARD_DEFAULT_SECTION) as DashboardSectionId
 
-  const [modelData, setModelData] = useState<QuotaDataItem[]>([])
-  const [dataLoading, setDataLoading] = useState(false)
-  const [chartPreferences, setChartPreferences] =
-    useState<DashboardChartPreferences>(() => getSavedChartPreferences())
+  const [chartPreferences] = useState(() => getSavedChartPreferences())
   const [modelFilters, setModelFilters] = useState<DashboardFilters>(() =>
     buildDefaultDashboardFilters(getSavedChartPreferences())
   )
@@ -223,47 +188,73 @@ export function Dashboard() {
     }
   )
   const [flowSensitiveVisible, setFlowSensitiveVisible] = useState(true)
-  const [analyticsView, setAnalyticsView] = useState<AnalyticsView>('cost')
+  const [analyticsView, setAnalyticsView] = useState<AnalyticsView>('overview')
+  const [modelRangeDays, setModelRangeDays] = useState<RangePresetDays | null>(
+    7
+  )
+  const [modelRangeFilters, setModelRangeFilters] = useState<DashboardFilters>(
+    () => presetFilters(7)
+  )
 
   const handleFilterChange = useCallback((filters: DashboardFilters) => {
     setModelFilters(filters)
   }, [])
 
+  const handleModelRangeFilterChange = useCallback(
+    (filters: DashboardFilters) => {
+      setModelRangeDays(null)
+      setModelRangeFilters(filters)
+    },
+    []
+  )
+
   const handleResetFilters = useCallback(() => {
     setModelFilters(buildDefaultDashboardFilters(chartPreferences))
   }, [chartPreferences])
-
-  const handleDataUpdate = useCallback(
-    (data: QuotaDataItem[], loading: boolean) => {
-      setModelData(data)
-      setDataLoading(loading)
-    },
-    []
-  )
-
-  const handleChartPreferencesChange = useCallback(
-    (preferences: DashboardChartPreferences) => {
-      setChartPreferences(preferences)
-      setModelFilters(buildDefaultDashboardFilters(preferences))
-      saveChartPreferences(preferences)
-    },
-    []
-  )
 
   const meta = SECTION_META[activeSection] ?? SECTION_META.overview
   const isAdmin = Boolean(userRole && userRole >= ROLE.ADMIN)
   const modelActions =
     activeSection === 'models' ? (
       <>
-        <ModelsChartPreferences
-          preferences={chartPreferences}
-          onPreferencesChange={handleChartPreferencesChange}
-        />
+        <div
+          role='group'
+          aria-label={t('Time range')}
+          className='bg-muted inline-flex h-8 rounded-lg p-0.5'
+        >
+          {RANGE_PRESETS.map((preset) => {
+            const active = modelRangeDays === preset.days
+            return (
+              <button
+                key={preset.days}
+                type='button'
+                aria-pressed={active}
+                onClick={() => {
+                  setModelRangeDays(preset.days)
+                  setModelRangeFilters(
+                    presetFilters(preset.days, modelRangeFilters.username)
+                  )
+                }}
+                className={cn(
+                  'rounded-md px-3 text-xs font-medium transition-colors',
+                  active
+                    ? 'bg-card text-foreground shadow-xs'
+                    : 'text-muted-foreground hover:text-foreground'
+                )}
+              >
+                {t(preset.labelKey)}
+              </button>
+            )
+          })}
+        </div>
         <ModelsFilter
           preferences={chartPreferences}
-          currentFilters={modelFilters}
-          onFilterChange={handleFilterChange}
-          onReset={handleResetFilters}
+          currentFilters={modelRangeFilters}
+          onFilterChange={handleModelRangeFilterChange}
+          onReset={() => {
+            setModelRangeDays(7)
+            setModelRangeFilters(presetFilters(7))
+          }}
         />
       </>
     ) : null
@@ -373,56 +364,14 @@ export function Dashboard() {
                   </div>
                 )}
               </div>
-              {/* Stays mounted on every view: it loads the range's model data. */}
-              <div className={cn(analyticsView === 'perf' && 'hidden')}>
+              {analyticsView === 'overview' && (
                 <FadeIn>
-                  <Suspense fallback={<LogStatCardsFallback />}>
-                    <LazyLogStatCards
-                      filters={modelFilters}
-                      onDataUpdate={handleDataUpdate}
-                    />
-                  </Suspense>
-                </FadeIn>
-              </div>
-              {analyticsView === 'cost' && (
-                <FadeIn delay={0.05}>
                   <Suspense fallback={<ModelChartsFallback />}>
-                    <LazyConsumptionDistributionChart
-                      data={modelData}
-                      loading={dataLoading}
-                      defaultChartType={
-                        chartPreferences.consumptionDistributionChart
-                      }
-                      timeGranularity={
-                        modelFilters.time_granularity ||
-                        DEFAULT_TIME_GRANULARITY
-                      }
+                    <LazyModelAnalyticsOverview
+                      filters={modelRangeFilters}
+                      isAdmin={isAdmin}
                     />
                   </Suspense>
-                </FadeIn>
-              )}
-              {analyticsView === 'usage' && (
-                <FadeIn delay={0.05}>
-                  <Suspense fallback={<ModelChartsFallback />}>
-                    <LazyModelCharts
-                      data={modelData}
-                      loading={dataLoading}
-                      defaultChartTab={chartPreferences.modelAnalyticsChart}
-                      timeGranularity={
-                        modelFilters.time_granularity ||
-                        DEFAULT_TIME_GRANULARITY
-                      }
-                    />
-                  </Suspense>
-                </FadeIn>
-              )}
-              {analyticsView !== 'perf' && (
-                <FadeIn delay={0.1}>
-                  <ModelBreakdownTable
-                    data={modelData}
-                    loading={dataLoading}
-                    metric={analyticsView}
-                  />
                 </FadeIn>
               )}
               {analyticsView === 'perf' && (

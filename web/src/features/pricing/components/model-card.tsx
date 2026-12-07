@@ -17,7 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { Link } from '@tanstack/react-router'
-import { ArrowUpRight, Copy } from 'lucide-react'
+import { ArrowUpRight, Copy, MessageSquare } from 'lucide-react'
 import type { CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -27,13 +27,13 @@ import {
 } from '@/features/performance-metrics/lib/format'
 import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard'
 import { getLobeIcon } from '@/lib/lobe-icon'
+import { getModelDisplayName } from '@/lib/model-display-name'
 import { cn } from '@/lib/utils'
 
 import { DEFAULT_TOKEN_UNIT } from '../constants'
-import { getModelDisplayName } from '@/lib/model-display-name'
 import { getVendorAccent } from '../lib/vendor-accent'
 import type { PricingModel, TokenUnit } from '../types'
-import { ModelCardPrice, ModelCardTags } from './model-card-specs'
+import { ModelCardHeadline, ModelCardSpecGrid } from './model-card-specs'
 import { ModelHealthTrack, type ModelPerfBadgeData } from './model-perf-badge'
 
 export interface ModelCardProps {
@@ -49,10 +49,13 @@ export interface ModelCardProps {
   className?: string
 }
 
+const NON_CHAT_ENDPOINT = /video|image|embedding|rerank|audio/
+
 /**
  * Catalog model card. Renders a list item so callers wrap it in a `<ul>`;
- * the grid draws the dividing lines between cells. The title is a readable
- * name derived from the model ID, and the raw ID sits below it for copying.
+ * the grid draws the dividing lines between cells. Reading order: who and
+ * what (header), how it performs (headline figures), what it is
+ * (description), then the spec sheet and its recent health.
  */
 export function ModelCard(props: ModelCardProps) {
   const { t } = useTranslation()
@@ -63,14 +66,18 @@ export function ModelCard(props: ModelCardProps) {
   const copyLabel = t('Copy {{modelName}} model ID', { modelName })
   const vendorName = props.model.vendor_name
   const modelIconKey = props.model.icon || props.model.vendor_icon
-  const modelIcon = modelIconKey ? getLobeIcon(modelIconKey, 24) : null
+  const modelIcon = modelIconKey ? getLobeIcon(modelIconKey, 22) : null
   const initial = displayName.charAt(0).toUpperCase() || '?'
   const description = props.model.description?.trim()
   const accent = getVendorAccent(vendorName, modelIconKey)
   const fullName = vendorName ? `${vendorName}: ${displayName}` : displayName
   const titleClassName =
     'text-foreground focus-visible:ring-ring max-w-full cursor-pointer truncate rounded-sm text-start outline-none after:absolute after:inset-0 focus-visible:ring-2'
-  const titleContent = displayName
+  const endpoints = (props.model.supported_endpoint_types ?? []).map((e) =>
+    e.toLowerCase()
+  )
+  const isChatCapable =
+    endpoints.length === 0 || endpoints.some((e) => !NON_CHAT_ENDPOINT.test(e))
   const specProps = {
     model: props.model,
     tokenUnit: props.tokenUnit ?? DEFAULT_TOKEN_UNIT,
@@ -83,21 +90,19 @@ export function ModelCard(props: ModelCardProps) {
     props.perf && (props.perf.recent_success_rates?.length ?? 0) > 0
       ? props.perf
       : undefined
+  const actionClassName =
+    'focus-visible:ring-ring/40 inline-flex h-11 shrink-0 items-center gap-1 rounded-lg px-3 text-[13px] font-semibold transition-colors outline-none focus-visible:ring-2 sm:h-8'
 
   return (
     <li
       style={{ '--card-accent': accent } as CSSProperties}
       className={cn(
-        'group/card bg-card border-border/80 hover:border-foreground/20 relative isolate flex flex-col overflow-hidden rounded-2xl border p-5 transition-[border-color,box-shadow] duration-200 hover:shadow-[0_6px_24px_-12px_color-mix(in_oklab,var(--card-accent)_45%,transparent)] sm:p-6',
+        'group/card bg-card border-border/70 hover:bg-muted/25 relative isolate flex flex-col gap-4 border-e border-b p-5 transition-colors duration-200 sm:p-6',
         props.className
       )}
     >
-      <div
-        aria-hidden='true'
-        className='pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(70%_80%_at_0%_0%,color-mix(in_oklab,var(--card-accent)_16%,transparent),transparent_70%)] opacity-0 transition-opacity duration-300 group-hover/card:opacity-100'
-      />
-      <div className='flex items-start gap-3.5 [@media(hover:none)]:pe-24'>
-        <span className='flex size-11 shrink-0 items-center justify-center rounded-full bg-[color-mix(in_oklab,var(--card-accent)_14%,var(--card))] shadow-[inset_0_0_0_0.5px_color-mix(in_oklab,var(--card-accent)_30%,transparent)]'>
+      <div className='flex items-start gap-3'>
+        <span className='flex size-10 shrink-0 items-center justify-center rounded-full bg-[color-mix(in_oklab,var(--card-accent)_14%,var(--card))] shadow-[inset_0_0_0_0.5px_color-mix(in_oklab,var(--card-accent)_30%,transparent)]'>
           {modelIcon || (
             <span className='text-muted-foreground text-sm font-bold'>
               {initial}
@@ -105,7 +110,7 @@ export function ModelCard(props: ModelCardProps) {
           )}
         </span>
         <div className='min-w-0 flex-1'>
-          <h3 className='truncate text-[17px] leading-6 font-semibold tracking-[-0.015em]'>
+          <h3 className='truncate text-base leading-6 font-semibold tracking-[-0.01em]'>
             {props.onClick ? (
               <button
                 type='button'
@@ -113,7 +118,7 @@ export function ModelCard(props: ModelCardProps) {
                 title={fullName}
                 className={titleClassName}
               >
-                {titleContent}
+                {displayName}
               </button>
             ) : (
               <Link
@@ -122,7 +127,7 @@ export function ModelCard(props: ModelCardProps) {
                 title={fullName}
                 className={titleClassName}
               >
-                {titleContent}
+                {displayName}
               </Link>
             )}
           </h3>
@@ -144,64 +149,75 @@ export function ModelCard(props: ModelCardProps) {
             </button>
           </div>
         </div>
-        <Link
-          to='/pricing/$modelId'
-          params={{ modelId: modelName }}
-          aria-label={detailsLabel}
-          title={detailsLabel}
-          className='bg-foreground text-background focus-visible:ring-ring/40 absolute end-5 top-5 z-10 inline-flex h-11 shrink-0 items-center gap-1 rounded-lg px-3 text-[13px] font-medium transition-opacity outline-none focus-visible:opacity-100 focus-visible:ring-2 sm:end-6 sm:top-6 sm:h-8 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/card:opacity-100'
-        >
-          {t('Details')}
-          <ArrowUpRight aria-hidden='true' className='size-3.5' />
-        </Link>
+        <div className='relative z-10 flex shrink-0 items-center gap-1.5 transition-opacity [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-focus-within/card:opacity-100 [@media(hover:hover)]:group-hover/card:opacity-100'>
+          {isChatCapable ? (
+            <Link
+              to='/playground'
+              className={cn(
+                actionClassName,
+                'bg-muted text-foreground hover:bg-muted/70'
+              )}
+            >
+              <MessageSquare aria-hidden='true' className='size-3.5' />
+              {t('Chat')}
+            </Link>
+          ) : null}
+          <Link
+            to='/pricing/$modelId'
+            params={{ modelId: modelName }}
+            aria-label={detailsLabel}
+            title={detailsLabel}
+            className={cn(
+              actionClassName,
+              'bg-foreground text-background hover:bg-foreground/85'
+            )}
+          >
+            {t('Details')}
+            <ArrowUpRight aria-hidden='true' className='size-3.5' />
+          </Link>
+        </div>
       </div>
 
-      <ModelCardTags {...specProps} />
-
-      {perf ? (
-        <dl className='mt-4 grid grid-cols-2 gap-x-6 tabular-nums'>
-          <div className='flex items-baseline gap-1.5'>
-            <dd className='text-[19px] font-semibold tracking-[-0.02em]'>
-              {formatLatency(perf.avg_latency_ms)}
-            </dd>
-            <dt className='text-muted-foreground order-last text-xs'>
-              {t('Average latency')}
-            </dt>
-          </div>
-          <div className='flex items-baseline gap-1.5'>
-            <dd className='text-[19px] font-semibold tracking-[-0.02em]'>
-              {Number.isFinite(perf.success_rate)
-                ? `${perf.success_rate.toFixed(2)}%`
-                : '-'}
-            </dd>
-            <dt className='text-muted-foreground order-last text-xs'>
-              {t('Success rate')}
-            </dt>
-          </div>
-        </dl>
-      ) : null}
+      <ModelCardHeadline {...specProps} />
 
       {description ? (
-        <p className='text-foreground/80 mt-3 line-clamp-2 text-[13.5px] leading-[1.4rem]'>
+        <p className='text-foreground/80 line-clamp-2 text-[13px] leading-5'>
           {description}
         </p>
       ) : null}
 
-      <div className='mt-5 flex flex-1 flex-col'>
-        <ModelCardPrice {...specProps} />
-      </div>
+      <ModelCardSpecGrid {...specProps} />
 
-      {perf ? (
-        <div className='flex items-end justify-between gap-4 pt-4 text-xs tabular-nums'>
-          <span className='text-muted-foreground'>
-            {t('Throughput')}{' '}
-            <span className='text-foreground'>
-              {formatThroughput(perf.avg_tps)}
-            </span>
+      <div className='border-border/60 mt-auto flex items-center justify-between gap-4 border-t pt-3.5 text-xs tabular-nums'>
+        <span className='text-muted-foreground flex min-w-0 gap-3 truncate'>
+          {perf ? (
+            <>
+              <span>
+                {t('Latency')}{' '}
+                <span className='text-foreground'>
+                  {formatLatency(perf.avg_latency_ms)}
+                </span>
+              </span>
+              <span>
+                {t('Throughput')}{' '}
+                <span className='text-foreground'>
+                  {formatThroughput(perf.avg_tps)}
+                </span>
+              </span>
+            </>
+          ) : (
+            t('Recent availability')
+          )}
+        </span>
+        <span className='flex shrink-0 items-center gap-2.5'>
+          <span className='text-foreground font-medium'>
+            {perf && Number.isFinite(perf.success_rate)
+              ? `${perf.success_rate.toFixed(2)}%`
+              : '—'}
           </span>
-          <ModelHealthTrack perf={perf} />
-        </div>
-      ) : null}
+          <ModelHealthTrack perf={perf} compact />
+        </span>
+      </div>
     </li>
   )
 }

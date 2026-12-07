@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next'
 /*
 Copyright (C) 2023-2026 QuantumNous
 
@@ -17,24 +18,28 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import {
+  AudioLines,
   Clock,
   Eye,
+  FileText,
   Image as ImageIcon,
   Layers,
+  Type,
   Video,
   type LucideIcon,
 } from 'lucide-react'
+import type * as React from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { cn } from '@/lib/utils'
 
+import type { ParsedTier } from '../lib/billing-expr'
 import {
   getDynamicDisplayGroupRatio,
   getDynamicPriceEntries,
   getDynamicPricingSummary,
   type DynamicPriceEntry,
 } from '../lib/dynamic-price'
-import type { ParsedTier } from '../lib/billing-expr'
 import {
   formatCatalogTokenCount,
   isTokenBasedModel,
@@ -69,8 +74,7 @@ const PEAK_LABEL = /peak|busy|高峰/i
 type TagTone = 'amber' | 'violet' | 'sky' | 'rose' | 'neutral'
 
 const TAG_TONES: Record<TagTone, string> = {
-  amber:
-    'bg-amber-500/10 text-amber-700 ring-amber-500/20 dark:text-amber-300',
+  amber: 'bg-amber-500/10 text-amber-700 ring-amber-500/20 dark:text-amber-300',
   violet:
     'bg-violet-500/10 text-violet-700 ring-violet-500/20 dark:text-violet-300',
   sky: 'bg-sky-500/10 text-sky-700 ring-sky-500/20 dark:text-sky-300',
@@ -118,7 +122,7 @@ function priceOptionsFor(props: ModelCardSpecsProps) {
 
 /**
  * Short chips that say how a model differs from its neighbours: how it is
- * billed when that is unusual, what it generates, and its context window.
+ * billed when that is unusual and what it generates.
  */
 export function ModelCardTags(props: ModelCardSpecsProps) {
   const { t } = useTranslation()
@@ -127,7 +131,6 @@ export function ModelCardTags(props: ModelCardSpecsProps) {
     priceOptionsFor(props)
   )
   const modalities = resolveModalities(props.model)
-  const contextLength = formatCatalogTokenCount(props.model.context_length)
 
   const tags: CardTag[] = []
   if (dynamicSummary) {
@@ -167,18 +170,10 @@ export function ModelCardTags(props: ModelCardSpecsProps) {
   } else if (modalities.input?.includes('image')) {
     tags.push({ key: 'vision', label: t('Vision'), tone: 'sky', icon: Eye })
   }
-  if (contextLength) {
-    tags.push({
-      key: 'context',
-      label: t('{{size}} context', { size: contextLength }),
-      tone: 'neutral',
-    })
-  }
-
   if (tags.length === 0) return null
 
   return (
-    <ul className='mt-3.5 flex list-none flex-wrap gap-1.5 p-0'>
+    <ul className='flex list-none flex-wrap gap-1.5 p-0'>
       {tags.map((tag) => {
         const Icon = tag.icon
         return (
@@ -200,16 +195,61 @@ export function ModelCardTags(props: ModelCardSpecsProps) {
 
 type PriceFigure = { key: string; label: string; value: string }
 
-/**
- * The card's focal point: the prices a buyer compares, set large, with one
- * unit label for the row and a muted note for anything secondary.
- */
-export function ModelCardPrice(props: ModelCardSpecsProps) {
+const MODALITY_ICONS: Record<string, LucideIcon> = {
+  text: Type,
+  image: ImageIcon,
+  audio: AudioLines,
+  video: Video,
+  file: FileText,
+}
+
+function ModalityIcons(props: { modalities?: Modality[] }) {
   const { t } = useTranslation()
+  const items = props.modalities?.length ? props.modalities : ['text']
+  return (
+    <span className='inline-flex items-center gap-1'>
+      {items.map((modality) => {
+        const Icon = MODALITY_ICONS[modality] ?? FileText
+        const label = t(modality.charAt(0).toUpperCase() + modality.slice(1))
+        return (
+          <span
+            key={modality}
+            title={label}
+            aria-label={label}
+            role='img'
+            className='text-foreground/80 ring-border inline-flex size-[18px] items-center justify-center rounded-[4px] ring-1 ring-inset'
+          >
+            <Icon aria-hidden='true' className='size-3' />
+          </span>
+        )
+      })}
+    </span>
+  )
+}
+
+function SpecRow(props: { label: string; children: React.ReactNode }) {
+  return (
+    <div className='flex min-w-0 items-center gap-1.5'>
+      <dt className='text-muted-foreground shrink-0'>{props.label}:</dt>
+      <dd className='text-foreground min-w-0 truncate font-medium tabular-nums'>
+        {props.children}
+      </dd>
+    </div>
+  )
+}
+
+type CardPricing = {
+  figures: PriceFigure[]
+  unit: string
+  figureLabelPrefix: string
+  note: { label: string; value: string } | null
+}
+
+/** The prices a card leads with, plus the one secondary price worth noting. */
+function cardPricing(props: ModelCardSpecsProps, t: TFunction): CardPricing {
   const options = priceOptionsFor(props)
   const dynamicSummary = getDynamicPricingSummary(props.model, options)
-  const perUnit =
-    props.tokenUnit === 'K' ? t('per 1K tokens') : t('per 1M tokens')
+  const perUnit = props.tokenUnit === 'K' ? t('/ 1K tokens') : t('/ 1M tokens')
   const tokenPrice = (type: PriceType) =>
     formatPrice(
       props.model,
@@ -228,51 +268,52 @@ export function ModelCardPrice(props: ModelCardSpecsProps) {
     }))
 
   let figures: PriceFigure[] = []
-  let unit: string | null = perUnit
-  let note: string | null = null
+  let unit = perUnit
+  let note: { label: string; value: string } | null = null
   let figureLabelPrefix = ''
 
-  if (dynamicSummary?.isSpecialExpression || (dynamicSummary && !dynamicSummary.tier)) {
-    figures = [{ key: 'dynamic', label: t('Price'), value: t('Dynamic Pricing') }]
-    unit = null
+  if (
+    dynamicSummary?.isSpecialExpression ||
+    (dynamicSummary && !dynamicSummary.tier)
+  ) {
+    figures = [
+      { key: 'dynamic', label: t('Price'), value: t('Dynamic Pricing') },
+    ]
+    unit = ''
   } else if (dynamicSummary) {
     const peakTiers = findPeakTiers(dynamicSummary.tiers)
     if (peakTiers) {
       const isPrimary = (entry: DynamicPriceEntry) =>
         entry.field === 'inputPrice' || entry.field === 'outputPrice'
-      const offPeak = getDynamicPriceEntries(peakTiers.offPeak, options).filter(
-        isPrimary
+      figures = entryFigures(
+        getDynamicPriceEntries(peakTiers.offPeak, options).filter(isPrimary)
       )
-      const peak = getDynamicPriceEntries(peakTiers.peak, options).filter(
-        isPrimary
-      )
-      figures = entryFigures(offPeak)
       figureLabelPrefix = t('Off-peak')
-      note = t('Peak {{prices}}', {
-        prices: peak.map((entry) => entry.formatted).join(' / '),
-      })
+      note = {
+        label: t('Peak price'),
+        value: getDynamicPriceEntries(peakTiers.peak, options)
+          .filter(isPrimary)
+          .map((entry) => entry.formatted)
+          .join(' / '),
+      }
     } else {
       figures = entryFigures(dynamicSummary.primaryEntries)
       if (dynamicSummary.tierCount > 1) {
-        note = t('{{count}} price tiers, see details', {
-          count: dynamicSummary.tierCount,
-        })
+        note = {
+          label: t('Tiers'),
+          value: t('{{count}} price tiers, see details', {
+            count: dynamicSummary.tierCount,
+          }),
+        }
       }
     }
   } else if (isTokenBasedModel(props.model)) {
-    const input = tokenPrice('input')
-    const output = tokenPrice('output')
-    const hasCache = props.model.cache_ratio != null
-    if (input === output && !hasCache) {
-      figures = [{ key: 'flat', label: t('Flat rate'), value: input }]
-    } else {
-      figures = [
-        { key: 'input', label: t('Input'), value: input },
-        { key: 'output', label: t('Output'), value: output },
-      ]
-      if (hasCache) {
-        note = `${t('Cache read')} ${tokenPrice('cache')}`
-      }
+    figures = [
+      { key: 'input', label: t('Input'), value: tokenPrice('input') },
+      { key: 'output', label: t('Output'), value: tokenPrice('output') },
+    ]
+    if (props.model.cache_ratio != null) {
+      note = { label: t('Cache read'), value: tokenPrice('cache') }
     }
   } else {
     figures = [
@@ -288,35 +329,69 @@ export function ModelCardPrice(props: ModelCardSpecsProps) {
         ),
       },
     ]
-    unit = null
+    unit = t('/ request')
   }
 
+  return { figures, unit, figureLabelPrefix, note }
+}
+
+/**
+ * The card's focal row: the prices a buyer compares, set large, with the
+ * billing and output badges alongside.
+ */
+export function ModelCardHeadline(props: ModelCardSpecsProps) {
+  const { t } = useTranslation()
+  const pricing = cardPricing(props, t)
   return (
-    <div className='border-border/70 mt-auto border-t pt-4'>
-      <dl className='flex flex-wrap items-end gap-x-7 gap-y-2 tabular-nums'>
-        {figures.map((figure) => (
-          <div key={figure.key} className='flex min-w-0 flex-col'>
-            <dt className='text-muted-foreground text-[11.5px] leading-4'>
-              {figureLabelPrefix
-                ? `${figureLabelPrefix} · ${figure.label}`
-                : figure.label}
-            </dt>
-            <dd className='text-foreground truncate text-[22px] leading-7 font-semibold tracking-[-0.02em]'>
+    <div className='flex items-end justify-between gap-3'>
+      <dl className='flex min-w-0 flex-wrap items-baseline gap-x-5 gap-y-1 tabular-nums'>
+        {pricing.figures.map((figure) => (
+          <div key={figure.key} className='flex min-w-0 items-baseline gap-1.5'>
+            <dd className='text-foreground truncate text-xl leading-7 font-semibold tracking-[-0.02em]'>
               {figure.value}
             </dd>
+            <dt className='text-muted-foreground order-last shrink-0 text-xs'>
+              {pricing.figureLabelPrefix
+                ? `${pricing.figureLabelPrefix} ${figure.label}`
+                : figure.label}
+            </dt>
           </div>
         ))}
-        {unit ? (
-          <div className='text-muted-foreground ms-auto pb-1 text-[11.5px]'>
-            {unit}
-          </div>
-        ) : null}
       </dl>
-      {note ? (
-        <p className='text-muted-foreground mt-1.5 truncate text-xs tabular-nums'>
-          {note}
-        </p>
-      ) : null}
+      <ModelCardTags {...props} />
     </div>
+  )
+}
+
+/**
+ * The card's spec sheet: what goes in and out, what else it costs, and how
+ * much it holds, as two aligned columns so cards can be scanned row by row.
+ */
+export function ModelCardSpecGrid(props: ModelCardSpecsProps) {
+  const { t } = useTranslation()
+  const pricing = cardPricing(props, t)
+  const modalities = resolveModalities(props.model)
+  const context = formatCatalogTokenCount(props.model.context_length)
+  const maxOutput = formatCatalogTokenCount(props.model.max_output_tokens)
+
+  return (
+    <dl className='grid grid-cols-2 gap-x-6 gap-y-2 text-[13px] leading-5'>
+      <SpecRow label={t('Input types')}>
+        <ModalityIcons modalities={modalities.input} />
+      </SpecRow>
+      <SpecRow label={t('Output types')}>
+        <ModalityIcons modalities={modalities.output} />
+      </SpecRow>
+      <SpecRow label={t('Billing unit')}>
+        {pricing.unit ? pricing.unit.replace(/^\/\s*/, '') : '—'}
+      </SpecRow>
+      {pricing.note ? (
+        <SpecRow label={pricing.note.label}>{pricing.note.value}</SpecRow>
+      ) : (
+        <SpecRow label={t('Cache read')}>—</SpecRow>
+      )}
+      <SpecRow label={t('Context')}>{context ?? '—'}</SpecRow>
+      <SpecRow label={t('Max output')}>{maxOutput ?? '—'}</SpecRow>
+    </dl>
   )
 }

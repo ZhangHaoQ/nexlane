@@ -6156,6 +6156,15 @@
     "Unlimited quota": "额度不限",
     "Limit {{amount}}": "上限 {{amount}}",
     "e.g. production-server": "例如 production-server",
-    "How much this key may spend": "这个密钥最多可用的额度"
+    "How much this key may spend": "这个密钥最多可用的额度",
+    "Peak/off-peak pricing": "峰谷计费",
+    "Video generation": "视频生成",
+    "{{size}} context": "{{size}} 上下文",
+    "per 1M tokens": "每百万 tokens",
+    "per 1K tokens": "每千 tokens",
+    "Off-peak": "闲时",
+    "Peak {{prices}}": "高峰 {{prices}}",
+    "{{count}} price tiers, see details": "共 {{count}} 档价格，详见详情",
+    "Flat rate": "统一价"
   }
 }

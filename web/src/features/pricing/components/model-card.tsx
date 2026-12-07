@@ -33,7 +33,7 @@ import { DEFAULT_TOKEN_UNIT } from '../constants'
 import { getModelDisplayName } from '@/lib/model-display-name'
 import { getVendorAccent } from '../lib/vendor-accent'
 import type { PricingModel, TokenUnit } from '../types'
-import { ModelCardSpecs } from './model-card-specs'
+import { ModelCardPrice, ModelCardTags } from './model-card-specs'
 import { ModelHealthTrack, type ModelPerfBadgeData } from './model-perf-badge'
 
 export interface ModelCardProps {
@@ -70,14 +70,15 @@ export function ModelCard(props: ModelCardProps) {
   const fullName = vendorName ? `${vendorName}: ${displayName}` : displayName
   const titleClassName =
     'text-foreground focus-visible:ring-ring max-w-full cursor-pointer truncate rounded-sm text-start outline-none after:absolute after:inset-0 focus-visible:ring-2'
-  const titleContent = (
-    <>
-      {vendorName ? (
-        <span className='text-foreground/60'>{vendorName}: </span>
-      ) : null}
-      {displayName}
-    </>
-  )
+  const titleContent = displayName
+  const specProps = {
+    model: props.model,
+    tokenUnit: props.tokenUnit ?? DEFAULT_TOKEN_UNIT,
+    priceRate: props.priceRate ?? 1,
+    usdExchangeRate: props.usdExchangeRate ?? 1,
+    showRechargePrice: props.showRechargePrice ?? false,
+    selectedGroup: props.selectedGroup,
+  }
   const perf =
     props.perf && (props.perf.recent_success_rates?.length ?? 0) > 0
       ? props.perf
@@ -87,7 +88,7 @@ export function ModelCard(props: ModelCardProps) {
     <li
       style={{ '--card-accent': accent } as CSSProperties}
       className={cn(
-        'group/card relative isolate flex flex-col p-5 shadow-[1px_1px_0_0_var(--border)] transition-colors duration-200 sm:p-6',
+        'group/card bg-card border-border/80 hover:border-foreground/20 relative isolate flex flex-col overflow-hidden rounded-2xl border p-5 transition-[border-color,box-shadow] duration-200 hover:shadow-[0_6px_24px_-12px_color-mix(in_oklab,var(--card-accent)_45%,transparent)] sm:p-6',
         props.className
       )}
     >
@@ -155,6 +156,8 @@ export function ModelCard(props: ModelCardProps) {
         </Link>
       </div>
 
+      <ModelCardTags {...specProps} />
+
       {perf ? (
         <dl className='mt-4 grid grid-cols-2 gap-x-6 tabular-nums'>
           <div className='flex items-baseline gap-1.5'>
@@ -184,17 +187,12 @@ export function ModelCard(props: ModelCardProps) {
         </p>
       ) : null}
 
-      <ModelCardSpecs
-        model={props.model}
-        tokenUnit={props.tokenUnit ?? DEFAULT_TOKEN_UNIT}
-        priceRate={props.priceRate ?? 1}
-        usdExchangeRate={props.usdExchangeRate ?? 1}
-        showRechargePrice={props.showRechargePrice ?? false}
-        selectedGroup={props.selectedGroup}
-      />
+      <div className='mt-5 flex flex-1 flex-col'>
+        <ModelCardPrice {...specProps} />
+      </div>
 
       {perf ? (
-        <div className='mt-auto flex items-end justify-between gap-4 pt-5 text-xs tabular-nums'>
+        <div className='flex items-end justify-between gap-4 pt-4 text-xs tabular-nums'>
           <span className='text-muted-foreground'>
             {t('Throughput')}{' '}
             <span className='text-foreground'>

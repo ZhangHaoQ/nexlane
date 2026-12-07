@@ -17,27 +17,30 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import {
-  AudioLines,
-  FileText,
+  Clock,
+  Eye,
   Image as ImageIcon,
-  Type,
+  Layers,
   Video,
   type LucideIcon,
 } from 'lucide-react'
-import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+
+import { cn } from '@/lib/utils'
 
 import {
   getDynamicDisplayGroupRatio,
+  getDynamicPriceEntries,
   getDynamicPricingSummary,
+  type DynamicPriceEntry,
 } from '../lib/dynamic-price'
+import type { ParsedTier } from '../lib/billing-expr'
 import {
   formatCatalogTokenCount,
   isTokenBasedModel,
 } from '../lib/model-helpers'
 import { formatPrice, formatRequestPrice } from '../lib/price'
 import type { Modality, PricingModel, PriceType, TokenUnit } from '../types'
-import { getModalityLabel } from './catalog-facets'
 
 export interface ModelCardSpecsProps {
   model: PricingModel
@@ -46,27 +49,6 @@ export interface ModelCardSpecsProps {
   usdExchangeRate: number
   showRechargePrice: boolean
   selectedGroup?: string
-}
-
-type SpecCell = { key: string; label: string; value: ReactNode }
-
-/** Cells that are not per-token prices, so they carry no token unit. */
-const UNITLESS_CELLS = new Set([
-  'input-modalities',
-  'output-modalities',
-  'request',
-  'expression',
-  'dynamic',
-  'context',
-  'max-output',
-])
-
-const MODALITY_ICONS: Record<Modality, LucideIcon> = {
-  text: Type,
-  image: ImageIcon,
-  audio: AudioLines,
-  video: Video,
-  file: FileText,
 }
 
 /**
@@ -81,17 +63,48 @@ const ENDPOINT_MODALITIES: Record<
   'image-generation': { input: ['text'], output: ['image'] },
 }
 
-/**
- * Two-column "label: value" spec list for a catalog card: modalities, prices
- * (all from lib/price and lib/dynamic-price), then backend-provided limits.
- * A row pair only renders when the catalog has at least one of its values.
- */
-export function ModelCardSpecs(props: ModelCardSpecsProps) {
-  const { t } = useTranslation()
-  const unitSuffix = props.tokenUnit === 'K' ? '/1K' : '/1M'
-  const contextLength = formatCatalogTokenCount(props.model.context_length)
-  const maxOutput = formatCatalogTokenCount(props.model.max_output_tokens)
-  const dynamicSummary = getDynamicPricingSummary(props.model, {
+const OFF_PEAK_LABEL = /idle|off.?peak|night|闲/i
+const PEAK_LABEL = /peak|busy|高峰/i
+
+type TagTone = 'amber' | 'violet' | 'sky' | 'rose' | 'neutral'
+
+const TAG_TONES: Record<TagTone, string> = {
+  amber:
+    'bg-amber-500/10 text-amber-700 ring-amber-500/20 dark:text-amber-300',
+  violet:
+    'bg-violet-500/10 text-violet-700 ring-violet-500/20 dark:text-violet-300',
+  sky: 'bg-sky-500/10 text-sky-700 ring-sky-500/20 dark:text-sky-300',
+  rose: 'bg-rose-500/10 text-rose-700 ring-rose-500/20 dark:text-rose-300',
+  neutral: 'bg-muted text-muted-foreground ring-border',
+}
+
+type CardTag = { key: string; label: string; tone: TagTone; icon?: LucideIcon }
+
+function resolveModalities(model: PricingModel) {
+  const fromEndpoint = model.supported_endpoint_types
+    ?.map((type) => ENDPOINT_MODALITIES[type])
+    .find(Boolean)
+  return {
+    input: model.input_modalities?.length
+      ? model.input_modalities
+      : fromEndpoint?.input,
+    output: model.output_modalities?.length
+      ? model.output_modalities
+      : fromEndpoint?.output,
+  }
+}
+
+/** Peak/off-peak schedules are the one tier shape worth naming on a card. */
+function findPeakTiers(tiers: ParsedTier[]) {
+  const offPeak = tiers.find((tier) => OFF_PEAK_LABEL.test(tier.label))
+  const peak = tiers.find(
+    (tier) => tier !== offPeak && PEAK_LABEL.test(tier.label)
+  )
+  return offPeak && peak ? { offPeak, peak } : null
+}
+
+function priceOptionsFor(props: ModelCardSpecsProps) {
+  return {
     tokenUnit: props.tokenUnit,
     showRechargePrice: props.showRechargePrice,
     priceRate: props.priceRate,
@@ -100,7 +113,103 @@ export function ModelCardSpecs(props: ModelCardSpecsProps) {
       props.model,
       props.selectedGroup
     ),
-  })
+  }
+}
+
+/**
+ * Short chips that say how a model differs from its neighbours: how it is
+ * billed when that is unusual, what it generates, and its context window.
+ */
+export function ModelCardTags(props: ModelCardSpecsProps) {
+  const { t } = useTranslation()
+  const dynamicSummary = getDynamicPricingSummary(
+    props.model,
+    priceOptionsFor(props)
+  )
+  const modalities = resolveModalities(props.model)
+  const contextLength = formatCatalogTokenCount(props.model.context_length)
+
+  const tags: CardTag[] = []
+  if (dynamicSummary) {
+    const peakTiers = findPeakTiers(dynamicSummary.tiers)
+    tags.push(
+      peakTiers
+        ? {
+            key: 'billing',
+            label: t('Peak/off-peak pricing'),
+            tone: 'amber',
+            icon: Clock,
+          }
+        : {
+            key: 'billing',
+            label: t('Tiered pricing'),
+            tone: 'amber',
+            icon: Layers,
+          }
+    )
+  } else if (!isTokenBasedModel(props.model)) {
+    tags.push({ key: 'billing', label: t('Per Request'), tone: 'violet' })
+  }
+  if (modalities.output?.includes('video')) {
+    tags.push({
+      key: 'output',
+      label: t('Video generation'),
+      tone: 'rose',
+      icon: Video,
+    })
+  } else if (modalities.output?.includes('image')) {
+    tags.push({
+      key: 'output',
+      label: t('Image generation'),
+      tone: 'sky',
+      icon: ImageIcon,
+    })
+  } else if (modalities.input?.includes('image')) {
+    tags.push({ key: 'vision', label: t('Vision'), tone: 'sky', icon: Eye })
+  }
+  if (contextLength) {
+    tags.push({
+      key: 'context',
+      label: t('{{size}} context', { size: contextLength }),
+      tone: 'neutral',
+    })
+  }
+
+  if (tags.length === 0) return null
+
+  return (
+    <ul className='mt-3.5 flex list-none flex-wrap gap-1.5 p-0'>
+      {tags.map((tag) => {
+        const Icon = tag.icon
+        return (
+          <li
+            key={tag.key}
+            className={cn(
+              'inline-flex h-6 items-center gap-1 rounded-md px-2 text-[11.5px] font-medium ring-1 ring-inset',
+              TAG_TONES[tag.tone]
+            )}
+          >
+            {Icon ? <Icon aria-hidden='true' className='size-3' /> : null}
+            {tag.label}
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
+type PriceFigure = { key: string; label: string; value: string }
+
+/**
+ * The card's focal point: the prices a buyer compares, set large, with one
+ * unit label for the row and a muted note for anything secondary.
+ */
+export function ModelCardPrice(props: ModelCardSpecsProps) {
+  const { t } = useTranslation()
+  const options = priceOptionsFor(props)
+  const dynamicSummary = getDynamicPricingSummary(props.model, options)
+  const perUnit =
+    props.tokenUnit === 'K' ? t('per 1K tokens') : t('per 1M tokens')
   const tokenPrice = (type: PriceType) =>
     formatPrice(
       props.model,
@@ -111,131 +220,103 @@ export function ModelCardSpecs(props: ModelCardSpecsProps) {
       props.usdExchangeRate,
       props.selectedGroup
     )
-  const modalityIcons = (modalities?: Modality[]) =>
-    modalities && modalities.length > 0 ? (
-      <span className='flex items-center gap-1'>
-        {modalities.map((modality) => {
-          const Icon = MODALITY_ICONS[modality]
-          const label = getModalityLabel(t, modality)
-          return Icon ? (
-            <Icon
-              key={modality}
-              role='img'
-              aria-label={label}
-              className='size-4'
-            >
-              <title>{label}</title>
-            </Icon>
-          ) : null
-        })}
-      </span>
-    ) : (
-      '-'
-    )
+  const entryFigures = (entries: DynamicPriceEntry[]): PriceFigure[] =>
+    entries.map((entry) => ({
+      key: entry.key,
+      label: t(entry.shortLabel),
+      value: entry.formatted,
+    }))
 
-  const endpointModalities = props.model.supported_endpoint_types
-    ?.map((type) => ENDPOINT_MODALITIES[type])
-    .find(Boolean)
-  const inputModalities = props.model.input_modalities?.length
-    ? props.model.input_modalities
-    : endpointModalities?.input
-  const outputModalities = props.model.output_modalities?.length
-    ? props.model.output_modalities
-    : endpointModalities?.output
+  let figures: PriceFigure[] = []
+  let unit: string | null = perUnit
+  let note: string | null = null
+  let figureLabelPrefix = ''
 
-  const cells: SpecCell[] = []
-  if (inputModalities || outputModalities) {
-    cells.push(
-      {
-        key: 'input-modalities',
-        label: t('Input type'),
-        value: modalityIcons(inputModalities),
-      },
-      {
-        key: 'output-modalities',
-        label: t('Output type'),
-        value: modalityIcons(outputModalities),
-      }
-    )
-  }
-  if (dynamicSummary?.isSpecialExpression) {
-    cells.push({
-      key: 'expression',
-      label: t('Special billing expression'),
-      value: (
-        <code className='text-muted-foreground line-clamp-1 font-mono text-[11px] break-all'>
-          {dynamicSummary.rawExpression}
-        </code>
-      ),
-    })
-  } else if (dynamicSummary && dynamicSummary.primaryEntries.length > 0) {
-    for (const entry of dynamicSummary.primaryEntries) {
-      cells.push({
-        key: entry.key,
-        label: t(entry.shortLabel),
-        value: entry.formatted,
-      })
-    }
+  if (dynamicSummary?.isSpecialExpression || (dynamicSummary && !dynamicSummary.tier)) {
+    figures = [{ key: 'dynamic', label: t('Price'), value: t('Dynamic Pricing') }]
+    unit = null
   } else if (dynamicSummary) {
-    cells.push({
-      key: 'dynamic',
-      label: t('Price'),
-      value: t('Dynamic Pricing'),
-    })
-  } else if (isTokenBasedModel(props.model)) {
-    cells.push(
-      { key: 'input', label: t('Input'), value: tokenPrice('input') },
-      { key: 'output', label: t('Output'), value: tokenPrice('output') }
-    )
-    if (props.model.cache_ratio != null) {
-      cells.push({
-        key: 'cache',
-        label: t('Cache read'),
-        value: tokenPrice('cache'),
+    const peakTiers = findPeakTiers(dynamicSummary.tiers)
+    if (peakTiers) {
+      const isPrimary = (entry: DynamicPriceEntry) =>
+        entry.field === 'inputPrice' || entry.field === 'outputPrice'
+      const offPeak = getDynamicPriceEntries(peakTiers.offPeak, options).filter(
+        isPrimary
+      )
+      const peak = getDynamicPriceEntries(peakTiers.peak, options).filter(
+        isPrimary
+      )
+      figures = entryFigures(offPeak)
+      figureLabelPrefix = t('Off-peak')
+      note = t('Peak {{prices}}', {
+        prices: peak.map((entry) => entry.formatted).join(' / '),
       })
+    } else {
+      figures = entryFigures(dynamicSummary.primaryEntries)
+      if (dynamicSummary.tierCount > 1) {
+        note = t('{{count}} price tiers, see details', {
+          count: dynamicSummary.tierCount,
+        })
+      }
+    }
+  } else if (isTokenBasedModel(props.model)) {
+    const input = tokenPrice('input')
+    const output = tokenPrice('output')
+    const hasCache = props.model.cache_ratio != null
+    if (input === output && !hasCache) {
+      figures = [{ key: 'flat', label: t('Flat rate'), value: input }]
+    } else {
+      figures = [
+        { key: 'input', label: t('Input'), value: input },
+        { key: 'output', label: t('Output'), value: output },
+      ]
+      if (hasCache) {
+        note = `${t('Cache read')} ${tokenPrice('cache')}`
+      }
     }
   } else {
-    cells.push({
-      key: 'request',
-      label: t('Per Request'),
-      value: formatRequestPrice(
-        props.model,
-        props.showRechargePrice,
-        props.priceRate,
-        props.usdExchangeRate,
-        props.selectedGroup
-      ),
-    })
-  }
-  if (cells.length % 2 === 1) {
-    cells.push({ key: 'spacer', label: '', value: null })
-  }
-  if (contextLength || maxOutput) {
-    cells.push(
-      { key: 'context', label: t('Context'), value: contextLength ?? '-' },
-      { key: 'max-output', label: t('Max output'), value: maxOutput ?? '-' }
-    )
+    figures = [
+      {
+        key: 'request',
+        label: t('Per Request'),
+        value: formatRequestPrice(
+          props.model,
+          props.showRechargePrice,
+          props.priceRate,
+          props.usdExchangeRate,
+          props.selectedGroup
+        ),
+      },
+    ]
+    unit = null
   }
 
   return (
-    <dl className='mt-4 grid grid-cols-2 gap-x-6 gap-y-2.5 text-[13px] leading-5'>
-      {cells.map((cell) =>
-        cell.key === 'spacer' ? (
-          <div key={cell.key} aria-hidden='true' />
-        ) : (
-          <div key={cell.key} className='flex min-w-0 items-center gap-1.5'>
-            <dt className='text-muted-foreground shrink-0'>{cell.label}:</dt>
-            <dd className='text-foreground min-w-0 truncate font-medium tabular-nums'>
-              {cell.value}
-              {UNITLESS_CELLS.has(cell.key) ? null : (
-                <span className='text-muted-foreground font-normal'>
-                  {unitSuffix}
-                </span>
-              )}
+    <div className='border-border/70 mt-auto border-t pt-4'>
+      <dl className='flex flex-wrap items-end gap-x-7 gap-y-2 tabular-nums'>
+        {figures.map((figure) => (
+          <div key={figure.key} className='flex min-w-0 flex-col'>
+            <dt className='text-muted-foreground text-[11.5px] leading-4'>
+              {figureLabelPrefix
+                ? `${figureLabelPrefix} · ${figure.label}`
+                : figure.label}
+            </dt>
+            <dd className='text-foreground truncate text-[22px] leading-7 font-semibold tracking-[-0.02em]'>
+              {figure.value}
             </dd>
           </div>
-        )
-      )}
-    </dl>
+        ))}
+        {unit ? (
+          <div className='text-muted-foreground ms-auto pb-1 text-[11.5px]'>
+            {unit}
+          </div>
+        ) : null}
+      </dl>
+      {note ? (
+        <p className='text-muted-foreground mt-1.5 truncate text-xs tabular-nums'>
+          {note}
+        </p>
+      ) : null}
+    </div>
   )
 }

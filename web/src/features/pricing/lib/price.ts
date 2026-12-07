@@ -191,6 +191,7 @@ export function formatPrice(
   return formatCurrencyFromUSD(price, {
     digitsLarge: 4,
     digitsSmall: 6,
+    significantDigits: 5,
     abbreviate: false,
   })
 }
@@ -226,6 +227,7 @@ export function formatGroupPrice(
   return formatCurrencyFromUSD(price, {
     digitsLarge: 4,
     digitsSmall: 6,
+    significantDigits: 5,
     abbreviate: false,
   })
 }

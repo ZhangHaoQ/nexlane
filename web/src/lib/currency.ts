@@ -102,6 +102,12 @@ export interface CurrencyFormatOptions {
   compact?: boolean
   /** Whether to include the currency/custom symbol. Token displays are unchanged. */
   showSymbol?: boolean
+  /**
+   * Round to this many significant digits before formatting, so stored
+   * ratios such as 0.083333 show as a clean price instead of 0.999996.
+   * 0 leaves the value as is.
+   */
+  significantDigits?: number
   /** Locale used for number formatting (defaults to the runtime locale) */
   locale?: Intl.LocalesArgument | undefined
 }
@@ -138,6 +144,7 @@ const DEFAULT_FORMAT_OPTIONS: ResolvedCurrencyFormatOptions = {
   minimumNonZero: 0,
   compact: false,
   showSymbol: true,
+  significantDigits: 0,
   locale: 'en',
 }
 
@@ -241,6 +248,8 @@ function mergeOptions(
       options.minimumNonZero ?? DEFAULT_FORMAT_OPTIONS.minimumNonZero,
     compact: options.compact ?? DEFAULT_FORMAT_OPTIONS.compact,
     showSymbol: options.showSymbol ?? DEFAULT_FORMAT_OPTIONS.showSymbol,
+    significantDigits:
+      options.significantDigits ?? DEFAULT_FORMAT_OPTIONS.significantDigits,
     locale: toIntlLocale(options.locale),
   }
 }
@@ -282,10 +291,14 @@ function adjustForMinimum(
 }
 
 function formatCurrencyValue(
-  value: number,
+  rawValue: number,
   options: ResolvedCurrencyFormatOptions,
   meta: DisplayMeta
 ): string {
+  const value =
+    options.significantDigits > 0 && rawValue !== 0 && Number.isFinite(rawValue)
+      ? Number(rawValue.toPrecision(options.significantDigits))
+      : rawValue
   if (meta.kind === 'tokens') {
     if (options.compact) {
       return new Intl.NumberFormat(options.locale, {

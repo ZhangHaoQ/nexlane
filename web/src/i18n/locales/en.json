@@ -6156,6 +6156,15 @@
     "Unlimited quota": "Unlimited quota",
     "Limit {{amount}}": "Limit {{amount}}",
     "e.g. production-server": "e.g. production-server",
-    "How much this key may spend": "How much this key may spend"
+    "How much this key may spend": "How much this key may spend",
+    "Peak/off-peak pricing": "Peak/off-peak pricing",
+    "Video generation": "Video generation",
+    "{{size}} context": "{{size}} context",
+    "per 1M tokens": "per 1M tokens",
+    "per 1K tokens": "per 1K tokens",
+    "Off-peak": "Off-peak",
+    "Peak {{prices}}": "Peak {{prices}}",
+    "{{count}} price tiers, see details": "{{count}} price tiers, see details",
+    "Flat rate": "Flat rate"
   }
 }

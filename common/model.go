@@ -16,6 +16,8 @@ var (
 		"prefix:imagen-",
 		"flux-",
 		"flux.1-",
+		"-image-",
+		"prefix:seedream",
 	}
 	// VideoGenerationModels are matched against lower-cased model names so
 	// video models served through generic channels list the video endpoint.
@@ -26,6 +28,7 @@ var (
 		"kling-",
 		"vidu",
 		"hailuo",
+		"-video-",
 	}
 	OpenAITextModels = []string{
 		"gpt-",
@@ -60,6 +63,11 @@ func IsImageGenerationModel(modelName string) bool {
 
 func IsVideoGenerationModel(modelName string) bool {
 	modelName = strings.ToLower(modelName)
+	// Vendors that make both reuse one prefix ("kling-image-v3",
+	// "vidu-image-q2"); an image model is never a video model.
+	if IsImageGenerationModel(modelName) {
+		return false
+	}
 	for _, m := range VideoGenerationModels {
 		if strings.Contains(modelName, m) {
 			return true

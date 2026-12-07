@@ -6191,6 +6191,7 @@
     "Peak price": "Peak price",
     "Context length (tokens)": "Context length (tokens)",
     "Max output (tokens)": "Max output (tokens)",
-    "Enter a whole number of tokens": "Enter a whole number of tokens"
+    "Enter a whole number of tokens": "Enter a whole number of tokens",
+    "Price currency": "Price currency"
   }
 }

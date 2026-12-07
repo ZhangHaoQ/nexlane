@@ -46,6 +46,11 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip'
 import { cn } from '@/lib/utils'
+import {
+  resolveQuotaDisplayType,
+  useSystemConfigStore,
+  type CurrencyPreference,
+} from '@/stores/system-config-store'
 
 import {
   VIEW_MODES,
@@ -208,6 +213,7 @@ export function PricingToolbar(props: PricingToolbarProps) {
         </div>
 
         <div className='flex flex-wrap items-center gap-2'>
+          <CatalogCurrencySwitch />
           <div className='hidden items-center gap-2 md:flex'>
             <SegmentedControl
               options={[
@@ -292,5 +298,32 @@ export function PricingToolbar(props: PricingToolbarProps) {
         </SheetContent>
       </Sheet>
     </div>
+  )
+}
+
+/**
+ * USD / CNY switch for catalog prices. Each currency shows the published list
+ * price where one exists. Hidden when the admin shows tokens or a custom
+ * currency, which visitors cannot switch away from.
+ */
+function CatalogCurrencySwitch() {
+  const { t } = useTranslation()
+  const adminDisplayType = useSystemConfigStore(
+    (s) => s.config.currency.quotaDisplayType
+  )
+  const preference = useSystemConfigStore((s) => s.currencyPreference)
+  const setPreference = useSystemConfigStore((s) => s.setCurrencyPreference)
+  if (adminDisplayType !== 'USD' && adminDisplayType !== 'CNY') return null
+
+  return (
+    <SegmentedControl
+      options={[
+        { value: 'USD', label: 'USD $' },
+        { value: 'CNY', label: 'CNY ¥' },
+      ]}
+      value={resolveQuotaDisplayType(adminDisplayType, preference)}
+      onChange={(value) => setPreference(value as CurrencyPreference)}
+      ariaLabel={t('Price currency')}
+    />
   )
 }

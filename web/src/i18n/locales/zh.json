@@ -6191,6 +6191,7 @@
     "Peak price": "高峰价",
     "Context length (tokens)": "上下文长度（tokens）",
     "Max output (tokens)": "最大输出（tokens）",
-    "Enter a whole number of tokens": "请输入 token 整数"
+    "Enter a whole number of tokens": "请输入 token 整数",
+    "Price currency": "价格币种"
   }
 }

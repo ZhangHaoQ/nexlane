@@ -16,28 +16,29 @@ import (
 )
 
 type Pricing struct {
-	ModelName              string                  `json:"model_name"`
-	Description            string                  `json:"description,omitempty"`
-	Icon                   string                  `json:"icon,omitempty"`
-	Tags                   string                  `json:"tags,omitempty"`
-	VendorID               int                     `json:"vendor_id,omitempty"`
-	ContextLength          int                     `json:"context_length,omitempty"`
-	MaxOutputTokens        int                     `json:"max_output_tokens,omitempty"`
-	QuotaType              int                     `json:"quota_type"`
-	ModelRatio             float64                 `json:"model_ratio"`
-	ModelPrice             float64                 `json:"model_price"`
-	OwnerBy                string                  `json:"owner_by"`
-	CompletionRatio        float64                 `json:"completion_ratio"`
-	CacheRatio             *float64                `json:"cache_ratio,omitempty"`
-	CreateCacheRatio       *float64                `json:"create_cache_ratio,omitempty"`
-	ImageRatio             *float64                `json:"image_ratio,omitempty"`
-	AudioRatio             *float64                `json:"audio_ratio,omitempty"`
-	AudioCompletionRatio   *float64                `json:"audio_completion_ratio,omitempty"`
-	EnableGroup            []string                `json:"enable_groups"`
-	SupportedEndpointTypes []constant.EndpointType `json:"supported_endpoint_types"`
-	BillingMode            string                  `json:"billing_mode,omitempty"`
-	BillingExpr            string                  `json:"billing_expr,omitempty"`
-	PricingVersion         string                  `json:"pricing_version,omitempty"`
+	ModelName              string                        `json:"model_name"`
+	Description            string                        `json:"description,omitempty"`
+	Icon                   string                        `json:"icon,omitempty"`
+	Tags                   string                        `json:"tags,omitempty"`
+	VendorID               int                           `json:"vendor_id,omitempty"`
+	ContextLength          int                           `json:"context_length,omitempty"`
+	MaxOutputTokens        int                           `json:"max_output_tokens,omitempty"`
+	QuotaType              int                           `json:"quota_type"`
+	ModelRatio             float64                       `json:"model_ratio"`
+	ModelPrice             float64                       `json:"model_price"`
+	OwnerBy                string                        `json:"owner_by"`
+	CompletionRatio        float64                       `json:"completion_ratio"`
+	CacheRatio             *float64                      `json:"cache_ratio,omitempty"`
+	CreateCacheRatio       *float64                      `json:"create_cache_ratio,omitempty"`
+	ImageRatio             *float64                      `json:"image_ratio,omitempty"`
+	AudioRatio             *float64                      `json:"audio_ratio,omitempty"`
+	AudioCompletionRatio   *float64                      `json:"audio_completion_ratio,omitempty"`
+	EnableGroup            []string                      `json:"enable_groups"`
+	SupportedEndpointTypes []constant.EndpointType       `json:"supported_endpoint_types"`
+	BillingMode            string                        `json:"billing_mode,omitempty"`
+	BillingExpr            string                        `json:"billing_expr,omitempty"`
+	ListPriceCNY           *billing_setting.ListPriceCNY `json:"list_price_cny,omitempty"`
+	PricingVersion         string                        `json:"pricing_version,omitempty"`
 }
 
 type PricingVendor struct {
@@ -409,6 +410,9 @@ func updatePricing() {
 				pricing.BillingMode = billingMode
 				pricing.BillingExpr = expr
 			}
+		}
+		if listPrice, ok := billing_setting.GetListPriceCNY(model); ok {
+			pricing.ListPriceCNY = &listPrice
 		}
 		pricingMap = append(pricingMap, pricing)
 	}

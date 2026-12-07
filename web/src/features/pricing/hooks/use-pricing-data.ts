@@ -21,8 +21,13 @@ import { useMemo } from 'react'
 
 import { useStatus } from '@/hooks/use-status'
 import { PUBLIC_QUERY_RETRY_OPTIONS } from '@/lib/public-query'
+import {
+  resolveQuotaDisplayType,
+  useSystemConfigStore,
+} from '@/stores/system-config-store'
 
 import { getPricing } from '../api'
+import { withListPriceCNY } from '../lib/list-price'
 
 export function usePricingData() {
   const { status } = useStatus()
@@ -44,12 +49,22 @@ export function usePricingData() {
     [status?.usd_exchange_rate, priceRate]
   )
 
+  const adminDisplayType = useSystemConfigStore(
+    (s) => s.config.currency.quotaDisplayType
+  )
+  const currencyPreference = useSystemConfigStore((s) => s.currencyPreference)
+  const showsCNY =
+    resolveQuotaDisplayType(adminDisplayType, currencyPreference) === 'CNY'
+
   const models = useMemo(() => {
     if (!data?.data || !data?.vendors) return []
 
     const vendorMap = new Map(data.vendors.map((v) => [v.id, v]))
 
-    return data.data.map((model) => {
+    return data.data.map((usdModel) => {
+      const model = showsCNY
+        ? withListPriceCNY(usdModel, usdExchangeRate)
+        : usdModel
       const vendor = model.vendor_id
         ? vendorMap.get(model.vendor_id)
         : undefined
@@ -62,7 +77,7 @@ export function usePricingData() {
         group_ratio: data.group_ratio,
       }
     })
-  }, [data])
+  }, [data, showsCNY, usdExchangeRate])
 
   return {
     models,

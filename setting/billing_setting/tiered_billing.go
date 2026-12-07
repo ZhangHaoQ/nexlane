@@ -16,15 +16,29 @@ const (
 )
 
 // BillingSetting is managed by config.GlobalConfig.Register.
-// DB keys: billing_setting.billing_mode, billing_setting.billing_expr
+// DB keys: billing_setting.billing_mode, billing_setting.billing_expr,
+// billing_setting.list_price_cny
 type BillingSetting struct {
-	BillingMode map[string]string `json:"billing_mode"`
-	BillingExpr map[string]string `json:"billing_expr"`
+	BillingMode  map[string]string       `json:"billing_mode"`
+	BillingExpr  map[string]string       `json:"billing_expr"`
+	ListPriceCNY map[string]ListPriceCNY `json:"list_price_cny"`
+}
+
+// ListPriceCNY is a model's published price in yuan, shown when a visitor
+// views the catalog in CNY. Billing always uses the USD ratios; these values
+// are display-only and use the same shape: ModelRatio 1 = ¥2 per 1M input
+// tokens, and BillingExpr coefficients are yuan per 1M tokens.
+type ListPriceCNY struct {
+	ModelRatio      float64  `json:"model_ratio"`
+	CompletionRatio float64  `json:"completion_ratio,omitempty"`
+	CacheRatio      *float64 `json:"cache_ratio,omitempty"`
+	BillingExpr     string   `json:"billing_expr,omitempty"`
 }
 
 var billingSetting = BillingSetting{
-	BillingMode: make(map[string]string),
-	BillingExpr: make(map[string]string),
+	BillingMode:  make(map[string]string),
+	BillingExpr:  make(map[string]string),
+	ListPriceCNY: make(map[string]ListPriceCNY),
 }
 
 func init() {
@@ -45,6 +59,12 @@ func GetBillingMode(model string) string {
 func GetBillingExpr(model string) (string, bool) {
 	expr, ok := billingSetting.BillingExpr[model]
 	return expr, ok
+}
+
+// GetListPriceCNY returns the model's yuan list price, if one is configured.
+func GetListPriceCNY(model string) (ListPriceCNY, bool) {
+	price, ok := billingSetting.ListPriceCNY[model]
+	return price, ok
 }
 
 func GetBillingModeCopy() map[string]string {

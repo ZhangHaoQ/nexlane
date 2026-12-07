@@ -43,6 +43,23 @@ export interface CurrencyConfig {
   customCurrencyExchangeRate: number
 }
 
+/** Currencies a visitor may pick for display when the admin shows money. */
+export type CurrencyPreference = 'USD' | 'CNY'
+
+/**
+ * The display type in effect: the visitor's USD/CNY pick when the admin shows
+ * USD or CNY, otherwise the admin's setting (tokens and custom currencies are
+ * not switchable).
+ */
+export function resolveQuotaDisplayType(
+  adminType: CurrencyDisplayType,
+  preference: CurrencyPreference | null
+): CurrencyDisplayType {
+  if (!preference) return adminType
+  if (adminType !== 'USD' && adminType !== 'CNY') return adminType
+  return preference
+}
+
 export interface SystemConfig {
   systemName: string
   logo: string
@@ -65,7 +82,10 @@ interface SystemConfigState {
   config: SystemConfig
   loading: boolean
   loadedLogoUrl: string
+  /** Visitor's display currency; null follows the admin setting. */
+  currencyPreference: CurrencyPreference | null
   setConfig: (config: Partial<SystemConfig>) => void
+  setCurrencyPreference: (preference: CurrencyPreference | null) => void
   setLoadedLogoUrl: (url: string) => void
   setLoading: (loading: boolean) => void
 }
@@ -84,6 +104,7 @@ export const useSystemConfigStore = create<SystemConfigState>()(
       },
       loading: true,
       loadedLogoUrl: DEFAULT_LOGO,
+      currencyPreference: null,
       setConfig: (newConfig) =>
         set((state) => ({
           config: {
@@ -95,6 +116,8 @@ export const useSystemConfigStore = create<SystemConfigState>()(
             },
           },
         })),
+      setCurrencyPreference: (currencyPreference) =>
+        set({ currencyPreference }),
       setLoadedLogoUrl: (url) => set({ loadedLogoUrl: url }),
       setLoading: (loading) => set({ loading }),
     }),
@@ -103,6 +126,7 @@ export const useSystemConfigStore = create<SystemConfigState>()(
       partialize: (state) => ({
         config: state.config,
         loadedLogoUrl: state.loadedLogoUrl,
+        currencyPreference: state.currencyPreference,
       }),
       merge: (persistedState, currentState) => {
         const persisted = persistedState as Partial<SystemConfigState>

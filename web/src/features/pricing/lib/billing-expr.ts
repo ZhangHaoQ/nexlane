@@ -165,6 +165,17 @@ const BILLING_VAR_REGEX = new RegExp(
   'g'
 )
 
+/**
+ * Multiply every price coefficient (`p * 2`, `cr * 0.02`, ...) by `factor`,
+ * leaving conditions such as `len <= 512000` untouched.
+ */
+export function scaleBillingExprPrices(expr: string, factor: number): string {
+  return expr.replace(BILLING_VAR_REGEX, (_match, key: string, value) => {
+    const scaled = Number((Number(value) * factor).toPrecision(12))
+    return `${key} * ${scaled}`
+  })
+}
+
 // ---------------------------------------------------------------------------
 // Request rule constants
 // ---------------------------------------------------------------------------

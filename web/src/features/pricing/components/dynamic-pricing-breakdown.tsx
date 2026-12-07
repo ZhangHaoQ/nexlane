@@ -23,7 +23,10 @@ import { useTranslation } from 'react-i18next'
 import { StaticDataTable } from '@/components/data-table'
 import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
-import { useSystemConfigStore } from '@/stores/system-config-store'
+import {
+  resolveQuotaDisplayType,
+  useSystemConfigStore,
+} from '@/stores/system-config-store'
 
 import {
   BILLING_PRICING_VARS,
@@ -162,19 +165,24 @@ export function DynamicPricingBreakdown({
   const { t } = useTranslation()
   const expr = billingExpr || ''
   const currency = useSystemConfigStore((s) => s.config.currency)
+  const currencyPreference = useSystemConfigStore((s) => s.currencyPreference)
 
   const { symbol, rate } = useMemo(() => {
-    if (currency.quotaDisplayType === 'CNY') {
+    const displayType = resolveQuotaDisplayType(
+      currency.quotaDisplayType,
+      currencyPreference
+    )
+    if (displayType === 'CNY') {
       return { symbol: '¥', rate: currency.usdExchangeRate || 7 }
     }
-    if (currency.quotaDisplayType === 'CUSTOM') {
+    if (displayType === 'CUSTOM') {
       return {
         symbol: currency.customCurrencySymbol || '¤',
         rate: currency.customCurrencyExchangeRate || 1,
       }
     }
     return { symbol: '$', rate: 1 }
-  }, [currency])
+  }, [currency, currencyPreference])
 
   const { tiers, ruleGroups } = useMemo(() => {
     const split = splitBillingExprAndRequestRules(expr)

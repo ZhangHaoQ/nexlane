@@ -82,6 +82,7 @@ import { toIntlLocale } from '@/i18n/languages'
 import {
   useSystemConfigStore,
   DEFAULT_CURRENCY_CONFIG,
+  resolveQuotaDisplayType,
   type CurrencyConfig,
   type CurrencyDisplayType,
 } from '@/stores/system-config-store'
@@ -168,11 +169,15 @@ export function parseCurrencyDisplayType(
 }
 
 function getConfig(): CurrencyConfig {
-  const { config } = useSystemConfigStore.getState()
+  const { config, currencyPreference } = useSystemConfigStore.getState()
   const currency = config?.currency ?? DEFAULT_CURRENCY_CONFIG
   return {
     ...DEFAULT_CURRENCY_CONFIG,
     ...currency,
+    quotaDisplayType: resolveQuotaDisplayType(
+      currency.quotaDisplayType ?? DEFAULT_CURRENCY_CONFIG.quotaDisplayType,
+      currencyPreference ?? null
+    ),
     quotaPerUnit:
       currency?.quotaPerUnit && currency.quotaPerUnit > 0
         ? currency.quotaPerUnit

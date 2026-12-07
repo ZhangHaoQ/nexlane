@@ -54,6 +54,17 @@ export type PricingModel = {
   billing_mode?: string
   /** Raw expression describing dynamic / tiered billing */
   billing_expr?: string
+  /**
+   * Published yuan price, display-only: same shape as the USD fields, with
+   * model_ratio 1 = ¥2 per 1M input tokens and expression coefficients in
+   * yuan per 1M tokens.
+   */
+  list_price_cny?: {
+    model_ratio: number
+    completion_ratio?: number
+    cache_ratio?: number | null
+    billing_expr?: string
+  }
   /** Pricing version returned by backend, useful for cache busting */
   pricing_version?: string
   /**

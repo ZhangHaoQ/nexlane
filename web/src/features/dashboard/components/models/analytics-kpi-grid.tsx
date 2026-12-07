@@ -155,8 +155,8 @@ export function AnalyticsKpiGrid(props: {
                 </>
               ) : (
                 <>
-                  <div className='flex min-w-0 items-baseline gap-1.5'>
-                    <span className='text-foreground truncate text-[26px] leading-8 font-semibold tracking-[-0.02em] tabular-nums'>
+                  <div className='flex min-w-0 flex-wrap items-baseline gap-x-1.5'>
+                    <span className='text-foreground text-[26px] leading-8 font-semibold tracking-[-0.02em] tabular-nums'>
                       {card ? format(card.value, kpi.format) : '--'}
                     </span>
                     {kpi.unitKey ? (

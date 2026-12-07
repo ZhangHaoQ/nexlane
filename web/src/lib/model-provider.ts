@@ -37,7 +37,7 @@ export function getModelProvider(modelName: string): ModelProvider | null {
       'whisper',
       'tts-',
     ]) ||
-    /\bo[134](?:-|$)/.test(model)
+    /(?:^|\/)o[134](?:-|$)/.test(model)
   ) {
     return { icon: 'OpenAI.Color', label: 'OpenAI' }
   }
@@ -56,8 +56,14 @@ export function getModelProvider(modelName: string): ModelProvider | null {
   if (hasAny(['qwen', 'qwq-'])) {
     return { icon: 'Qwen.Color', label: 'Qwen' }
   }
-  if (hasAny(['doubao-', 'volcengine'])) {
+  if (hasAny(['doubao-', 'volcengine', 'seedream', 'seedance'])) {
     return { icon: 'Doubao.Color', label: 'Doubao' }
+  }
+  if (hasAny(['kling'])) {
+    return { icon: 'Kling.Color', label: 'Kling' }
+  }
+  if (hasAny(['vidu'])) {
+    return { icon: 'Vidu', label: 'Vidu' }
   }
   if (hasAny(['moonshot-', 'kimi-'])) {
     return { icon: 'Moonshot.Color', label: 'Moonshot' }
@@ -77,7 +83,7 @@ export function getModelProvider(modelName: string): ModelProvider | null {
   if (hasAny(['spark'])) {
     return { icon: 'Spark.Color', label: 'iFlyTek' }
   }
-  if (hasAny(['hunyuan'])) {
+  if (hasAny(['hunyuan']) || /(?:^|\/)hy(?:\d|-)/.test(model)) {
     return { icon: 'Hunyuan.Color', label: 'Tencent' }
   }
   if (hasAny(['baichuan'])) {

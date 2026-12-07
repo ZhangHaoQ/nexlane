@@ -4,38 +4,65 @@ import (
 	"strings"
 )
 
-// 简化的供应商映射规则
-var defaultVendorRules = map[string]string{
-	"gpt":      "OpenAI",
-	"dall-e":   "OpenAI",
-	"whisper":  "OpenAI",
-	"o1":       "OpenAI",
-	"o3":       "OpenAI",
-	"claude":   "Anthropic",
-	"gemini":   "Google",
-	"moonshot": "Moonshot",
-	"kimi":     "Moonshot",
-	"chatglm":  "Zhipu",
-	"glm-":     "Zhipu",
-	"qwen":     "Alibaba",
-	"deepseek": "DeepSeek",
-	"abab":     "MiniMax",
-	"minimax":  "MiniMax",
-	"ernie":    "Baidu",
-	"spark":    "iFlytek",
-	"hunyuan":  "Tencent",
-	"command":  "Cohere",
-	"@cf/":     "Cloudflare",
-	"360":      "360",
-	"yi":       "01.AI",
-	"jina":     "Jina",
-	"mistral":  "Mistral",
-	"grok":     "xAI",
-	"llama":    "Meta",
-	"doubao":   "ByteDance",
-	"kling":    "Kuaishou",
-	"jimeng":   "Jimeng",
-	"vidu":     "Vidu",
+// defaultVendorRules infers a vendor from a model name. A pattern matches
+// only at the start of a name segment (the whole name or a part after "/"),
+// so short patterns such as "o1" or "yi" cannot claim a name that merely
+// contains them, like "kling-image-o1". Rules are checked in order.
+var defaultVendorRules = []struct {
+	pattern string
+	vendor  string
+}{
+	{"gpt", "OpenAI"},
+	{"dall-e", "OpenAI"},
+	{"whisper", "OpenAI"},
+	{"o1", "OpenAI"},
+	{"o3", "OpenAI"},
+	{"claude", "Anthropic"},
+	{"gemini", "Google"},
+	{"moonshot", "Moonshot"},
+	{"kimi", "Moonshot"},
+	{"chatglm", "Zhipu"},
+	{"glm-", "Zhipu"},
+	{"qwen", "Alibaba"},
+	{"deepseek", "DeepSeek"},
+	{"abab", "MiniMax"},
+	{"minimax", "MiniMax"},
+	{"ernie", "Baidu"},
+	{"spark", "iFlytek"},
+	{"hunyuan", "Tencent"},
+	{"hy-", "Tencent"},
+	{"hy3", "Tencent"},
+	{"hy4", "Tencent"},
+	{"command", "Cohere"},
+	{"@cf/", "Cloudflare"},
+	{"360", "360"},
+	{"yi", "01.AI"},
+	{"jina", "Jina"},
+	{"mistral", "Mistral"},
+	{"grok", "xAI"},
+	{"llama", "Meta"},
+	{"doubao", "ByteDance"},
+	{"seedream", "ByteDance"},
+	{"seedance", "ByteDance"},
+	{"kling", "Kuaishou"},
+	{"jimeng", "Jimeng"},
+	{"vidu", "Vidu"},
+}
+
+// inferDefaultVendor returns the vendor name for a model, or "" if none fits.
+func inferDefaultVendor(modelName string) string {
+	name := strings.ToLower(modelName)
+	for _, rule := range defaultVendorRules {
+		if strings.HasPrefix(name, rule.pattern) {
+			return rule.vendor
+		}
+		for _, segment := range strings.Split(name, "/")[1:] {
+			if strings.HasPrefix(segment, rule.pattern) {
+				return rule.vendor
+			}
+		}
+	}
+	return ""
 }
 
 // 供应商默认图标映射
@@ -44,24 +71,24 @@ var defaultVendorIcons = map[string]string{
 	"Anthropic":  "Claude.Color",
 	"Google":     "Gemini.Color",
 	"Moonshot":   "Moonshot",
-	"Zhipu":         "Zhipu.Color",
-	"Alibaba":       "Qwen.Color",
+	"Zhipu":      "Zhipu.Color",
+	"Alibaba":    "Qwen.Color",
 	"DeepSeek":   "DeepSeek.Color",
 	"MiniMax":    "Minimax.Color",
-	"Baidu":         "Wenxin.Color",
-	"iFlytek":         "Spark.Color",
-	"Tencent":         "Hunyuan.Color",
+	"Baidu":      "Wenxin.Color",
+	"iFlytek":    "Spark.Color",
+	"Tencent":    "Hunyuan.Color",
 	"Cohere":     "Cohere.Color",
 	"Cloudflare": "Cloudflare.Color",
 	"360":        "Ai360.Color",
-	"01.AI":       "Yi.Color",
+	"01.AI":      "Yi.Color",
 	"Jina":       "Jina",
 	"Mistral":    "Mistral.Color",
 	"xAI":        "XAI",
 	"Meta":       "Ollama",
-	"ByteDance":       "Doubao.Color",
-	"Kuaishou":         "Kling.Color",
-	"Jimeng":         "Jimeng.Color",
+	"ByteDance":  "Doubao.Color",
+	"Kuaishou":   "Kling.Color",
+	"Jimeng":     "Jimeng.Color",
 	"Vidu":       "Vidu",
 	"Microsoft":  "AzureAI",
 	"Azure":      "AzureAI",
@@ -77,12 +104,8 @@ func initDefaultVendorMapping(metaMap map[string]*Model, vendorMap map[int]*Vend
 
 		// 匹配供应商
 		vendorID := 0
-		modelLower := strings.ToLower(modelName)
-		for pattern, vendorName := range defaultVendorRules {
-			if strings.Contains(modelLower, pattern) {
-				vendorID = getOrCreateVendor(vendorName, vendorMap)
-				break
-			}
+		if vendorName := inferDefaultVendor(modelName); vendorName != "" {
+			vendorID = getOrCreateVendor(vendorName, vendorMap)
 		}
 
 		// 创建模型元数据

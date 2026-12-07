@@ -25,6 +25,10 @@ import { Button } from '@/components/ui/button'
 import { useSystemConfig } from '@/hooks/use-system-config'
 import { getSelf } from '@/lib/api'
 import { SUPPORT_EMAIL, SUPPORT_HREF } from '@/lib/support'
+import {
+  resolveQuotaDisplayType,
+  useSystemConfigStore,
+} from '@/stores/system-config-store'
 
 import { AffiliateRewardsCard } from './components/affiliate-rewards-card'
 import { BillingHistoryDialog } from './components/dialogs/billing-history-dialog'
@@ -82,11 +86,18 @@ export function Wallet(props: WalletProps) {
   const { topupInfo, presetAmounts, loading: topupLoading } = useTopupInfo()
 
   // Calculate effective exchange rate - when display type is USD, use rate of 1
+  const currencyPreference = useSystemConfigStore((s) => s.currencyPreference)
   const effectiveUsdExchangeRate = useMemo(() => {
-    return currency?.quotaDisplayType === 'USD'
-      ? 1
-      : currency?.usdExchangeRate || 1
-  }, [currency?.quotaDisplayType, currency?.usdExchangeRate])
+    const displayType = resolveQuotaDisplayType(
+      currency?.quotaDisplayType ?? 'USD',
+      currencyPreference
+    )
+    return displayType === 'USD' ? 1 : currency?.usdExchangeRate || 1
+  }, [
+    currency?.quotaDisplayType,
+    currency?.usdExchangeRate,
+    currencyPreference,
+  ])
   const {
     amount: paymentAmount,
     calculating,

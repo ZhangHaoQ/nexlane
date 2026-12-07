@@ -449,7 +449,7 @@ export function ModelDetails() {
           priceRate={priceRate ?? 1}
           usdExchangeRate={usdExchangeRate ?? 1}
           tokenUnit={tokenUnit}
-          showRechargePrice={search.rechargePrice ?? false}
+          showRechargePrice={false}
           endpointMap={
             (endpointMap as Record<
               string,
@@ -465,7 +465,7 @@ export function ModelDetails() {
             tokenUnit={tokenUnit}
             priceRate={priceRate ?? 1}
             usdExchangeRate={usdExchangeRate ?? 1}
-            showRechargePrice={search.rechargePrice ?? false}
+            showRechargePrice={false}
           />
         </div>
       </main>

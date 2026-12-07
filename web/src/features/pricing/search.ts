@@ -19,7 +19,6 @@ For commercial licensing, please contact support@quantumnous.com
 import {
   catchInvalid,
   createSearchValidator,
-  optionalBoolean,
   optionalEnum,
   optionalString,
 } from '@/lib/route-search'
@@ -36,5 +35,4 @@ export const validatePricingSearch = createSearchValidator({
   tag: optionalString,
   tokenUnit: optionalEnum(['M', 'K']),
   view: catchInvalid(optionalEnum(['card', 'table']), undefined),
-  rechargePrice: optionalBoolean,
 })

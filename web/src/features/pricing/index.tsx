@@ -117,7 +117,6 @@ export function Pricing() {
     setTagFilter,
     setTokenUnit,
     setViewMode,
-    setShowRechargePrice,
     filteredModels: routeFilteredModels,
     hasActiveFilters: hasRouteFilters,
     activeFilterCount: routeFilterCount,
@@ -355,8 +354,6 @@ export function Pricing() {
                         onSortChange={setSortBy}
                         tokenUnit={tokenUnit}
                         onTokenUnitChange={setTokenUnit}
-                        showRechargePrice={showRechargePrice}
-                        onRechargePriceChange={setShowRechargePrice}
                         viewMode={viewMode}
                         onViewModeChange={setViewMode}
                         facets={facets}
@@ -400,7 +397,6 @@ export function Pricing() {
                 />
               </Suspense>
             )}
-
           </div>
         </PublicPageTransition>
       </main>

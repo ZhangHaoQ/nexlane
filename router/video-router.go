@@ -41,6 +41,15 @@ func SetVideoRouter(router *gin.Engine) {
 		klingV1Router.GET("/videos/image2video/:task_id", controller.RelayTaskFetch)
 	}
 
+	// Tencent TokenHub image/video APIs in their native format. Submissions go
+	// through the task relay; task queries are answered live.
+	tokenHubRouter := router.Group("/v1/wand")
+	tokenHubRouter.Use(middleware.RouteTag("relay"))
+	{
+		tokenHubRouter.POST("/*path", middleware.TokenAuth(), middleware.Distribute(), controller.RelayTask)
+		tokenHubRouter.GET("/*path", middleware.TokenAuth(), controller.TokenHubTaskFetch)
+	}
+
 	// Jimeng official API routes - direct mapping to official API format
 	jimengOfficialGroup := router.Group("jimeng")
 	jimengOfficialGroup.Use(middleware.RouteTag("relay"))

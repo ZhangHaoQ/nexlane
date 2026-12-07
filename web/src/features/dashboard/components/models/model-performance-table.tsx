@@ -28,6 +28,7 @@ import {
 } from '@/features/performance-metrics/lib/format'
 import { ModelHealthTrack } from '@/features/pricing/components/model-perf-badge'
 import { cn } from '@/lib/utils'
+import { ModelIcon } from '@/components/model-icon'
 import { getModelDisplayName } from '@/lib/model-display-name'
 
 const STAT_CARD_CLASS =
@@ -133,10 +134,15 @@ export function ModelPerformanceTable() {
               {models.map((model) => (
                 <tr key={model.model_name} className='border-t'>
                   <td
-                    className='max-w-[18rem] truncate px-4 py-3 text-xs'
+                    className='max-w-[18rem] px-4 py-3 text-xs'
                     title={model.model_name}
                   >
-                    {getModelDisplayName(model.model_name)}
+                    <span className='flex min-w-0 items-center gap-2'>
+                      <ModelIcon model={model.model_name} />
+                      <span className='truncate'>
+                        {getModelDisplayName(model.model_name)}
+                      </span>
+                    </span>
                   </td>
                   <td className='text-muted-foreground px-4 py-3 text-right tabular-nums'>
                     {formatLatency(model.avg_latency_ms)}

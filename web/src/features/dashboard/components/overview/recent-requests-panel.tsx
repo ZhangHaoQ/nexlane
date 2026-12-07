@@ -25,6 +25,7 @@ import { StatusBadge } from '@/components/status-badge'
 import { Skeleton } from '@/components/ui/skeleton'
 import { getUserLogs } from '@/features/usage-logs/api'
 import type { UsageLog } from '@/features/usage-logs/data/schema'
+import { ModelIcon } from '@/components/model-icon'
 import { getModelDisplayName } from '@/lib/model-display-name'
 import {
   formatNumber,
@@ -120,10 +121,19 @@ export function RecentRequestsPanel() {
                       )}
                     </td>
                     <td
-                      className='max-w-[14rem] truncate px-3 py-2.5 text-xs'
+                      className='max-w-[14rem] px-3 py-2.5 text-xs'
                       title={log.model_name || undefined}
                     >
-                      {log.model_name ? getModelDisplayName(log.model_name) : '—'}
+                      {log.model_name ? (
+                        <span className='flex min-w-0 items-center gap-2'>
+                          <ModelIcon model={log.model_name} />
+                          <span className='truncate'>
+                            {getModelDisplayName(log.model_name)}
+                          </span>
+                        </span>
+                      ) : (
+                        '—'
+                      )}
                     </td>
                     <td className='max-w-[10rem] truncate px-3 py-2.5'>
                       {log.token_name || '—'}

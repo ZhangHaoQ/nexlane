@@ -25,9 +25,8 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover'
-import { getLobeIcon } from '@/lib/lobe-icon'
+import { ModelIcon } from '@/components/model-icon'
 import { getModelDisplayName } from '@/lib/model-display-name'
-import { getModelProvider } from '@/lib/model-provider'
 import { cn } from '@/lib/utils'
 
 interface ModelBadgeProps {
@@ -37,30 +36,19 @@ interface ModelBadgeProps {
 }
 
 function ModelBadgeContent(props: ModelBadgeProps) {
-  const provider = getModelProvider(props.modelName)
-
   return (
     <StatusBadge
       copyText={props.modelName}
       size='sm'
-      showDot={!provider}
-      autoColor={provider ? undefined : props.modelName}
+      showDot={false}
       className={cn(
         'border-border/60 bg-muted/30 h-6 max-w-none gap-1.5 rounded-md border px-2 [font-family:var(--font-body)]',
-        provider && 'text-foreground',
+        'text-foreground',
         props.className
       )}
     >
       <span className='flex max-w-none items-center gap-1.5'>
-        {provider && (
-          <span
-            className='flex h-[18px] w-[18px] shrink-0 items-center justify-center'
-            title={provider.label}
-            aria-label={provider.label}
-          >
-            {getLobeIcon(provider.icon, 18)}
-          </span>
-        )}
+        <ModelIcon model={props.modelName} size={16} />
         <span className='whitespace-nowrap' title={props.modelName}>
           {getModelDisplayName(props.modelName)}
         </span>
@@ -93,10 +81,13 @@ export function ModelBadge(props: ModelBadgeProps) {
               {t('Request Model:')}
             </span>
             <span
-              className='truncate text-xs font-medium'
+              className='flex min-w-0 items-center gap-1.5 text-xs font-medium'
               title={props.modelName}
             >
-              {getModelDisplayName(props.modelName)}
+              <ModelIcon model={props.modelName} size={14} />
+              <span className='truncate'>
+                {getModelDisplayName(props.modelName)}
+              </span>
             </span>
           </div>
           <div className='flex items-start justify-between gap-3'>
@@ -104,10 +95,13 @@ export function ModelBadge(props: ModelBadgeProps) {
               {t('Actual Model:')}
             </span>
             <span
-              className='truncate text-xs font-medium'
+              className='flex min-w-0 items-center gap-1.5 text-xs font-medium'
               title={props.actualModel}
             >
-              {getModelDisplayName(props.actualModel)}
+              <ModelIcon model={props.actualModel} size={14} />
+              <span className='truncate'>
+                {getModelDisplayName(props.actualModel)}
+              </span>
             </span>
           </div>
         </div>

@@ -18,6 +18,7 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { useQuery } from '@tanstack/react-query'
 import { useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { useStatus } from '@/hooks/use-status'
 import { PUBLIC_QUERY_RETRY_OPTIONS } from '@/lib/public-query'
@@ -27,10 +28,13 @@ import {
 } from '@/stores/system-config-store'
 
 import { getPricing } from '../api'
+import { localizeDescription } from '../lib/description'
 import { withListPriceCNY } from '../lib/list-price'
 
 export function usePricingData() {
   const { status } = useStatus()
+  const { i18n } = useTranslation()
+  const language = i18n.resolvedLanguage ?? i18n.language ?? 'en'
 
   const { data, isLoading, isFetching, error, refetch } = useQuery({
     queryKey: ['pricing'],
@@ -71,13 +75,14 @@ export function usePricingData() {
       return {
         ...model,
         key: model.model_name,
+        description: localizeDescription(model.description, language),
         vendor_name: vendor?.name,
         vendor_icon: vendor?.icon,
-        vendor_description: vendor?.description,
+        vendor_description: localizeDescription(vendor?.description, language),
         group_ratio: data.group_ratio,
       }
     })
-  }, [data, showsCNY, usdExchangeRate])
+  }, [data, showsCNY, usdExchangeRate, language])
 
   return {
     models,

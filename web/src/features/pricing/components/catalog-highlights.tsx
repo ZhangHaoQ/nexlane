@@ -16,54 +16,56 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Link } from '@tanstack/react-router'
-import { ArrowUpRight, Layers, PiggyBank } from 'lucide-react'
+import { ArrowUpRight, Boxes, Layers } from 'lucide-react'
 import type { CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { getLobeIcon } from '@/lib/lobe-icon'
 import { cn } from '@/lib/utils'
 
-import { isDynamicPricingModel } from '../lib/dynamic-price'
-import { getModelDisplayName } from '@/lib/model-display-name'
-import { isTokenBasedModel } from '../lib/model-helpers'
-import { formatPrice } from '../lib/price'
+import { ENDPOINT_TYPES } from '../constants'
 import { getVendorAccent } from '../lib/vendor-accent'
-import type { PricingModel, PricingVendor, TokenUnit } from '../types'
+import type { PricingModel, PricingVendor } from '../types'
 
 const MAX_VENDOR_ICONS = 6
 
 const tileClassName =
   'bg-card relative isolate flex min-h-0 flex-col overflow-hidden rounded-2xl p-4 shadow-[0_0_0_0.5px_var(--border),0_1px_2px_rgb(0_0_0/0.04)]'
 
+/**
+ * Model kinds shown on the catalog tile. Each maps to exactly one endpoint
+ * filter, so a chip's count always matches the list it opens.
+ */
+const MODEL_KINDS = [
+  { endpointType: ENDPOINT_TYPES.OPENAI, label: 'Chat' },
+  { endpointType: ENDPOINT_TYPES.IMAGE_GENERATION, label: 'Image' },
+  { endpointType: ENDPOINT_TYPES.OPENAI_VIDEO, label: 'Video' },
+  { endpointType: ENDPOINT_TYPES.EMBEDDINGS, label: 'Embeddings' },
+  { endpointType: ENDPOINT_TYPES.JINA_RERANK, label: 'Rerank' },
+] as const
+
 export interface CatalogHighlightsProps {
   models: PricingModel[]
   vendors: PricingVendor[]
-  tokenUnit: TokenUnit
-  showRechargePrice: boolean
-  priceRate: number
-  usdExchangeRate: number
   onVendorSelect: (vendorName: string) => void
+  onEndpointTypeSelect: (endpointType: string) => void
   className?: string
 }
 
 /**
- * Two compact tiles beside the featured carousel: the lowest input price in
- * the catalog and the providers it covers. Both are computed from the live
+ * Two compact tiles beside the featured carousel: what kinds of models the
+ * catalog serves and the providers it covers. Both are computed from the live
  * catalog, so they never advertise a model that is not served.
  */
 export function CatalogHighlights(props: CatalogHighlightsProps) {
   const { t } = useTranslation()
 
-  const cheapest = props.models
-    .filter(
-      (model) => isTokenBasedModel(model) && !isDynamicPricingModel(model)
-    )
-    .reduce<PricingModel | undefined>(
-      (best, model) =>
-        !best || model.model_ratio < best.model_ratio ? model : best,
-      undefined
-    )
+  const kinds = MODEL_KINDS.map((kind) => ({
+    ...kind,
+    count: props.models.filter((model) =>
+      model.supported_endpoint_types?.includes(kind.endpointType)
+    ).length,
+  })).filter((kind) => kind.count > 0)
 
   const vendorCounts = new Map<string, number>()
   for (const model of props.models) {
@@ -80,60 +82,47 @@ export function CatalogHighlights(props: CatalogHighlightsProps) {
         (vendorCounts.get(b.name) ?? 0) - (vendorCounts.get(a.name) ?? 0)
     )
 
-  if (!cheapest && vendors.length === 0) return null
-
-  const unitLabel = props.tokenUnit === 'K' ? '/1K' : '/1M'
-  const cheapestAccent = cheapest
-    ? getVendorAccent(
-        cheapest.vendor_name,
-        cheapest.icon || cheapest.vendor_icon
-      )
-    : undefined
+  if (props.models.length === 0) return null
 
   return (
     <div className={cn('grid auto-rows-fr gap-3', props.className)}>
-      {cheapest ? (
-        <Link
-          to='/pricing/$modelId'
-          params={{ modelId: cheapest.model_name }}
-          style={{ '--card-accent': cheapestAccent } as CSSProperties}
-          className={cn(
-            tileClassName,
-            'group focus-visible:ring-ring/40 outline-none transition-shadow hover:shadow-[0_0_0_0.5px_color-mix(in_oklab,var(--card-accent)_55%,transparent),0_12px_28px_-16px_color-mix(in_oklab,var(--card-accent)_55%,transparent)] focus-visible:ring-2'
-          )}
+      <div className={tileClassName}>
+        <div
+          aria-hidden='true'
+          className='pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(90%_120%_at_100%_0%,color-mix(in_oklab,#10b981_16%,transparent),transparent_70%)]'
+        />
+        <a
+          href='#model-catalog'
+          className='group focus-visible:ring-ring/40 flex items-center justify-between gap-2 rounded-md outline-none focus-visible:ring-2'
         >
-          <div
+          <span className='inline-flex items-center gap-1.5 text-[11.5px] font-medium text-emerald-600 dark:text-emerald-400'>
+            <Boxes aria-hidden='true' className='size-3.5' />
+            {t('{{count}} models', { count: props.models.length })}
+          </span>
+          <ArrowUpRight
             aria-hidden='true'
-            className='pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(90%_120%_at_100%_0%,color-mix(in_oklab,#10b981_16%,transparent),transparent_70%)]'
+            className='text-muted-foreground group-hover:text-foreground size-4 transition-[color,transform] group-hover:translate-x-0.5 group-hover:-translate-y-0.5'
           />
-          <div className='flex items-center justify-between gap-2'>
-            <span className='inline-flex items-center gap-1.5 text-[11.5px] font-medium text-emerald-600 dark:text-emerald-400'>
-              <PiggyBank aria-hidden='true' className='size-3.5' />
-              {t('Lowest input price')}
-            </span>
-            <ArrowUpRight
-              aria-hidden='true'
-              className='text-muted-foreground group-hover:text-foreground size-4 transition-[color,transform] group-hover:translate-x-0.5 group-hover:-translate-y-0.5'
-            />
+        </a>
+        {kinds.length > 0 ? (
+          <div className='mt-auto flex flex-wrap gap-1.5 pt-2'>
+            {kinds.map((kind) => (
+              <button
+                key={kind.endpointType}
+                type='button'
+                onClick={() => props.onEndpointTypeSelect(kind.endpointType)}
+                aria-label={t('Show {{type}} models', { type: t(kind.label) })}
+                className='bg-muted/60 hover:bg-muted focus-visible:ring-ring/40 inline-flex h-7 items-center gap-1 rounded-lg px-2 text-xs outline-none transition-colors focus-visible:ring-2'
+              >
+                {t(kind.label)}
+                <span className='text-muted-foreground tabular-nums'>
+                  {kind.count}
+                </span>
+              </button>
+            ))}
           </div>
-          <p className='mt-auto text-2xl leading-8 font-semibold tracking-[-0.02em] tabular-nums'>
-            {formatPrice(
-              cheapest,
-              'input',
-              props.tokenUnit,
-              props.showRechargePrice,
-              props.priceRate,
-              props.usdExchangeRate
-            )}
-            <span className='text-muted-foreground ms-1 text-xs font-normal'>
-              {unitLabel}
-            </span>
-          </p>
-          <p className='text-muted-foreground truncate text-xs'>
-            {getModelDisplayName(cheapest.model_name)}
-          </p>
-        </Link>
-      ) : null}
+        ) : null}
+      </div>
 
       {vendors.length > 0 ? (
         <div className={tileClassName}>

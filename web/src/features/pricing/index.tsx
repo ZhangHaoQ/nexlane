@@ -287,11 +287,8 @@ export function Pricing() {
                   <CatalogHighlights
                     models={models || []}
                     vendors={vendors || []}
-                    tokenUnit={tokenUnit}
-                    showRechargePrice={showRechargePrice}
-                    priceRate={priceRate ?? 1}
-                    usdExchangeRate={usdExchangeRate ?? 1}
                     onVendorSelect={setVendorFilter}
+                    onEndpointTypeSelect={setEndpointTypeFilter}
                     className='grid-cols-2 lg:h-56 lg:grid-cols-1'
                   />
                 </div>

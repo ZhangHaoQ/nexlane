@@ -3,6 +3,7 @@ package model
 import (
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/QuantumNous/new-api/common"
 
@@ -30,13 +31,16 @@ type Model struct {
 	VendorID    int    `json:"vendor_id,omitempty" gorm:"index"`
 	Endpoints   string `json:"endpoints,omitempty" gorm:"type:text"`
 	// ContextLength and MaxOutputTokens are catalog facts in tokens; 0 means unknown.
-	ContextLength   int            `json:"context_length,omitempty" gorm:"default:0"`
-	MaxOutputTokens int            `json:"max_output_tokens,omitempty" gorm:"default:0"`
-	Status          int            `json:"status" gorm:"default:1"`
-	SyncOfficial    int            `json:"sync_official" gorm:"default:1"`
-	CreatedTime     int64          `json:"created_time" gorm:"bigint"`
-	UpdatedTime     int64          `json:"updated_time" gorm:"bigint"`
-	DeletedAt       gorm.DeletedAt `json:"-" gorm:"index;uniqueIndex:uk_model_name_delete_at,priority:2"`
+	ContextLength   int `json:"context_length,omitempty" gorm:"default:0"`
+	MaxOutputTokens int `json:"max_output_tokens,omitempty" gorm:"default:0"`
+	// ReleaseDate is the vendor's public release date (YYYY-MM-DD); empty means unknown.
+	// The catalog lists newer models first by this date.
+	ReleaseDate  string         `json:"release_date,omitempty" gorm:"type:varchar(10);default:''"`
+	Status       int            `json:"status" gorm:"default:1"`
+	SyncOfficial int            `json:"sync_official" gorm:"default:1"`
+	CreatedTime  int64          `json:"created_time" gorm:"bigint"`
+	UpdatedTime  int64          `json:"updated_time" gorm:"bigint"`
+	DeletedAt    gorm.DeletedAt `json:"-" gorm:"index;uniqueIndex:uk_model_name_delete_at,priority:2"`
 
 	BoundChannels []BoundChannel `json:"bound_channels,omitempty" gorm:"-"`
 	EnableGroups  []string       `json:"enable_groups,omitempty" gorm:"-"`
@@ -77,11 +81,24 @@ func IsModelNameDuplicated(id int, name string) (bool, error) {
 	return cnt > 0, err
 }
 
+// NormalizeReleaseDate trims a release date and reports whether it is empty
+// (unknown) or a real calendar date in YYYY-MM-DD form.
+func NormalizeReleaseDate(date string) (string, bool) {
+	date = strings.TrimSpace(date)
+	if date == "" {
+		return "", true
+	}
+	if _, err := time.Parse("2006-01-02", date); err != nil {
+		return date, false
+	}
+	return date, true
+}
+
 func (mi *Model) Update() error {
 	mi.UpdatedTime = common.GetTimestamp()
 	// 使用 Select 强制更新所有字段，包括零值
 	return DB.Model(&Model{}).Where("id = ?", mi.Id).
-		Select("model_name", "description", "icon", "tags", "vendor_id", "endpoints", "context_length", "max_output_tokens", "status", "sync_official", "name_rule", "updated_time").
+		Select("model_name", "description", "icon", "tags", "vendor_id", "endpoints", "context_length", "max_output_tokens", "release_date", "status", "sync_official", "name_rule", "updated_time").
 		Updates(mi).Error
 }
 

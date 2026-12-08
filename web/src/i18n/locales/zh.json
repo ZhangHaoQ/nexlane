@@ -6192,6 +6192,10 @@
     "Context length (tokens)": "上下文长度（tokens）",
     "Max output (tokens)": "最大输出（tokens）",
     "Enter a whole number of tokens": "请输入 token 整数",
-    "Price currency": "价格币种"
+    "Price currency": "价格币种",
+    "Newest": "最新发布",
+    "Release date": "发布日期",
+    "The catalog lists newer releases first.": "模型目录按发布日期从新到旧排列。",
+    "Enter a date as YYYY-MM-DD": "请按 YYYY-MM-DD 填写日期"
   }
 }

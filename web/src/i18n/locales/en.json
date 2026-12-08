@@ -6192,6 +6192,10 @@
     "Context length (tokens)": "Context length (tokens)",
     "Max output (tokens)": "Max output (tokens)",
     "Enter a whole number of tokens": "Enter a whole number of tokens",
-    "Price currency": "Price currency"
+    "Price currency": "Price currency",
+    "Newest": "Newest",
+    "Release date": "Release date",
+    "The catalog lists newer releases first.": "The catalog lists newer releases first.",
+    "Enter a date as YYYY-MM-DD": "Enter a date as YYYY-MM-DD"
   }
 }

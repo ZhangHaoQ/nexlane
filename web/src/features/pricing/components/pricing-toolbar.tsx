@@ -239,7 +239,7 @@ export function PricingToolbar(props: PricingToolbarProps) {
             >
               <ArrowUpDown aria-hidden='true' className='size-3.5' />
               <span className='text-muted-foreground'>{t('Sort')}:</span>
-              <span>{sortLabels[props.sortBy as SortOption] || t('Name')}</span>
+              <span>{sortLabels[props.sortBy as SortOption] || t('Newest')}</span>
             </DropdownMenuTrigger>
             <DropdownMenuContent align='end' className='w-48'>
               {Object.entries(sortLabels).map(([value, label]) => (

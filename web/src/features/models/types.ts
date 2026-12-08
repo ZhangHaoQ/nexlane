@@ -43,6 +43,7 @@ export interface Model {
   endpoints?: string
   context_length?: number
   max_output_tokens?: number
+  release_date?: string
   status: number
   sync_official: number
   created_time: number

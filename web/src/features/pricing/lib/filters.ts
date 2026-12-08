@@ -109,6 +109,23 @@ function compareModelNames(a: PricingModel, b: PricingModel): number {
   return (a.model_name || '').localeCompare(b.model_name || '')
 }
 
+/**
+ * Newer releases first; models without a release date go last, by name.
+ */
+export function compareNewestFirst(
+  a: Pick<PricingModel, 'model_name' | 'release_date'>,
+  b: Pick<PricingModel, 'model_name' | 'release_date'>
+): number {
+  const aDate = a.release_date || ''
+  const bDate = b.release_date || ''
+  if (aDate !== bDate) {
+    if (!aDate) return 1
+    if (!bDate) return -1
+    return aDate < bDate ? 1 : -1
+  }
+  return (a.model_name || '').localeCompare(b.model_name || '')
+}
+
 function getModelContextLength(model: PricingModel): number | null {
   const contextLength = model.context_length
   return typeof contextLength === 'number' &&
@@ -128,6 +145,9 @@ export function sortModels(
   const sorted = [...models]
 
   switch (sortBy) {
+    case SORT_OPTIONS.NEWEST:
+      sorted.sort(compareNewestFirst)
+      break
     case SORT_OPTIONS.NAME:
       sorted.sort(compareModelNames)
       break

@@ -101,6 +101,12 @@ func CreateModelMeta(c *gin.Context) {
 		common.ApiErrorMsg(c, "Context length and max output tokens must not be negative")
 		return
 	}
+	releaseDate, ok := model.NormalizeReleaseDate(m.ReleaseDate)
+	if !ok {
+		common.ApiErrorMsg(c, "Release date must be in YYYY-MM-DD format")
+		return
+	}
+	m.ReleaseDate = releaseDate
 	// 名称冲突检查
 	if dup, err := model.IsModelNameDuplicated(0, m.ModelName); err != nil {
 		common.ApiError(c, err)
@@ -143,6 +149,12 @@ func UpdateModelMeta(c *gin.Context) {
 			common.ApiErrorMsg(c, "Context length and max output tokens must not be negative")
 			return
 		}
+		releaseDate, ok := model.NormalizeReleaseDate(m.ReleaseDate)
+		if !ok {
+			common.ApiErrorMsg(c, "Release date must be in YYYY-MM-DD format")
+			return
+		}
+		m.ReleaseDate = releaseDate
 		// 名称冲突检查
 		if dup, err := model.IsModelNameDuplicated(m.Id, m.ModelName); err != nil {
 			common.ApiError(c, err)

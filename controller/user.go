@@ -662,10 +662,16 @@ func GetUserModels(c *gin.Context) {
 			groupsToQuery = []string{group}
 		}
 	}
+	models := service.GetGroupsEnabledModels(groupsToQuery)
+	releaseDates := make(map[string]string)
+	for _, pricing := range model.GetPricing() {
+		releaseDates[pricing.ModelName] = pricing.ReleaseDate
+	}
+	model.SortModelNamesNewestFirst(models, releaseDates)
 	c.JSON(http.StatusOK, gin.H{
 		"success": true,
 		"message": "",
-		"data":    service.GetGroupsEnabledModels(groupsToQuery),
+		"data":    models,
 	})
 }
 

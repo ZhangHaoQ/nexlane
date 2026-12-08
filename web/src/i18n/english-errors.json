@@ -395,5 +395,6 @@
   "{{count}} channel(s) failed to disable",
   "{{count}} channel(s) failed to enable",
   "{{target}} test failed",
-  "Enter a whole number of tokens"
+  "Enter a whole number of tokens",
+  "Enter a date as YYYY-MM-DD"
 ]

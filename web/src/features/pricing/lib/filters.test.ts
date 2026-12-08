@@ -62,6 +62,35 @@ describe('pricing model discovery', () => {
     )
   })
 
+  test('lists the newest releases first and undated models last by name', () => {
+    const dated = (modelName: string, releaseDate?: string) => ({
+      ...model(modelName),
+      release_date: releaseDate,
+    })
+    const models = [
+      dated('Undated beta'),
+      dated('Older', '2025-03-01'),
+      dated('Undated alpha'),
+      dated('Newest b', '2026-11-20'),
+      dated('Newest a', '2026-11-20'),
+      dated('Middle', '2026-01-15'),
+    ]
+
+    const sorted = sortModels(models, SORT_OPTIONS.NEWEST)
+
+    assert.deepEqual(
+      sorted.map((item) => item.model_name),
+      [
+        'Newest a',
+        'Newest b',
+        'Middle',
+        'Older',
+        'Undated alpha',
+        'Undated beta',
+      ]
+    )
+  })
+
   test('accepts only supported sort values in pricing query strings', () => {
     assert.deepEqual(validatePricingSearch({ sort: 'context-high' }), {
       sort: 'context-high',

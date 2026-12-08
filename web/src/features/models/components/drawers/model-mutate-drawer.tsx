@@ -99,6 +99,9 @@ const extendedModelFormSchema = z.object({
   max_output_tokens: z
     .string()
     .regex(/^\d*$/, 'Enter a whole number of tokens'),
+  release_date: z
+    .string()
+    .regex(/^(\d{4}-\d{2}-\d{2})?$/, 'Enter a date as YYYY-MM-DD'),
   name_rule: z.number(),
   status: z.boolean(),
   sync_official: z.boolean(),
@@ -372,6 +375,7 @@ export function ModelMutateDrawer({
       endpoints: '',
       context_length: '',
       max_output_tokens: '',
+      release_date: '',
       name_rule: 0,
       status: true,
       sync_official: true,
@@ -446,6 +450,7 @@ export function ModelMutateDrawer({
         max_output_tokens: model.max_output_tokens
           ? String(model.max_output_tokens)
           : '',
+        release_date: model.release_date || '',
         name_rule: model.name_rule || 0,
         status: model.status === 1,
         sync_official: model.sync_official === 1,
@@ -473,6 +478,7 @@ export function ModelMutateDrawer({
         endpoints: '',
         context_length: '',
         max_output_tokens: '',
+        release_date: '',
         name_rule: 0,
         status: true,
         sync_official: true,
@@ -845,6 +851,23 @@ export function ModelMutateDrawer({
                   )}
                 />
               </div>
+
+              <FormField
+                control={form.control}
+                name='release_date'
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{t('Release date')}</FormLabel>
+                    <FormControl>
+                      <Input placeholder='2026-11-20' {...field} />
+                    </FormControl>
+                    <FormDescription>
+                      {t('The catalog lists newer releases first.')}
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
               <FormField
                 control={form.control}

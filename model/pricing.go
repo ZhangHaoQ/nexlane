@@ -2,6 +2,7 @@ package model
 
 import (
 	"fmt"
+	"sort"
 	"strings"
 
 	"sync"
@@ -23,6 +24,7 @@ type Pricing struct {
 	VendorID               int                           `json:"vendor_id,omitempty"`
 	ContextLength          int                           `json:"context_length,omitempty"`
 	MaxOutputTokens        int                           `json:"max_output_tokens,omitempty"`
+	ReleaseDate            string                        `json:"release_date,omitempty"`
 	QuotaType              int                           `json:"quota_type"`
 	ModelRatio             float64                       `json:"model_ratio"`
 	ModelPrice             float64                       `json:"model_price"`
@@ -78,6 +80,25 @@ func GetPricing() []Pricing {
 		}
 	}
 	return pricingMap
+}
+
+// listsBefore is the catalog's default order: newer release dates
+// (YYYY-MM-DD) first, then models with no known release date, each by name.
+func listsBefore(aName, aDate, bName, bDate string) bool {
+	if aDate != bDate {
+		if aDate == "" || bDate == "" {
+			return bDate == ""
+		}
+		return aDate > bDate
+	}
+	return aName < bName
+}
+
+// SortModelNamesNewestFirst orders model names in the catalog's default order.
+func SortModelNamesNewestFirst(names []string, releaseDates map[string]string) {
+	sort.SliceStable(names, func(i, j int) bool {
+		return listsBefore(names[i], releaseDates[names[i]], names[j], releaseDates[names[j]])
+	})
 }
 
 func InvalidatePricingCache() {
@@ -377,6 +398,7 @@ func updatePricing() {
 			pricing.VendorID = meta.VendorID
 			pricing.ContextLength = meta.ContextLength
 			pricing.MaxOutputTokens = meta.MaxOutputTokens
+			pricing.ReleaseDate = meta.ReleaseDate
 		}
 		modelPrice, findPrice := ratio_setting.GetModelPrice(model, false)
 		if findPrice {
@@ -416,6 +438,11 @@ func updatePricing() {
 		}
 		pricingMap = append(pricingMap, pricing)
 	}
+
+	sort.SliceStable(pricingMap, func(i, j int) bool {
+		a, b := pricingMap[i], pricingMap[j]
+		return listsBefore(a.ModelName, a.ReleaseDate, b.ModelName, b.ReleaseDate)
+	})
 
 	// 防止大更新后数据不通用
 	if len(pricingMap) > 0 {

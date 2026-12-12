@@ -98,7 +98,7 @@ describe('structured data lifecycle', () => {
 
     assert.match(
       pricingSource,
-      /isLoading\s*&&\s*!showCatalogFailure\s*&&\s*faqLanguage === SITE_LANGUAGE/
+      /isLoading\s*&&\s*!showCatalogFailure\s*&&\s*pageLanguage === SITE_LANGUAGE/
     )
     assert.match(
       pricingSource,
@@ -115,7 +115,7 @@ describe('structured data lifecycle', () => {
 
     assert.match(
       rankingsSource,
-      /rankingsQuery\.isLoading\s*&&\s*!rankingsRetry\.isRetrying\s*&&\s*faqLanguage === SITE_LANGUAGE/
+      /rankingsQuery\.isLoading\s*&&\s*!rankingsRetry\.isRetrying\s*&&\s*pageLanguage === SITE_LANGUAGE/
     )
     assert.match(
       rankingsSource,

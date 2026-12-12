@@ -19,7 +19,7 @@ For commercial licensing, please contact support@quantumnous.com
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 
-import { useAuthStore } from '../../stores/auth-store'
+import { useAuthStore, type AuthBundle } from '../../stores/auth-store'
 import {
   BootstrapHttpError,
   fetchBootstrapJson,
@@ -29,6 +29,39 @@ import {
 import { getNotice } from '../notice-api'
 import { fetchPublicApiJson } from '../public-api'
 import { getStatus, invalidateStatusCache } from '../status-api'
+
+function testAuthBundle(accessToken: string): AuthBundle {
+  return {
+    access_token: accessToken,
+    token_type: 'Bearer',
+    access_expires_at: 1_800_000_000,
+    user: { id: 1, username: 'tester', role: 1 },
+    session: {
+      sid: 'test-session',
+      current: true,
+      login_method: 'password',
+      ip: '',
+      user_agent: '',
+      created_at: 1,
+      last_active_at: 1,
+      expires_at: 1_800_000_000,
+    },
+  }
+}
+
+function recordAuthorizationHeaders(sentAuthorization: (string | null)[]) {
+  const request: BootstrapFetch = async (_input, init) => {
+    const authorization = new Headers(init?.headers).get('Authorization')
+    sentAuthorization.push(authorization)
+    if (authorization === 'Bearer expired-token') {
+      return new Response(JSON.stringify({ code: 'AUTH_TOKEN_EXPIRED' }), {
+        status: 401,
+      })
+    }
+    return new Response(JSON.stringify({ success: true }), { status: 200 })
+  }
+  return request
+}
 
 describe('bootstrap HTTP requests', () => {
   test('uses same-origin credentials and disables the browser cache', async () => {
@@ -209,5 +242,79 @@ describe('bootstrap HTTP requests', () => {
     assert.equal(headers.get('Authorization'), 'Bearer test-access-token')
     assert.equal(capturedInit?.credentials, 'include')
     assert.equal(capturedInit?.cache, 'no-store')
+  })
+
+  test('retries a public read with a refreshed token after the attached token expires', async () => {
+    useAuthStore.getState().auth.setBundle(testAuthBundle('expired-token'))
+    const sentAuthorization: (string | null)[] = []
+    let refreshCalls = 0
+
+    try {
+      const data = await fetchPublicApiJson(
+        '/api/pricing',
+        {},
+        recordAuthorizationHeaders(sentAuthorization),
+        async () => {
+          refreshCalls += 1
+          const bundle = testAuthBundle('fresh-token')
+          useAuthStore.getState().auth.setBundle(bundle)
+          return { kind: 'authenticated', bundle }
+        }
+      )
+      assert.deepEqual(data, { success: true })
+    } finally {
+      useAuthStore.getState().auth.reset()
+    }
+
+    assert.equal(refreshCalls, 1)
+    assert.deepEqual(sentAuthorization, [
+      'Bearer expired-token',
+      'Bearer fresh-token',
+    ])
+  })
+
+  test('falls back to an anonymous public read when the session cannot be refreshed', async () => {
+    useAuthStore.getState().auth.setBundle(testAuthBundle('expired-token'))
+    const sentAuthorization: (string | null)[] = []
+
+    try {
+      const data = await fetchPublicApiJson(
+        '/api/pricing',
+        {},
+        recordAuthorizationHeaders(sentAuthorization),
+        async () => {
+          useAuthStore.getState().auth.reset()
+          return { kind: 'anonymous' }
+        }
+      )
+      assert.deepEqual(data, { success: true })
+    } finally {
+      useAuthStore.getState().auth.reset()
+    }
+
+    assert.deepEqual(sentAuthorization, ['Bearer expired-token', null])
+  })
+
+  test('does not refresh when an anonymous public read is rejected', async () => {
+    let refreshCalls = 0
+
+    await assert.rejects(
+      () =>
+        fetchPublicApiJson(
+          '/api/pricing',
+          {},
+          async () => new Response('{}', { status: 401 }),
+          async () => {
+            refreshCalls += 1
+            return { kind: 'anonymous' }
+          }
+        ),
+      (error: unknown) => {
+        assert.ok(error instanceof BootstrapHttpError)
+        assert.equal(error.status, 401)
+        return true
+      }
+    )
+    assert.equal(refreshCalls, 0)
   })
 })
